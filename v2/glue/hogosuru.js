@@ -1,0 +1,290 @@
+// hogosuru v2 - browser side of the bridge. Keep in sync with package core.
+//
+// A ref is an int: 22 bits of index, 9 bits of generation. Go allocates them,
+// this file only stores the values. 0 is null/undefined.
+const MASK = (1 << 22) - 1;
+
+export function createBridge(go) {
+  const doc = globalThis.document;
+  const H = [null, globalThis, doc]; // values, by index
+  const G = [0, 1, 2]; // live ref, by index
+  const N = [""]; // interned names
+  const C = new Map(); // live callbacks: id -> cleanup function or null
+  const P = new Map(); // callback arguments waiting to be claimed by Go
+  const dec = new TextDecoder("utf-8", { ignoreBOM: true });
+  const enc = new TextEncoder();
+  let X, M, U8, U32, F64, statusPtr, big, err, token = 0, resuming = false;
+
+  // Views must be refreshed whenever Go may have grown its memory.
+  const mem = () => {
+    if (!U8 || U8.buffer !== M.buffer) {
+      U8 = new Uint8Array(M.buffer);
+      U32 = new Uint32Array(M.buffer);
+      F64 = new Float64Array(M.buffer);
+    }
+  };
+  const str = (p, n) => {
+    if (n === 0) return "";
+    mem();
+    p >>>= 0;
+    return dec.decode(U8.subarray(p, p + n));
+  };
+  const val = (h) => {
+    if (h === 0) return null;
+    const i = h & MASK;
+    if (G[i] !== h) throw new ReferenceError("use of a released or unknown ref");
+    return H[i];
+  };
+  const put = (h, v) => {
+    const i = h & MASK;
+    H[i] = v;
+    G[i] = h;
+  };
+  const drop = (h) => {
+    const i = h & MASK;
+    // The index may already belong to a newer ref.
+    if (G[i] === h) H[i] = G[i] = 0;
+  };
+  // Stores v under out, or reports null/undefined as 0.
+  const store = (out, v) => (v === null || v === undefined ? 0 : (put(out, v), 1));
+  const fail = (e) => {
+    err = e;
+    mem();
+    U32[statusPtr >>> 2] = 1;
+    return 0;
+  };
+  // Every import that may throw goes through here: errors never unwind Go.
+  const safe = (f) => (...a) => {
+    try {
+      return f(...a);
+    } catch (e) {
+      return fail(e);
+    }
+  };
+  // core.Arg, 24 bytes: kind u32, n u32, num f64, ptr.
+  const args = (p, n) => {
+    const a = new Array(n);
+    if (n) mem();
+    p >>>= 0;
+    for (let i = 0; i < n; i++, p += 24) {
+      const k = U32[p >>> 2], x = U32[(p + 4) >>> 2];
+      switch (k) {
+        case 1: a[i] = null; break;
+        case 2: a[i] = val(x); break;
+        case 3: a[i] = x !== 0; break;
+        case 4: a[i] = F64[(p + 8) >>> 3]; break;
+        case 5: a[i] = str(U32[(p + 16) >>> 2], x); break;
+        case 6: { const q = U32[(p + 16) >>> 2]; a[i] = U8.slice(q, q + x); break; }
+      }
+    }
+    return a;
+  };
+  const call = (h, n, p, c) => {
+    const o = val(h), a = args(p, c);
+    if (n === 0) return o(...a);
+    const f = o[N[n]];
+    if (typeof f !== "function") throw new TypeError(`${N[n]} is not a function`);
+    return Reflect.apply(f, o, a);
+  };
+  const num = (v, bool) => {
+    const want = bool ? "boolean" : "number";
+    if (typeof v !== want) throw new TypeError(`expected a ${want}, got ${v === null ? "null" : typeof v}`);
+    return +v;
+  };
+  // Returns the byte length, or -1 for null/undefined. When the text does not
+  // fit in buf, Go claims it with take().
+  const out = (v, buf, cap) => {
+    if (v === null || v === undefined) return -1;
+    if (typeof v !== "string") throw new TypeError(`expected a string, got ${typeof v}`);
+    if (v.length <= cap) {
+      mem();
+      buf >>>= 0;
+      const r = enc.encodeInto(v, U8.subarray(buf, buf + cap));
+      if (r.read === v.length) return r.written;
+    }
+    big = enc.encode(v);
+    return big.length;
+  };
+  // A callback running inside go:wasmexport may ready goroutines while Go is
+  // idle, and nothing would schedule them. A microtask only runs once the JS
+  // stack is empty, hence never in the middle of a Go -> JS call.
+  const resume = () => {
+    if (resuming || !X.resume) return;
+    resuming = true;
+    queueMicrotask(() => {
+      resuming = false;
+      if (!go.exited) go._resume();
+    });
+  };
+  const fire = (cb, v, rejected) => {
+    if (go.exited || !C.has(cb)) return;
+    const t = (token = (token + 1) | 0);
+    P.set(t, v);
+    X.hogosuru_call(cb, t, rejected);
+    resume();
+  };
+
+  const template = (o, p, n) => {
+    const t = doc.createElement("template");
+    t.innerHTML = str(p, n).trim();
+    const root = t.content.firstChild;
+    if (!root || root.nodeType !== 1 || root.nextSibling) throw new SyntaxError("a template needs exactly one root element");
+    const paths = [];
+    const walk = (e, path) => {
+      if (e.hasAttribute("$")) {
+        e.removeAttribute("$");
+        paths.push(path);
+      }
+      [...e.childNodes].forEach((c, i) => {
+        if (c.nodeType === 1) walk(c, [...path, i]);
+        else if (c.nodeType === 8 && c.data === "$") {
+          c.replaceWith(doc.createTextNode(""));
+          paths.push([...path, i]);
+        }
+      });
+    };
+    walk(root, []);
+    put(o, { root, paths });
+    return paths.length;
+  };
+
+  const flush = (op, nops, sp, ns) => {
+    const text = str(sp, ns);
+    mem();
+    // Copied: an op may call back into Go, which may move or reuse the buffer.
+    const w = U32.slice(op >>> 2, (op >>> 2) + nops);
+    let i = 0, q = 0, count = 0, code = 0, slots = [];
+    const take = () => text.slice(q, (q += w[i++]));
+    const slot = () => {
+      const s = slots[w[i++]];
+      if (!s) throw new RangeError("no such template slot");
+      return s;
+    };
+    const clone = (h) => {
+      const t = val(h), r = doc.importNode(t.root, true), ps = t.paths;
+      slots = new Array(ps.length);
+      for (let a = 0; a < ps.length; a++) {
+        const p = ps[a];
+        let c = r;
+        for (let b = 0; b < p.length; b++) {
+          c = c.firstChild;
+          for (let k = p[b]; k > 0; k--) c = c.nextSibling;
+        }
+        slots[a] = c;
+      }
+      return r;
+    };
+    try {
+      while (i < w.length) {
+        count++;
+        switch ((code = w[i++])) {
+          case 1: { const r = clone(w[i++]); put(w[i++], r); break; }
+          case 2: { const r = clone(w[i++]); val(w[i++]).appendChild(r); break; }
+          case 3: slot().textContent = take(); break;
+          case 4: { const s = slot(); put(w[i++], s); break; }
+          case 5: slot().setAttribute(N[w[i++]], take()); break;
+          case 6: val(w[i++]).textContent = take(); break;
+          case 7: val(w[i++]).setAttribute(N[w[i++]], take()); break;
+          case 8: val(w[i++]).removeAttribute(N[w[i++]]); break;
+          case 9: val(w[i++]).appendChild(val(w[i++])); break;
+          case 10: val(w[i++]).insertBefore(val(w[i++]), val(w[i++])); break;
+          case 11: val(w[i++]).remove(); break;
+          case 12: drop(w[i++]); break;
+          case 13: { const h = w[i++]; put(h, doc.createElement(N[w[i++]])); break; }
+          case 14: { const h = w[i++]; put(h, doc.createTextNode(take())); break; }
+          case 15: val(w[i++])[N[w[i++]]] = take(); break;
+          case 16: val(w[i++])[N[w[i++]]] = w[i++] !== 0; break;
+          default: throw new RangeError("unknown opcode, hogosuru.js and Go code differ in version");
+        }
+      }
+    } catch (e) {
+      fail({ name: e?.name, message: `batch op #${count} (opcode ${code}): ${e?.message ?? e}` });
+    }
+  };
+
+  const hogosuru = {
+    setup: (p) => { statusPtr = p >>> 0; },
+    name: (id, p, n) => { N[id] = str(p, n); },
+    release: drop,
+    dup: safe((o, h) => store(o, val(h))),
+    get_ref: safe((o, h, n) => store(o, val(h)[N[n]])),
+    get_num: safe((h, n, b) => num(val(h)[N[n]], b)),
+    get_str: safe((h, n, p, c) => out(val(h)[N[n]], p, c)),
+    at: safe((o, h, i) => store(o, val(h)[i])),
+    set: safe((h, n, p) => { val(h)[N[n]] = args(p, 1)[0]; }),
+    set_str: safe((h, n, p, c) => { val(h)[N[n]] = str(p, c); }),
+    call: safe((h, n, p, c) => { call(h, n, p, c); }),
+    call_ref: safe((o, h, n, p, c) => store(o, call(h, n, p, c))),
+    call_num: safe((h, n, p, c, b) => num(call(h, n, p, c), b)),
+    call_str: safe((h, n, p, c, buf, cap) => out(call(h, n, p, c), buf, cap)),
+    construct: safe((o, h, p, c) => store(o, Reflect.construct(val(h), args(p, c)))),
+    instance_of: safe((h, c) => (val(h) instanceof val(c) ? 1 : 0)),
+    take: (p) => { mem(); U8.set(big, p >>> 0); big = undefined; },
+    bytes: safe((h) => {
+      const v = val(h);
+      if (v instanceof ArrayBuffer) big = new Uint8Array(v);
+      else if (ArrayBuffer.isView(v)) big = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+      else throw new TypeError("expected an ArrayBuffer or a view");
+      return big.length;
+    }),
+    set_err: safe((h) => { err = val(h); }),
+    err_str: (message, p, c) => {
+      let s = "";
+      try {
+        s = err !== null && typeof err === "object" ? String((message ? err.message : err.name) ?? "") : message ? String(err) : "";
+      } catch {}
+      if (message) err = undefined;
+      return out(s, p, c);
+    },
+    listen: safe((h, n, cb, flags) => {
+      const t = val(h), type = N[n], f = (e) => fire(cb, e, 0);
+      const o = { capture: (flags & 1) !== 0, once: (flags & 2) !== 0, passive: (flags & 4) !== 0 };
+      t.addEventListener(type, f, o);
+      C.set(cb, () => t.removeEventListener(type, f, o));
+    }),
+    func: (o, cb) => {
+      C.set(cb, null);
+      put(o, (v) => fire(cb, v, 0));
+    },
+    then: safe((h, cb) => {
+      const v = val(h);
+      C.set(cb, null);
+      Promise.resolve(v).then((r) => fire(cb, r, 0), (e) => fire(cb, e, 1));
+    }),
+    unlisten: (cb) => {
+      C.get(cb)?.();
+      C.delete(cb);
+    },
+    arg: (o, t) => {
+      const v = P.get(t);
+      P.delete(t);
+      return store(o, v);
+    },
+    template: safe(template),
+    flush,
+  };
+  const bind = (instance) => {
+    X = instance.exports;
+    M = X.mem ?? X.memory;
+  };
+  return { imports: { hogosuru }, bind };
+}
+
+// Loads and runs a program. src is a URL, a Response, a promise of one, or
+// bytes. wasm_exec.js, from the toolchain that built src, must be loaded.
+// The returned promise resolves when the Go program exits.
+export async function run(src, { go = new globalThis.Go(), imports = {} } = {}) {
+  const bridge = createBridge(go);
+  const all = { ...go.importObject, ...imports, ...bridge.imports };
+  let s = await src;
+  if (typeof s === "string" || s instanceof URL) s = await fetch(s);
+  if (s instanceof Response) {
+    if (!s.ok) throw new Error(`hogosuru: cannot load ${s.url}: HTTP ${s.status}`);
+    if (s.headers.get("Content-Type") !== "application/wasm") s = await s.arrayBuffer();
+  }
+  const { instance } = s instanceof Response
+    ? await WebAssembly.instantiateStreaming(s, all)
+    : await WebAssembly.instantiate(s, all);
+  bridge.bind(instance);
+  return go.run(instance);
+}

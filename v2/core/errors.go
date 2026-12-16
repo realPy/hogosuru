@@ -1,0 +1,62 @@
+//go:build js && wasm
+
+package core
+
+import (
+	"errors"
+	"unsafe"
+)
+
+// ErrNull is returned when a string is expected and JavaScript gives null or
+// undefined.
+var ErrNull = errors.New("hogosuru: value is null or undefined")
+
+// Error is a JavaScript exception.
+type Error struct {
+	Name    string // such as "TypeError" or "NotFoundError"; may be empty
+	Message string
+}
+
+func (e *Error) Error() string {
+	if e.Name == "" {
+		return e.Message
+	}
+	return e.Name + ": " + e.Message
+}
+
+// status is written by JavaScript when a call throws. Success thus costs a
+// memory read instead of a second crossing.
+var status uint32
+
+// scratch receives the strings short enough to avoid a second crossing.
+var scratch [2048]byte
+
+func init() { jsSetup(unsafe.Pointer(&status)) }
+
+func check() error {
+	if status == 0 {
+		return nil
+	}
+	status = 0
+	return lastError()
+}
+
+func lastError() error {
+	name := str(jsErrStr(0, unsafe.Pointer(&scratch), uint32(len(scratch))))
+	msg := str(jsErrStr(1, unsafe.Pointer(&scratch), uint32(len(scratch))))
+	return &Error{Name: name, Message: msg}
+}
+
+// str reads the string of n bytes JavaScript has just produced.
+func str(n int32) string {
+	if n <= 0 {
+		return ""
+	}
+	// hogosuru.js only keeps the text aside when it does not fit.
+	if int(n) <= len(scratch) {
+		return string(scratch[:n])
+	}
+	b := make([]byte, n)
+	jsTake(unsafe.Pointer(&b[0]))
+	return unsafe.String(&b[0], len(b))
+}

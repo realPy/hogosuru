@@ -1,0 +1,33 @@
+name: v2
+on:
+  push:
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+  pull_request:
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ["1.24.x", "stable"]
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./cmd/... ./glue
+      - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
+      - name: Test
+        run: GOOS=js GOARCH=wasm go vet ./core && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" ./core
+      - name: Speed
+        working-directory: v2/bench
+        run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4
+      - name: Size
+        run: ./bench/size.sh
