@@ -40,6 +40,7 @@ func main() {
 | `dom` | the DOM and its events, generated from W3C webref |
 | `storage` | structs in IndexedDB |
 | `fetch` | HTTP requests |
+| `webcrypto` | hashes, signatures, encryption, with the Web Crypto API |
 | `worker` | programs in web workers |
 | `module` | other programs loaded on demand |
 | `core` | bridge to JavaScript, used by the others |
@@ -80,8 +81,9 @@ No `eval` is used: a Content-Security-Policy with `'wasm-unsafe-eval'` suffices.
 | `worker`, `dedicatedworkerglobalscope` | `worker` |
 | `document.New()`, `div.AppendChild(x.Node)` | `dom.Doc()`, `div.AppendChild(x)` |
 
-Not yet there: service workers, canvas, WebSocket, streams, and the other APIs
-of v1 not listed here. They remain reachable with `core`.
+Not yet there: service workers, WebSocket, the clipboard, streams... They remain
+reachable with `core`. [ROADMAP.md](ROADMAP.md) lists what browsers offer and v2
+lacks, by priority.
 
 ## Go or TinyGo
 
@@ -96,7 +98,7 @@ JavaScript takes about 4 to 5 ms with a template):
 | 1000 rows, `bench/list` | 11 ms | 8 ms | |
 
 `-scheduler=none` is for the programs without goroutines: not with `storage`,
-`fetch`, `module` or `ui.Loader`. The compiler refuses them.
+`fetch`, `webcrypto`, `module` or `ui.Loader`. The compiler refuses them.
 
 To stay small, the packages of v2 must not import `fmt`, `reflect` or
 `encoding/json`, nor compare interfaces, errors included (use
@@ -107,7 +109,7 @@ To stay small, the packages of v2 must not import `fmt`, `reflect` or
 ```sh
 go generate ./... && go test ./...
 go build -o /tmp/hogorun ./cmd/hogorun
-GOOS=js GOARCH=wasm go test -exec /tmp/hogorun ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./worker ./module
+GOOS=js GOARCH=wasm go test -exec /tmp/hogorun ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./webcrypto ./worker ./module
 
 # With TinyGo, from the directory of a package:
 tinygo test -target wasm -v -c -o /tmp/test.wasm .

@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 env:
-  PACKAGES: ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./worker ./module
+  PACKAGES: ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./webcrypto ./worker ./module
 jobs:
   test:
     runs-on: ubuntu-latest
