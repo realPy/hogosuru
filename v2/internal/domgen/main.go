@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/realPy/hogosuru/v2/internal/names"
 	"github.com/realPy/hogosuru/v2/internal/webidl"
 )
 
@@ -98,7 +99,7 @@ func (g *generator) run() error {
 
 	g.out = &bytes.Buffer{}
 	for _, t := range g.tags {
-		fn := "New" + export(t.name)
+		fn := "New" + names.Export(t.name)
 		g.p("// %s creates an element <%s>.\nfunc %s() %s {\nvar e %s\ne.Ref = create(%s)\nreturn e\n}\n\n",
 			fn, t.name, fn, t.iface, t.iface, g.name(t.name))
 	}
@@ -147,7 +148,7 @@ func (g *generator) enum(name string, values []string) {
 	g.p("// %s is an enumeration.\ntype %s string\n\nconst (\n", name, name)
 	for _, v := range values {
 		if v != "" {
-			g.p("%s%s %s = %q\n", name, export(v), name, v)
+			g.p("%s%s %s = %q\n", name, names.Export(v), name, v)
 		}
 	}
 	g.p(")\n\n")
@@ -164,7 +165,7 @@ func (g *generator) dict(name string) {
 			continue
 		}
 		g.useType(t)
-		field, typ, v := export(f.Name), g.paramType(t), "d."+export(f.Name)
+		field, typ, v := names.Export(f.Name), g.paramType(t), "d."+names.Export(f.Name)
 		cond := ""
 		switch t.kind {
 		case kString, kEnum:

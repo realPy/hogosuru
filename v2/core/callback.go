@@ -90,9 +90,7 @@ func (r Ref) Then(f func(value Ref, err error)) error {
 		unregister(id)
 		var err error
 		if rejected {
-			jsSetErr(uint32(v))
-			err = lastError()
-			v = Null
+			err, v = v.Err(), Null
 		}
 		f(v, err)
 	})

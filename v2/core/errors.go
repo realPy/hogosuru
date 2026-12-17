@@ -33,6 +33,15 @@ func (e *Error) Error() string {
 	return e.Name + ": " + e.Message
 }
 
+// Err converts a JavaScript error, or any thrown value, to a Go error.
+func (r Ref) Err() error {
+	jsSetErr(uint32(r))
+	if err := check(); err != nil {
+		return err
+	}
+	return lastError()
+}
+
 // status is written by JavaScript when a call throws (1), or gives null instead
 // of a number (2). Success thus costs a
 // memory read instead of a second crossing.

@@ -1,43 +1,5 @@
 //go:build js && wasm
 
-// Package dom gives access to the DOM and to the events of the browser. Most of
-// it is generated from the definitions of the specifications.
-//
-// # Types
-//
-// A type derived from another embeds it: an HTMLInputElement has the methods of
-// HTMLElement, Element and Node. A function taking any node asks for an AnyNode,
-// and so on. Use As to go from a type to a derived one.
-//
-// # Attributes
-//
-// Reading an attribute returns its value, or the zero value if the browser does
-// not know it. For an attribute that can be null, a second result tells if it
-// is set; a null object is IsNull. As with a nil pointer, reading an attribute
-// of a null or released object panics.
-//
-// Setting an attribute returns an error, as calling a method does.
-//
-// # Ownership
-//
-// What an attribute returns belongs to the object it was read from, and is
-// released with it. What a method returns belongs to the caller, who must
-// release it:
-//
-//	e, err := dom.Doc().QuerySelector("#name")
-//	if err != nil {
-//		return err
-//	}
-//	defer e.Release()
-//	e.ClassList().Add("seen") // nothing to release
-//
-// An event is released when its listener returns, so is what it contains: use
-// Dup to keep the target of an event.
-//
-// # Optional arguments
-//
-// The only optional argument of a method is variadic: pass it or not. With
-// several of them, there are two methods, such as Open and OpenWith.
 package dom
 
 import (
@@ -45,8 +7,6 @@ import (
 
 	"github.com/realPy/hogosuru/v2/core"
 )
-
-//go:generate go run ../internal/domgen
 
 // object is the root of all the types.
 type object struct{ core.Ref }
@@ -57,14 +17,15 @@ func (o *object) setRef(r core.Ref) { o.Ref = r }
 // Object is any object of this package.
 type Object interface{ ref() core.Ref }
 
-type wrapper[T any] interface {
+// Wrapper is implemented by the pointers to the types of this package.
+type Wrapper[T any] interface {
 	*T
 	setRef(core.Ref)
 	ctor() *core.Name
 }
 
 // Wrap gives the type T to r, without any check.
-func Wrap[T any, P wrapper[T]](r core.Ref) T {
+func Wrap[T any, P Wrapper[T]](r core.Ref) T {
 	var v T
 	P(&v).setRef(r)
 	return v
@@ -75,7 +36,7 @@ func Wrap[T any, P wrapper[T]](r core.Ref) T {
 //	input, ok := dom.As[dom.HTMLInputElement](e.Target())
 //
 // Both designate the same reference: release only one of them.
-func As[T any, P wrapper[T]](o Object) (T, bool) {
+func As[T any, P Wrapper[T]](o Object) (T, bool) {
 	var v T
 	ok := false
 	if r := o.ref(); r != core.Null {
@@ -87,6 +48,14 @@ func As[T any, P wrapper[T]](o Object) (T, bool) {
 		}
 	}
 	return v, ok
+}
+
+// Parent is a node in which elements can be searched: a Document, an Element or
+// a DocumentFragment.
+type Parent interface {
+	AnyNode
+	QuerySelector(selectors string) (Element, error)
+	QuerySelectorAll(selectors string) (NodeList, error)
 }
 
 // Win returns the window.
@@ -270,7 +239,7 @@ func construct(n *core.Name, args ...core.Arg) (core.Ref, error) {
 
 // The conversions take the ownership of r.
 
-func to[T any, P wrapper[T]](r core.Ref) (T, error) { return Wrap[T, P](r), nil }
+func to[T any, P Wrapper[T]](r core.Ref) (T, error) { return Wrap[T, P](r), nil }
 
 func toRef(r core.Ref) (core.Ref, error) { return r, nil }
 

@@ -81,26 +81,6 @@ var extraEvents = map[string][]string{
 	"Document": {"DOMContentLoaded:Event"},
 }
 
-// initialisms are the words not written in camel case in Go.
-var initialisms = map[string]string{
-	"Id": "ID", "Ids": "IDs", "Url": "URL", "Uri": "URI", "Html": "HTML", "Css": "CSS", "Xml": "XML",
-	"Dom": "DOM", "Ns": "NS", "Json": "JSON", "Cdata": "CDATA",
-}
-
-// words splits the names of events, all in lower case.
-var words = set(
-	"abort", "after", "animation", "aux", "before", "begin", "blur", "cancel", "can", "capture", "change", "changed",
-	"changing", "click", "close", "command", "composition", "context", "copy", "cue", "cut", "data", "dbl",
-	"down", "drag", "drop", "duration", "emptied", "end", "ended", "enter", "error", "focus", "form",
-	"fullscreen", "got", "handled", "hash", "hide", "in", "input", "invalid", "iteration", "key", "language",
-	"leave", "load", "loaded", "lost", "match", "menu", "message", "meta", "mouse", "move", "offline", "online",
-	"out", "over", "page", "paste", "pause", "play", "playing", "pointer", "policy", "pop", "press", "print",
-	"progress", "rate", "raw", "ready", "rejection", "reset", "resize", "restored", "reveal", "run", "scroll",
-	"security", "seeked", "seeking", "select", "selection", "show", "slot", "snap", "stalled", "start", "state",
-	"storage", "submit", "suspend", "swap", "through", "time", "toggle", "transition", "unhandled", "unload",
-	"up", "update", "violation", "visibility", "volume", "waiting", "wheel",
-)
-
 func set(names ...string) map[string]bool {
 	m := make(map[string]bool, len(names))
 	for _, n := range names {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/realPy/hogosuru/v2/internal/names"
 	"github.com/realPy/hogosuru/v2/internal/webidl"
 )
 
@@ -67,7 +68,7 @@ func (g *generator) iface(i *iface) {
 	if len(consts) > 0 {
 		g.p("const (\n")
 		for _, c := range consts {
-			g.p("%s%s = %s\n", i.name, export(c.Name), c.Value)
+			g.p("%s%s = %s\n", i.name, names.Export(c.Name), c.Value)
 		}
 		g.p(")\n\n")
 	}
@@ -108,7 +109,7 @@ func (g *generator) attribute(owner string, m webidl.Member) {
 		g.skip(owner, m, "type")
 		return
 	}
-	name := export(m.Name)
+	name := names.Export(m.Name)
 	if !g.declare(owner, name, m) {
 		return
 	}
@@ -164,7 +165,7 @@ func (g *generator) event(owner, typ, ev string) {
 		g.skip(owner, m, "event")
 		return
 	}
-	word, ok := exportEvent(typ)
+	word, ok := names.ExportEvent(typ)
 	if !ok {
 		g.skip(owner, m, "unknown words")
 		return
@@ -207,7 +208,7 @@ func (g *generator) operations(owner string, list []webidl.Member) {
 		}
 		rest = append(rest, m)
 	}
-	name := export(first.Name)
+	name := names.Export(first.Name)
 	if first.Kind == webidl.Constructor {
 		name = "New" + owner
 	}
@@ -216,7 +217,7 @@ func (g *generator) operations(owner string, list []webidl.Member) {
 		suffix := ""
 		for _, a := range m.Args {
 			if !a.Optional {
-				suffix += export(a.Name)
+				suffix += names.Export(a.Name)
 			}
 		}
 		g.operation(owner, name+suffix, m)
@@ -267,7 +268,7 @@ func (g *generator) operation(owner, name string, m webidl.Member) {
 			return
 		}
 		g.useType(t)
-		v := param(a.Name)
+		v := names.Param(a.Name)
 		switch {
 		case a.Variadic:
 			variadic = v
