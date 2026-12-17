@@ -135,6 +135,21 @@ func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
 		}
 	})
 	mux.HandleFunc("GET /echo", echo)
+	// Receives slowly, and answers with what it got.
+	mux.HandleFunc("POST /upload", func(w http.ResponseWriter, r *http.Request) {
+		n, buf := 0, make([]byte, 1<<20)
+		for {
+			m, err := io.ReadFull(r.Body, buf)
+			n += m
+			if err != nil {
+				break
+			}
+			time.Sleep(25 * time.Millisecond)
+		}
+		w.Header().Set("X-Got", r.Header.Get("X-Test")+r.Header.Get("Content-Type"))
+		w.WriteHeader(http.StatusCreated)
+		fmt.Fprintf(w, "%d bytes é", n)
+	})
 	// The test data of the current package.
 	mux.Handle("GET /testdata/", http.StripPrefix("/testdata/", http.FileServer(http.Dir("testdata"))))
 	serve("/args", "application/json", argsJSON)

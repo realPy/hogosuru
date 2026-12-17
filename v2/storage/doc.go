@@ -17,6 +17,12 @@
 //	err = patterns.Add(&p) // p.ID is set
 //	list, err := patterns.Where("indexcolor", core.String("red"))
 //
+// Each operation is saved on its own: use Update to group several of them, on one
+// or more stores. Find, Each and Modify read the records one by one, to have only
+// some of them, in another order, or to change many:
+//
+//	page, err := patterns.Find(storage.Query{Index: "indexcolor", Reverse: true, Offset: 20, Limit: 10})
+//
 // Each exported field is stored under its name in lower case. All the functions
 // wait for the browser: call them from a goroutine, not from a callback.
 package storage

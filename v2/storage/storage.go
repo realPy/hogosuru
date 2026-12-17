@@ -77,8 +77,9 @@ var (
 
 // DB is an open database.
 type DB struct {
-	ref   core.Ref
-	scope core.Scope
+	ref    core.Ref
+	scope  core.Scope
+	stores []string
 }
 
 // Open opens a database, and creates the stores and the indexes that are
@@ -153,6 +154,9 @@ func open(name string, version int, schemas []Schema) (*DB, error) {
 		return nil, err
 	}
 	db := &DB{ref: ref}
+	for _, s := range schemas {
+		db.stores = append(db.stores, s.Store)
+	}
 	// Let another tab upgrade the database.
 	err = db.scope.Listen(ref, nChange, 0, func(core.Ref) { ref.Call(nClose) })
 	return db, err
@@ -225,17 +229,20 @@ func (db *DB) missing(schemas []Schema) (bool, error) {
 		if len(s.Indexes) == 0 {
 			continue
 		}
-		t, err := db.begin(s.Store, "readonly")
-		if err != nil {
-			return false, err
-		}
-		for _, i := range s.Indexes {
-			if found, err = contains(t.store, nIndexNames, i.Name); err != nil || !found {
-				t.release()
-				return true, err
+		found = true
+		err = db.run(s.Store, read, func(store core.Ref) error {
+			for _, i := range s.Indexes {
+				ok, err := contains(store, nIndexNames, i.Name)
+				if err != nil {
+					return err
+				}
+				found = found && ok
 			}
+			return nil
+		})
+		if err != nil || !found {
+			return true, err
 		}
-		t.release()
 	}
 	return false, nil
 }
@@ -262,162 +269,238 @@ func Delete(name string) error {
 	return err
 }
 
-// settle waits for one of two events of r.
-func settle(r core.Ref, done, failed *core.Name) error {
+// expect listens to the two possible events of r, and returns a function waiting
+// for one of them, and giving the error of the second. It listens until s closes.
+func expect(s *core.Scope, r core.Ref, done, failed *core.Name) (wait func() error, err error) {
 	ch := make(chan error, 1)
-	var s core.Scope
-	defer s.Close()
 	if err := s.Listen(r, done, 0, func(core.Ref) { ch <- nil }); err != nil {
-		return err
+		return nil, err
 	}
-	err := s.Listen(r, failed, 0, func(core.Ref) {
+	err = s.Listen(r, failed, 0, func(core.Ref) {
 		e, err := r.Get(nError)
-		if err == nil {
+		if err == nil && e.IsNull() {
+			err = errAborted
+		} else if err == nil {
 			err = e.Err()
 			e.Release()
 		}
 		ch <- err
 	})
-	if err != nil {
-		return err
-	}
-	return <-ch
+	return func() error { return <-ch }, err
 }
+
+var errAborted = errors.New("storage: transaction cancelled")
 
 // wait waits for a request, and returns its result.
 func wait(req core.Ref) (core.Ref, error) {
-	if err := settle(req, nSuccess, nError); err != nil {
+	var s core.Scope
+	defer s.Close()
+	done, err := expect(&s, req, nSuccess, nError)
+	if err == nil {
+		err = done()
+	}
+	if err != nil {
 		return core.Null, err
 	}
 	return req.Get(nResult)
 }
 
-// tx is a transaction on one store. The browser ends it as soon as it has no
-// more request: there is one for each operation.
-type tx struct{ ref, store core.Ref }
-
-func (db *DB) begin(store, mode string) (tx, error) {
-	t, err := db.ref.CallRef(nTransaction, core.String(store), core.String(mode))
-	if err != nil {
-		return tx{}, err
-	}
-	s, err := t.CallRef(nObjectStore, core.String(store))
-	if err != nil {
-		t.Release()
-	}
-	return tx{t, s}, err
+// Source is a *DB or a *Tx.
+type Source interface {
+	// run calls f with a store. With a DB, it waits for the changes to be saved.
+	run(store, mode string, f func(store core.Ref) error) error
 }
 
-func (t tx) release() {
-	t.store.Release()
-	t.ref.Release()
+const (
+	read  = "readonly"
+	write = "readwrite"
+)
+
+func (db *DB) run(store, mode string, f func(store core.Ref) error) error {
+	return db.transaction([]string{store}, mode, func(tx *Tx) error { return tx.run(store, mode, f) })
+}
+
+func (db *DB) transaction(stores []string, mode string, f func(*Tx) error) error {
+	names := make([]core.Arg, len(stores))
+	for i, s := range stores {
+		names[i] = core.String(s)
+	}
+	ref, err := db.ref.CallRef(nTransaction, core.Array(names...), core.String(mode))
+	if err != nil {
+		return err
+	}
+	defer ref.Release()
+	var s core.Scope
+	defer s.Close()
+	done, err := expect(&s, ref, nComplete, nAbort)
+	if err != nil {
+		return err
+	}
+	tx := &Tx{ref}
+	if err := f(tx); err != nil {
+		// Already cancelled if a request failed.
+		ref.Call(nAbort)
+		done()
+		return err
+	}
+	return done()
+}
+
+// Tx is a transaction: what is done with it is entirely saved, or not at all.
+type Tx struct{ ref core.Ref }
+
+// Update calls f with a transaction, to read and to write:
+//
+//	err := db.Update(func(tx *storage.Tx) error {
+//		accounts := storage.In[Account](tx)
+//		a, _, err := accounts.Get(core.String("a"))
+//		if err != nil {
+//			return err
+//		}
+//		a.Balance -= 10
+//		if err := accounts.Put(a); err != nil {
+//			return err
+//		}
+//		return storage.In[Entry](tx).Add(&Entry{Amount: 10})
+//	}, Account{}, Entry{})
+//
+// The records are the ones used; without any, it is all the stores. Other
+// transactions on them wait.
+//
+// Nothing is saved if f returns an error, or if an operation fails, even if f
+// ignores its error. In f, only wait for operations of the transaction: the
+// browser ends it as soon as the program waits for something else, such as a
+// download.
+func (db *DB) Update(f func(tx *Tx) error, records ...Record) error {
+	return db.with(write, f, records)
+}
+
+// View is Update, only to read. Several can run at the same time.
+func (db *DB) View(f func(tx *Tx) error, records ...Record) error {
+	return db.with(read, f, records)
+}
+
+func (db *DB) with(mode string, f func(*Tx) error, records []Record) error {
+	stores := db.stores
+	if len(records) > 0 {
+		stores = nil
+		for _, r := range records {
+			stores = append(stores, r.StorageSchema().Store)
+		}
+	}
+	return db.transaction(stores, mode, f)
+}
+
+func (tx *Tx) run(store, _ string, f func(store core.Ref) error) error {
+	s, err := tx.ref.CallRef(nObjectStore, core.String(store))
+	if err != nil {
+		return err
+	}
+	defer s.Release()
+	return f(s)
 }
 
 // Table is the store of a type of record.
 type Table[T Record, P Pointer[T]] struct {
-	db    *DB
+	src   Source
 	store string
 }
 
-// In returns the store of T.
-func In[T Record, P Pointer[T]](db *DB) Table[T, P] {
+// In returns the store of T. With a *DB, each operation is saved on its own.
+func In[T Record, P Pointer[T]](src Source) Table[T, P] {
 	var v T
-	return Table[T, P]{db, v.StorageSchema().Store}
+	return Table[T, P]{src, v.StorageSchema().Store}
 }
 
-// write runs f, and waits until its changes are saved. They all are, or none.
-func (t Table[T, P]) write(f func(store core.Ref) error) error {
-	x, err := t.db.begin(t.store, "readwrite")
-	if err != nil {
-		return err
-	}
-	defer x.release()
-	if err := f(x.store); err != nil {
-		x.ref.Call(nAbort)
-		return err
-	}
-	return settle(x.ref, nComplete, nAbort)
-}
-
-// Add saves new records. It fails if one already exists. The records receive
-// the keys chosen by the browser.
-func (t Table[T, P]) Add(records ...*T) error {
-	var reqs core.Scope
-	defer reqs.Close()
-	list := make([]core.Ref, len(records))
-	err := t.write(func(store core.Ref) error {
-		for i, r := range records {
-			req, err := store.CallRef(nAdd, (*r).StorageEncode())
+// writeAll makes the requests of f, and waits for all of them.
+func (t Table[T, P]) writeAll(n int, f func(store core.Ref, i int) (core.Ref, error), result func(i int, r core.Ref) error) error {
+	return t.src.run(t.store, write, func(store core.Ref) error {
+		var s core.Scope
+		defer s.Close()
+		reqs, waits := make([]core.Ref, n), make([]func() error, n)
+		for i := range n {
+			req, err := f(store, i)
 			if err != nil {
 				return err
 			}
-			list[i] = reqs.Own(req)
+			reqs[i] = s.Own(req)
+			if waits[i], err = expect(&s, req, nSuccess, nError); err != nil {
+				return err
+			}
 		}
-		return nil
+		var first error
+		for i := range n {
+			err := waits[i]()
+			if err == nil && result != nil {
+				var r core.Ref
+				if r, err = reqs[i].GetOwned(nResult); err == nil {
+					err = result(i, r)
+				}
+			}
+			if first == nil {
+				first = err
+			}
+		}
+		return first
 	})
-	if err != nil {
-		return err
-	}
-	for i, req := range list {
-		key, err := req.GetOwned(nResult)
-		if err == nil {
-			err = P(records[i]).StorageSetKey(key)
-		}
-		if err != nil {
-			return err
-		}
-	}
-	return nil
+}
+
+// Add saves new records. It fails if one already exists, and none is saved. The
+// records receive the keys chosen by the browser.
+func (t Table[T, P]) Add(records ...*T) error {
+	return t.writeAll(len(records), func(store core.Ref, i int) (core.Ref, error) {
+		return store.CallRef(nAdd, (*records[i]).StorageEncode())
+	}, func(i int, key core.Ref) error { return P(records[i]).StorageSetKey(key) })
 }
 
 // Put saves records, replacing the ones having the same key.
 func (t Table[T, P]) Put(records ...T) error {
-	return t.write(func(store core.Ref) error {
-		for _, r := range records {
-			if err := store.Call(nPut, r.StorageEncode()); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	return t.writeAll(len(records), func(store core.Ref, i int) (core.Ref, error) {
+		return store.CallRef(nPut, records[i].StorageEncode())
+	}, nil)
 }
 
 // Delete deletes the record having a key, if it exists, or the ones of the Arg of
 // a Range.
 func (t Table[T, P]) Delete(key core.Arg) error {
-	return t.write(func(store core.Ref) error { return store.Call(nRemove, key) })
+	return t.writeAll(1, func(store core.Ref, _ int) (core.Ref, error) { return store.CallRef(nRemove, key) }, nil)
 }
 
 // Clear deletes all the records.
 func (t Table[T, P]) Clear() error {
-	return t.write(func(store core.Ref) error { return store.Call(nClear) })
+	return t.writeAll(1, func(store core.Ref, _ int) (core.Ref, error) { return store.CallRef(nClear) }, nil)
 }
 
-// request makes a request on the store, or on an index, and gives its result.
-func (t Table[T, P]) request(index string, method *core.Name, args []core.Arg, f func(core.Ref) error) error {
-	x, err := t.db.begin(t.store, "readonly")
-	if err != nil {
-		return err
-	}
-	defer x.release()
-	from := x.store
-	if index != "" {
-		if from, err = x.store.CallRef(nIndex, core.String(index)); err != nil {
+// from calls f with the store, or with one of its indexes.
+func (t Table[T, P]) from(index, mode string, f func(core.Ref) error) error {
+	return t.src.run(t.store, mode, func(store core.Ref) error {
+		if index == "" {
+			return f(store)
+		}
+		i, err := store.CallRef(nIndex, core.String(index))
+		if err != nil {
 			return err
 		}
-		defer from.Release()
-	}
-	req, err := from.CallRef(method, args...)
-	if err != nil {
-		return err
-	}
-	defer req.Release()
-	r, err := wait(req)
-	if err != nil {
-		return err
-	}
-	defer r.Release()
-	return f(r)
+		defer i.Release()
+		return f(i)
+	})
+}
+
+// request makes a request, and gives its result.
+func (t Table[T, P]) request(index string, method *core.Name, args []core.Arg, f func(core.Ref) error) error {
+	return t.from(index, read, func(from core.Ref) error {
+		req, err := from.CallRef(method, args...)
+		if err != nil {
+			return err
+		}
+		defer req.Release()
+		r, err := wait(req)
+		if err != nil {
+			return err
+		}
+		defer r.Release()
+		return f(r)
+	})
 }
 
 // Get returns the record having a key, and whether it exists.
@@ -466,8 +549,16 @@ func (t Table[T, P]) list(index string, args []core.Arg) (list []T, err error) {
 }
 
 // Count returns the number of records.
-func (t Table[T, P]) Count() (n int, err error) {
-	err = t.request("", nCount, nil, func(r core.Ref) error {
+func (t Table[T, P]) Count() (int, error) { return t.count("", nil) }
+
+// CountWhere returns the number of records having a value in an index, or a key
+// if the index is empty. The value may be the Arg of a Range.
+func (t Table[T, P]) CountWhere(index string, value core.Arg) (int, error) {
+	return t.count(index, []core.Arg{value})
+}
+
+func (t Table[T, P]) count(index string, args []core.Arg) (n int, err error) {
+	err = t.request(index, nCount, args, func(r core.Ref) error {
 		f, err := r.Float()
 		n = int(f)
 		return err

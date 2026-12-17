@@ -22,7 +22,7 @@ and WebTransport compile, but have never been run.
 | Elements of SVG | 91 | `dom.NewSVG("circle")` and `SetAttribute`; `SVGElement`, `SVGGraphicsElement` and `SVGSVGElement` exist |
 | Extensions of WebGL | 37 | `GetExtension` gives a `core.Ref` |
 | Inside of workers and worklets | 12 | packages `worker` and `serviceworker` |
-| Cursors of IndexedDB | 3 | `storage`, with its ranges |
+| Cursors of IndexedDB | 3 | `Find`, `Each` and `Modify` in `storage` |
 | The `aria...` attributes of `Element` | - | `SetAttribute("aria-label", ...)` |
 
 The compiler repeats the methods of `Element` for each type derived from it. The
@@ -36,9 +36,7 @@ GOOS=js GOARCH=wasm /usr/bin/time -v go build -a ./dom
 
 ## Still to do
 
-- Several operations in one transaction, and cursors, in `storage`.
 - The format JWK, `wrapKey` and `unwrapKey` in `webcrypto`.
-- Progress of an upload in `fetch`: meanwhile, `dom.NewXMLHttpRequest`.
 - Asynchronous iteration, such as the files of a `FileSystemDirectoryHandle`.
 - A router using the `Navigation` API.
 - Drawing on a canvas in batches.

@@ -9,6 +9,12 @@
 //	}
 //	defer r.Close()
 //
+// To follow the progress of a long one:
+//
+//	r, err := fetch.Upload("photos", fetch.Request{Body: file.Arg()}, func(sent, total int64) {
+//		bar.SetValue(float64(sent) / float64(total))
+//	})
+//
 // All the functions wait for the answer: call them from a goroutine, or from
 // ui.Loader, not from a callback.
 package fetch

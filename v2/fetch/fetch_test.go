@@ -3,6 +3,7 @@
 package fetch_test
 
 import (
+	"bytes"
 	"errors"
 	"strings"
 	"testing"
@@ -57,6 +58,90 @@ func TestFetch(t *testing.T) {
 	}
 	r.Close()
 	if n := core.LiveRefs(); n > refs+1 { // AbortSignal, kept
+		t.Errorf("refs: %d -> %d", refs, n)
+	}
+}
+
+func TestUpload(t *testing.T) {
+	data := bytes.Repeat([]byte("0123456789abcdef"), 1<<20) // 16 MB
+	refs := 0
+	for range 2 { // the second time, the constructors are kept
+		refs = core.LiveRefs()
+		calls, partial, last, size := 0, 0, int64(0), int64(0)
+		r, err := fetch.Upload("/upload", fetch.Request{
+			Body: core.Bytes(data), Headers: map[string]string{"X-Test": "yes-", "Content-Type": "image/x"},
+		}, func(sent, total int64) {
+			calls++
+			if sent < last {
+				t.Errorf("%d after %d", sent, last)
+			}
+			if sent > 0 && sent < total {
+				partial++
+			}
+			last, size = sent, total
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if partial < 2 || last != int64(len(data)) || size != last {
+			t.Errorf("%d calls, %d before the end, %d / %d", calls, partial, last, size)
+		}
+		text, err := r.Text()
+		if err != nil || text != "16777216 bytes é" || r.Status != 201 || !r.OK || r.Header("X-Got") != "yes-image/x" || !strings.HasSuffix(r.URL, "/upload") {
+			t.Errorf("%q %v %+v %q", text, err, r, r.Header("X-Got"))
+		}
+		r.Close()
+	}
+
+	// The statuses that are not an error, without progress.
+	r, err := fetch.Upload("testdata/nope", fetch.Request{Method: "GET"}, nil)
+	if err != nil || r.Status != 404 || r.OK {
+		t.Fatal(r, err)
+	}
+	r.Close()
+
+	name := func(err error) string {
+		var e *core.Error
+		if !errors.As(err, &e) {
+			return ""
+		}
+		return e.Name
+	}
+	if _, err := fetch.Upload("/slow", fetch.Request{Method: "GET", Timeout: 30}, nil); name(err) != "TimeoutError" {
+		t.Error(err)
+	}
+	if _, err := fetch.Upload("http://127.0.0.1:1/", fetch.Request{}, nil); err == nil || !strings.Contains(err.Error(), "network error") {
+		t.Error(err)
+	}
+	if _, err := fetch.Upload("/upload", fetch.Request{Method: "b a d"}, nil); name(err) != "SyntaxError" {
+		t.Error(err)
+	}
+
+	ctor, err := core.Global.Get(core.N("AbortController"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ctor.Release()
+	c, err := ctor.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	signal, _ := c.GetOwned(core.N("signal"))
+	stopped := false
+	for range 2 { // cancelled while sending, then before
+		_, err = fetch.Upload("/upload", fetch.Request{Body: core.Bytes(data), Signal: signal}, func(sent, total int64) {
+			if !stopped {
+				stopped = true
+				c.Call(core.N("abort"))
+			}
+		})
+		if name(err) != "AbortError" {
+			t.Error(err)
+		}
+	}
+	c.Release()
+	ctor.Release()
+	if n := core.LiveRefs(); n > refs {
 		t.Errorf("refs: %d -> %d", refs, n)
 	}
 }

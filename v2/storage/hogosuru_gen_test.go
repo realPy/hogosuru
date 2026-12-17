@@ -11,10 +11,13 @@ import (
 
 var (
 	idb_age     = core.N("age")
+	idb_amount  = core.N("amount")
+	idb_balance = core.N("balance")
 	idb_color   = core.N("color")
 	idb_data    = core.N("data")
 	idb_id      = core.N("id")
 	idb_login   = core.N("login")
+	idb_name    = core.N("name")
 	idb_numbers = core.N("numbers")
 	idb_ok      = core.N("ok")
 	idb_ratio   = core.N("ratio")
@@ -161,4 +164,76 @@ func (v *User) StorageDecode(r core.Ref) (err error) {
 // StorageSetKey receives the key given by the browser.
 func (v *User) StorageSetKey(r core.Ref) error {
 	return nil
+}
+
+// StorageSchema describes the store of Account.
+func (Account) StorageSchema() storage.Schema {
+	return storage.Schema{Store: "account", Version: 1, KeyPath: "name", AutoIncrement: false, Indexes: []storage.Index{
+		{Name: "bybalance", KeyPath: "balance"},
+	}}
+}
+
+// StorageEncode converts v to an object.
+func (v Account) StorageEncode() core.Arg {
+	var f core.Fields
+	f.Add(idb_name, core.String(string(v.Name)))
+	f.Add(idb_balance, core.Int(int(v.Balance)))
+	return f.Arg()
+}
+
+// StorageDecode reads v from an object.
+func (v *Account) StorageDecode(r core.Ref) (err error) {
+	if x, err := storage.String(r, idb_name); err != nil {
+		return err
+	} else {
+		v.Name = string(x)
+	}
+	if x, err := storage.Number(r, idb_balance); err != nil {
+		return err
+	} else {
+		v.Balance = int(x)
+	}
+	return nil
+}
+
+// StorageSetKey receives the key given by the browser.
+func (v *Account) StorageSetKey(r core.Ref) error {
+	return nil
+}
+
+// StorageSchema describes the store of Entry.
+func (Entry) StorageSchema() storage.Schema {
+	return storage.Schema{Store: "entry", Version: 1, KeyPath: "id", AutoIncrement: true, Indexes: []storage.Index{}}
+}
+
+// StorageEncode converts v to an object.
+func (v Entry) StorageEncode() core.Arg {
+	var f core.Fields
+	if v.ID != 0 {
+		f.Add(idb_id, core.Int(int(v.ID)))
+	}
+	f.Add(idb_amount, core.Int(int(v.Amount)))
+	return f.Arg()
+}
+
+// StorageDecode reads v from an object.
+func (v *Entry) StorageDecode(r core.Ref) (err error) {
+	if x, err := storage.Number(r, idb_id); err != nil {
+		return err
+	} else {
+		v.ID = int(x)
+	}
+	if x, err := storage.Number(r, idb_amount); err != nil {
+		return err
+	} else {
+		v.Amount = int(x)
+	}
+	return nil
+}
+
+// StorageSetKey receives the key given by the browser.
+func (v *Entry) StorageSetKey(r core.Ref) error {
+	k, err := r.Float()
+	v.ID = int(k)
+	return err
 }

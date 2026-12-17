@@ -38,8 +38,8 @@ func main() {
 | `signal` | values notifying what depends on them |
 | `bind` | fields of a struct linked to elements by tags |
 | `dom` | the DOM, its events and most of the other APIs, generated from W3C webref |
-| `storage` | structs in IndexedDB |
-| `fetch` | HTTP requests |
+| `storage` | structs in IndexedDB, with indexes, transactions and cursors |
+| `fetch` | HTTP requests, with time limits and the progress of uploads |
 | `websocket` | messages with a server |
 | `stream` | streams of the browser as `io.Reader` and `io.Writer` |
 | `locale` | dates, numbers and lists in the language of the user |
