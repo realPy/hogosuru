@@ -31,3 +31,31 @@ jobs:
         run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4
       - name: Size
         run: ./bench/size.sh
+  tinygo:
+    runs-on: ubuntu-latest
+    env:
+      TINYGO_VERSION: 0.45.0
+      TINYGO_SHA256: a8557e525b8b125b02ca52b6ece5ec3bd9bda8e6d9a04321a3b3a9c5c82bc8a8
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - name: Install TinyGo
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL -o tinygo.tgz "https://github.com/tinygo-org/tinygo/releases/download/v$TINYGO_VERSION/tinygo$TINYGO_VERSION.linux-amd64.tar.gz"
+          echo "$TINYGO_SHA256  tinygo.tgz" | sha256sum -c
+          tar xzf tinygo.tgz
+          echo "$PWD/tinygo/bin" >> "$GITHUB_PATH"
+      - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
+      - name: Test
+        run: |
+          tinygo test -target wasm -v -c -o "$RUNNER_TEMP/core.wasm" ./core
+          timeout 120 "$RUNNER_TEMP/hogorun" -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$RUNNER_TEMP/core.wasm"
+      - name: Size
+        run: TINYGO=tinygo ./bench/size.sh

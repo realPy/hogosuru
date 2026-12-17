@@ -49,17 +49,23 @@ globalThis.fs.write = (fd, buf, offset, length, position, done) => {
   post("/out", buf.slice(offset, offset + length));
   done(null, length);
 };
+// TinyGo writes its output to the console.
+for (const f of ["log", "error"]) {
+  const print = console[f].bind(console);
+  console[f] = (...a) => { print(...a); post("/out", a.join(" ") + "\n"); };
+}
 const go = new Go();
 go.argv = await (await fetch("/args")).json();
 let code = 0;
 go.exit = (c) => { code = c; exited = true; };
-run("prog.wasm", { go }).then(() => post("/exit", String(code)), crash);
+run("prog.wasm", { go }).then((c) => post("/exit", String(c ?? code)), crash);
 `
 
 func main() {
 	unsafeEval := flag.Bool("unsafe-eval", false, "let the program use eval")
+	wasmExec := flag.String("wasm-exec", "", "wasm_exec.js of the compiler used (default the one of go)")
 	flag.Usage = func() {
-		fmt.Fprintln(flag.CommandLine.Output(), "usage: hogorun [-unsafe-eval] prog.wasm [args]")
+		fmt.Fprintln(flag.CommandLine.Output(), "usage: hogorun [flags] prog.wasm [args]")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -71,7 +77,7 @@ func main() {
 	if *unsafeEval {
 		policy = fmt.Sprintf(csp, " 'unsafe-eval'")
 	}
-	code, err := run(flag.Arg(0), flag.Args()[1:], policy)
+	code, err := run(flag.Arg(0), flag.Args()[1:], policy, *wasmExec)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hogorun:", err)
 		code = 2
@@ -79,8 +85,8 @@ func main() {
 	os.Exit(code)
 }
 
-func run(prog string, args []string, policy string) (int, error) {
-	wasmExec, err := readWasmExec()
+func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
+	wasmExec, err := readWasmExec(wasmExecPath)
 	if err != nil {
 		return 0, err
 	}
@@ -180,7 +186,10 @@ func run(prog string, args []string, policy string) (int, error) {
 	}
 }
 
-func readWasmExec() ([]byte, error) {
+func readWasmExec(path string) ([]byte, error) {
+	if path != "" {
+		return os.ReadFile(path)
+	}
 	root, err := exec.Command("go", "env", "GOROOT").Output()
 	if err != nil {
 		return nil, err

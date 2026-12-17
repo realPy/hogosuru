@@ -34,7 +34,8 @@ l, err := btn.Listen(nClick, 0, func(core.Ref) {
 
 `bench/size/button` is the complete program. The page loads it with
 `hogosuru.js` and the `wasm_exec.js` of the Go version used to build it
-(`$(go env GOROOT)/lib/wasm/wasm_exec.js`):
+(`$(go env GOROOT)/lib/wasm/wasm_exec.js`), or of TinyGo
+(`$(tinygo env TINYGOROOT)/targets/wasm_exec.js`):
 
 ```html
 <script src="wasm_exec.js"></script>
@@ -60,10 +61,29 @@ GOOS=js GOARCH=wasm go run -exec "/tmp/hogorun -unsafe-eval" ./rows # v1 needs e
 ./size.sh
 ```
 
+With TinyGo:
+
+```sh
+tinygo test -target wasm -v -c -o /tmp/core.wasm ./core
+/tmp/hogorun -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" /tmp/core.wasm
+```
+
+## Go or TinyGo
+
+Same source, same tests. `bench/size/button`, compressed with brotli, and 1000
+rows from a template (about 4 to 5 ms in plain JavaScript):
+
+| Compiler | Size | 1000 rows |
+|---|---|---|
+| Go 1.27 | 454 KB | 5.5 to 6 ms |
+| TinyGo 0.45, `-no-debug -opt=z` | 19 KB | 5.5 ms |
+| TinyGo 0.45, `-no-debug -opt=2` | 24 KB | 4.5 ms |
+
+Use Go to develop and TinyGo in production. To stay small, the packages of v2
+must not import `fmt`, `reflect` or `encoding/json`.
+
 ## Next steps
 
-1. Validate TinyGo: the runtime of standard Go alone is about 420 KB with
-   brotli, so a small binary depends on it. Untested so far.
-2. `dom` package generated from WebIDL.
-3. Components and signals.
-4. Router, migration guide, js-framework-benchmark.
+1. `dom` package generated from WebIDL.
+2. Components and signals.
+3. Router, migration guide, js-framework-benchmark.
