@@ -22,10 +22,13 @@ jobs:
           go-version: ${{ matrix.go-version }}
           cache: false
       - run: test -z "$(gofmt -l .)"
-      - run: go vet ./cmd/... ./glue
+      - run: go vet ./cmd/... ./glue ./internal/...
+      - run: go test ./internal/...
+      - name: Generated code is up to date
+        run: go generate ./dom && git add -A . && git diff --cached --exit-code --stat
       - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
       - name: Test
-        run: GOOS=js GOARCH=wasm go vet ./core && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" ./core
+        run: GOOS=js GOARCH=wasm go vet ./core ./dom && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" ./core ./dom
       - name: Speed
         working-directory: v2/bench
         run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4
@@ -55,7 +58,9 @@ jobs:
       - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
       - name: Test
         run: |
-          tinygo test -target wasm -v -c -o "$RUNNER_TEMP/core.wasm" ./core
-          timeout 120 "$RUNNER_TEMP/hogorun" -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$RUNNER_TEMP/core.wasm"
+          for p in core dom; do
+            tinygo test -target wasm -v -c -o "$RUNNER_TEMP/$p.wasm" "./$p"
+            timeout 120 "$RUNNER_TEMP/hogorun" -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$RUNNER_TEMP/$p.wasm"
+          done
       - name: Size
         run: TINYGO=tinygo ./bench/size.sh

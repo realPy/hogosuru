@@ -61,6 +61,8 @@ export function createBridge(go) {
       return fail(e);
     }
   };
+  // Property n of h, or h itself.
+  const prop = (h, n) => (n === 0 ? val(h) : val(h)[N[n]]);
   // core.Arg, 24 bytes: kind u32, n u32, num f64, ptr.
   const args = (p, n) => {
     const a = new Array(n);
@@ -75,6 +77,13 @@ export function createBridge(go) {
         case 4: a[i] = F64[(p + 8) >>> 3]; break;
         case 5: a[i] = str(U32[(p + 16) >>> 2], x); break;
         case 6: { const q = U32[(p + 16) >>> 2]; a[i] = U8.slice(q, q + x); break; }
+        case 7: a[i] = args(U32[(p + 16) >>> 2], x); break;
+        case 8: a[i] = N[x]; break;
+        case 9: {
+          const o = (a[i] = {}), kv = args(U32[(p + 16) >>> 2], 2 * x);
+          for (let j = 0; j < kv.length; j += 2) o[kv[j]] = kv[j + 1];
+          break;
+        }
       }
     }
     return a;
@@ -86,9 +95,15 @@ export function createBridge(go) {
     if (typeof f !== "function") throw new TypeError(`${N[n]} is not a function`);
     return Reflect.apply(f, o, a);
   };
+  // null and undefined are not a failure, Go makes them ErrNull.
   const num = (v, bool) => {
+    if (v === null || v === undefined) {
+      mem();
+      U32[statusPtr >>> 2] = 2;
+      return 0;
+    }
     const want = bool ? "boolean" : "number";
-    if (typeof v !== want) throw new TypeError(`expected a ${want}, got ${v === null ? "null" : typeof v}`);
+    if (typeof v !== want) throw new TypeError(`expected a ${want}, got ${typeof v}`);
     return +v;
   };
   // Returns the byte length, or -1 for null/undefined. When the text does not
@@ -208,8 +223,18 @@ export function createBridge(go) {
     release: drop,
     dup: safe((o, h) => store(o, val(h))),
     get_ref: safe((o, h, n) => store(o, val(h)[N[n]])),
-    get_num: safe((h, n, b) => num(val(h)[N[n]], b)),
-    get_str: safe((h, n, p, c) => out(val(h)[N[n]], p, c)),
+    // 2 when the value is the one prev already designates.
+    get_owned: safe((o, h, n, prev) => {
+      const v = val(h)[N[n]];
+      if (prev !== 0 && G[prev & MASK] === prev && H[prev & MASK] === v) return 2;
+      return store(o, v);
+    }),
+    is_a: safe((h, n) => {
+      const c = globalThis[N[n]], v = val(h);
+      return typeof c === "function" && v instanceof c ? 1 : 0;
+    }),
+    get_num: safe((h, n, b) => num(prop(h, n), b)),
+    get_str: safe((h, n, p, c) => out(prop(h, n), p, c)),
     at: safe((o, h, i) => store(o, val(h)[i])),
     set: safe((h, n, p) => { val(h)[N[n]] = args(p, 1)[0]; }),
     set_str: safe((h, n, p, c) => { val(h)[N[n]] = str(p, c); }),

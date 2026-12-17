@@ -21,10 +21,19 @@ const (
 )
 
 var (
-	live = make([]Ref, reserved) // live Ref of each index, 0 when free
-	gens = make([]uint16, reserved)
-	free []uint32
+	live  = make([]Ref, reserved) // live Ref of each index, 0 when free
+	gens  = make([]uint16, reserved)
+	free  []uint32
+	count int // live refs, not counting the reserved ones
+
+	// children are the refs obtained with GetOwned, by owner.
+	children = map[Ref][]child{}
 )
+
+type child struct {
+	n *Name
+	r Ref
+}
 
 func alloc() Ref {
 	var i uint32
@@ -41,6 +50,7 @@ func alloc() Ref {
 	}
 	r := Ref(uint32(gens[i])<<indexBits | i)
 	live[i] = r
+	count++
 	return r
 }
 
@@ -51,8 +61,13 @@ func recycle(r Ref) bool {
 		return false
 	}
 	live[i] = 0
-	gens[i] = (gens[i] + 1) & genMask
-	free = append(free, i)
+	count--
+	// An index out of generations is abandoned: an old Ref can thus never
+	// designate another object.
+	if gens[i] < genMask {
+		gens[i]++
+		free = append(free, i)
+	}
 	return true
 }
 
@@ -66,13 +81,58 @@ func keep(out Ref, stored uint32) (Ref, error) {
 }
 
 // LiveRefs returns the number of refs not yet released, to track leaks.
-func LiveRefs() int { return len(live) - reserved - len(free) }
+func LiveRefs() int { return count }
 
-// Release forgets the value. Releasing twice has no effect.
+// Release forgets the value, and the ones obtained from it with GetOwned.
+// Releasing twice has no effect.
 func (r Ref) Release() {
 	if recycle(r) {
 		jsRelease(uint32(r))
+		for _, c := range disown(r) {
+			c.r.Release()
+		}
 	}
+}
+
+func disown(r Ref) []child {
+	c, ok := children[r]
+	if ok {
+		delete(children, r)
+	}
+	return c
+}
+
+// GetOwned is Get, except that the result belongs to r: it is released with it.
+// Reading again the same value returns the same Ref.
+func (r Ref) GetOwned(n *Name) (Ref, error) {
+	list := children[r]
+	var prev Ref
+	for i := len(list) - 1; i >= 0; i-- {
+		if list[i].n == n {
+			prev = list[i].r
+			break
+		}
+	}
+	out := alloc()
+	switch jsGetOwned(uint32(out), uint32(r), n.get(), uint32(prev)) {
+	case 1:
+		children[r] = append(list, child{n, out})
+		return out, nil
+	case 2:
+		recycle(out)
+		return prev, nil
+	}
+	recycle(out)
+	return Null, check()
+}
+
+// AtOwned is At, except that the result belongs to r: it is released with it.
+func (r Ref) AtOwned(i int) (Ref, error) {
+	v, err := r.At(i)
+	if v != Null {
+		children[r] = append(children[r], child{nil, v})
+	}
+	return v, err
 }
 
 // IsNull reports whether r is null or undefined.
@@ -123,6 +183,9 @@ const (
 	kindNum
 	kindString
 	kindBytes
+	kindArray
+	kindName
+	kindObject
 )
 
 // Arg converts r to an argument.
@@ -152,6 +215,22 @@ func Bytes(b []byte) Arg {
 	return Arg{kind: kindBytes, n: uint32(len(b)), ptr: unsafe.Pointer(unsafe.SliceData(b))}
 }
 
+// Array returns an array argument.
+func Array(a ...Arg) Arg {
+	return Arg{kind: kindArray, n: uint32(len(a)), ptr: unsafe.Pointer(unsafe.SliceData(a))}
+}
+
+// Fields builds an object argument.
+type Fields []Arg
+
+// Add appends a property.
+func (f *Fields) Add(n *Name, v Arg) { *f = append(*f, Arg{kind: kindName, n: n.get()}, v) }
+
+// Arg returns the object.
+func (f Fields) Arg() Arg {
+	return Arg{kind: kindObject, n: uint32(len(f) / 2), ptr: unsafe.Pointer(unsafe.SliceData(f))}
+}
+
 func b2u(b bool) uint32 {
 	if b {
 		return 1
@@ -175,7 +254,8 @@ func (r Ref) At(i int) (Ref, error) {
 	return keep(out, jsAt(uint32(out), uint32(r), uint32(i)))
 }
 
-// GetFloat returns the property n, which must be a number.
+// GetFloat returns the property n, which must be a number. Like for GetInt and
+// GetBool, the error is ErrNull if it is null or undefined.
 func (r Ref) GetFloat(n *Name) (float64, error) {
 	v := jsGetNum(uint32(r), n.get(), 0)
 	return v, check()
@@ -197,6 +277,23 @@ func (r Ref) GetBool(n *Name) (bool, error) {
 // ErrNull if it is null or undefined.
 func (r Ref) GetString(n *Name) (string, error) {
 	return result(jsGetStr(uint32(r), n.get(), unsafe.Pointer(&scratch), uint32(len(scratch))))
+}
+
+// Text returns the value of r itself, which must be a string.
+func (r Ref) Text() (string, error) {
+	return result(jsGetStr(uint32(r), 0, unsafe.Pointer(&scratch), uint32(len(scratch))))
+}
+
+// Float returns the value of r itself, which must be a number.
+func (r Ref) Float() (float64, error) {
+	v := jsGetNum(uint32(r), 0, 0)
+	return v, check()
+}
+
+// Bool returns the value of r itself, which must be a boolean.
+func (r Ref) Bool() (bool, error) {
+	v := jsGetNum(uint32(r), 0, 1)
+	return v != 0, check()
 }
 
 func result(n int32) (string, error) {
@@ -273,6 +370,13 @@ func (r Ref) New(args ...Arg) (Ref, error) {
 // InstanceOf reports whether r is an instance of the constructor ctor.
 func (r Ref) InstanceOf(ctor Ref) (bool, error) {
 	v := jsInstanceOf(uint32(r), uint32(ctor))
+	return v != 0, check()
+}
+
+// IsA reports whether r is an instance of the global constructor ctor. It is
+// false if the browser does not have it.
+func (r Ref) IsA(ctor *Name) (bool, error) {
+	v := jsIsA(uint32(r), ctor.get())
 	return v != 0, check()
 }
 

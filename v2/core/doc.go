@@ -10,7 +10,8 @@
 // The garbage collector knows nothing about a Ref: whoever obtains one calls
 // Release, or hands it to a Scope. Using a released Ref returns an error, it
 // never reaches another object. The argument of a callback is the exception: it
-// is released when the callback returns, use Dup to keep it.
+// is released when the callback returns, use Dup to keep it. So is a Ref obtained
+// with GetOwned, released with the Ref it comes from.
 //
 // # Errors
 //

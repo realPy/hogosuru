@@ -3,8 +3,8 @@
 # only syscall/js, which the Go runtime needs to react to events. Fails if
 # hogosuru adds more than MAX_KB, uncompressed, to the latter.
 #
-# With TINYGO=path/to/tinygo, also builds size/button with TinyGo, and fails if
-# it exceeds MAX_TINY_KB in total.
+# With TINYGO=path/to/tinygo, also builds size/button and size/dom with TinyGo,
+# and fails if one exceeds MAX_TINY_KB in total.
 set -eu
 cd "$(dirname "$0")"
 dir=$(mktemp -d)
@@ -18,8 +18,10 @@ echo "added by hogosuru: $added KB"
 [ "$added" -le "${MAX_KB:-80}" ]
 
 if [ -n "${TINYGO:-}" ]; then
-	"$TINYGO" build -target wasm -no-debug -opt=z -o "$dir/tiny" ./size/button
-	size=$(wc -c <"$dir/tiny")
-	printf '%-7s %8d bytes, %7d gzip\n' tinygo "$size" "$(gzip -9c "$dir/tiny" | wc -c)"
-	[ "$((size / 1024))" -le "${MAX_TINY_KB:-75}" ]
+	for p in button dom; do
+		"$TINYGO" build -target wasm -no-debug -opt=z -o "$dir/tiny" "./size/$p"
+		size=$(wc -c <"$dir/tiny")
+		printf 'tinygo %-6s %8d bytes, %7d gzip\n' "$p" "$size" "$(gzip -9c "$dir/tiny" | wc -c)"
+		[ "$((size / 1024))" -le "${MAX_TINY_KB:-85}" ]
+	done
 fi

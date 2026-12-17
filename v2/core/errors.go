@@ -2,14 +2,23 @@
 
 package core
 
-import (
-	"errors"
-	"unsafe"
-)
+import "unsafe"
 
-// ErrNull is returned when a string is expected and JavaScript gives null or
-// undefined.
-var ErrNull = errors.New("hogosuru: value is null or undefined")
+// ErrNull is returned when a string, a number or a boolean is expected and
+// JavaScript gives null or undefined.
+var ErrNull error = NullError{}
+
+// NullError is the type of ErrNull. With TinyGo, IsNull(err) is lighter than
+// err == ErrNull, which links 13 KB of reflection.
+type NullError struct{}
+
+func (NullError) Error() string { return "hogosuru: value is null or undefined" }
+
+// IsNull reports whether err is ErrNull.
+func IsNull(err error) bool {
+	_, ok := err.(NullError)
+	return ok
+}
 
 // Error is a JavaScript exception.
 type Error struct {
@@ -24,7 +33,8 @@ func (e *Error) Error() string {
 	return e.Name + ": " + e.Message
 }
 
-// status is written by JavaScript when a call throws. Success thus costs a
+// status is written by JavaScript when a call throws (1), or gives null instead
+// of a number (2). Success thus costs a
 // memory read instead of a second crossing.
 var status uint32
 
@@ -37,7 +47,11 @@ func check() error {
 	if status == 0 {
 		return nil
 	}
+	s := status
 	status = 0
+	if s == 2 {
+		return ErrNull
+	}
 	return lastError()
 }
 

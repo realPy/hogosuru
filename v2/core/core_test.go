@@ -122,17 +122,17 @@ func TestErrors(t *testing.T) {
 	div := element(t, &s, "div")
 	long := strings.Repeat("z", 5000)
 	for name, f := range map[string]func() error{
-		"TypeError: nope is not a function":           func() error { return div.Call(nNope) },
-		"SyntaxError":                                 func() error { _, err := div.CallRef(nQuery, String("!")); return err },
-		"TypeError: expected a number, got undefined": func() error { _, err := div.GetInt(nNope); return err },
-		"TypeError: expected a boolean, got string":   func() error { _, err := div.GetBool(nText); return err },
-		"TypeError: expected a string, got function":  func() error { _, err := div.GetString(nAppend); return err },
-		"TypeError: Cannot read properties of null":   func() error { _, err := Null.Get(nX); return err },
+		"TypeError: nope is not a function":          func() error { return div.Call(nNope) },
+		"SyntaxError":                                func() error { _, err := div.CallRef(nQuery, String("!")); return err },
+		"hogosuru: value is null or undefined":       func() error { _, err := div.GetInt(nNope); return err },
+		"TypeError: expected a boolean, got string":  func() error { _, err := div.GetBool(nText); return err },
+		"TypeError: expected a string, got function": func() error { _, err := div.GetString(nAppend); return err },
+		"TypeError: Cannot read properties of null":  func() error { _, err := Null.Get(nX); return err },
 		long: func() error { return div.Call(N(long)) },
 	} {
 		err := f()
 		var e *Error
-		if !errors.As(err, &e) || !strings.Contains(err.Error(), name) {
+		if !(errors.As(err, &e) || err == ErrNull) || !strings.Contains(err.Error(), name) {
 			t.Errorf("got %v, want %.80s", err, name)
 		}
 	}
@@ -176,6 +176,58 @@ func TestCalls(t *testing.T) {
 
 	b := s.Own(must[Ref](t)(array.Invoke(String("x"), String("y"))))
 	eq(t, must[string](t)(b.CallString(nJoin, String("-"))), "x-y")
+}
+
+func TestNested(t *testing.T) {
+	noLeak(t)
+	var s Scope
+	defer s.Close()
+	var in, f Fields
+	in.Add(nX, Array(Int(1), String("é"), Array()))
+	f.Add(nTitle, String("t"))
+	f.Add(nObject, in.Arg())
+	json := global(t, &s, N("JSON"))
+	eq(t, must[string](t)(json.CallString(N("stringify"), f.Arg())), `{"title":"t","Object":{"x":[1,"é",[]]}}`)
+	v := s.Own(must[Ref](t)(json.CallRef(N("parse"), String(`"txt"`))))
+	eq(t, must[string](t)(v.Text()), "txt")
+}
+
+func TestOwned(t *testing.T) {
+	noLeak(t)
+	nFirst := N("firstChild")
+	p := must[Ref](t)(Document.CallRef(nCreate, String("div")))
+	ok(t, p.SetString(nHTML, "<b><i></i></b><u></u>"))
+	a := must[Ref](t)(p.GetOwned(nFirst))
+	i := must[Ref](t)(a.GetOwned(nFirst))
+	n := LiveRefs()
+	for range 100 {
+		eq(t, must[Ref](t)(p.GetOwned(nFirst)), a)
+	}
+	eq(t, LiveRefs(), n)
+	ok(t, a.Call(N("remove")))
+	b := must[Ref](t)(p.GetOwned(nFirst))
+	eq(t, must[string](t)(a.GetString(N("nodeName"))), "B") // still designates the same node
+	eq(t, must[string](t)(b.GetString(N("nodeName"))), "U")
+	eq(t, must[bool](t)(b.IsA(N("HTMLElement"))), true)
+	eq(t, must[bool](t)(b.IsA(nArray)), false)
+	eq(t, must[bool](t)(b.IsA(nNope)), false)
+	p.Release()
+	if _, err := i.Get(nX); err == nil {
+		t.Fatal("expected a released ref")
+	}
+}
+
+func TestNoAliasing(t *testing.T) {
+	noLeak(t)
+	old := must[Ref](t)(Document.Dup())
+	old.Release()
+	for range 5000 {
+		r := must[Ref](t)(Document.Dup())
+		if r == old {
+			t.Fatal("ref reused")
+		}
+		r.Release()
+	}
 }
 
 func TestBytes(t *testing.T) {

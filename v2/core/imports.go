@@ -27,6 +27,12 @@ func jsDup(out, r uint32) uint32
 //go:wasmimport hogosuru get_ref
 func jsGetRef(out, r, name uint32) uint32
 
+//go:wasmimport hogosuru get_owned
+func jsGetOwned(out, r, name, prev uint32) uint32
+
+//go:wasmimport hogosuru is_a
+func jsIsA(r, name uint32) uint32
+
 //go:wasmimport hogosuru get_num
 func jsGetNum(r, name, isBool uint32) float64
 

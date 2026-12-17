@@ -172,6 +172,9 @@ func (b *Batch) Remove(n Ref) { b.ops = append(b.ops, opRemove, uint32(n)) }
 func (b *Batch) Release(r Ref) {
 	if recycle(r) {
 		b.ops = append(b.ops, opRelease, uint32(r))
+		for _, c := range disown(r) {
+			b.Release(c.r)
+		}
 	}
 }
 
