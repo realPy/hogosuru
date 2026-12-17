@@ -236,6 +236,13 @@ func TestBytes(t *testing.T) {
 	u := s.Own(must[Ref](t)(global(t, &s, nU8).New(Bytes(in))))
 	in[0] = 9
 	eq(t, string(must[[]byte](t)(u.Bytes())), "\x00\x01\xff")
+	// From another frame, with its own constructors.
+	frame := element(t, &s, "iframe")
+	ok(t, s.Own(must[Ref](t)(Document.Get(nBody))).Call(nAppend, frame.Arg()))
+	window := s.Own(must[Ref](t)(frame.Get(N("contentWindow"))))
+	buffer := s.Own(must[Ref](t)(s.Own(must[Ref](t)(window.Get(N("ArrayBuffer")))).New(Int(3))))
+	eq(t, len(must[[]byte](t)(buffer.Bytes())), 3)
+	ok(t, frame.Call(N("remove")))
 	if _, err := Document.Bytes(); err == nil {
 		t.Fatal("expected an error")
 	}

@@ -254,7 +254,8 @@ export function createBridge(go) {
     take: (p) => { mem(); U8.set(big, p >>> 0); big = undefined; },
     bytes: safe((h) => {
       const v = val(h);
-      if (v instanceof ArrayBuffer) big = new Uint8Array(v);
+      // instanceof would refuse the ones of another frame.
+      if (/^\[object (Shared)?ArrayBuffer\]$/.test(Object.prototype.toString.call(v))) big = new Uint8Array(v);
       else if (ArrayBuffer.isView(v)) big = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
       else throw new TypeError("expected an ArrayBuffer or a view");
       return big.length;
