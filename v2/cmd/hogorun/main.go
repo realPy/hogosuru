@@ -122,6 +122,9 @@ func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
 	serve("/main.js", "text/javascript", []byte(mainJS))
 	serve("/wasm_exec.js", "text/javascript", wasmExec)
 	serve("/hogosuru.js", "text/javascript", glue.JS)
+	serve("/hogosuru-worker.js", "text/javascript", glue.WorkerJS)
+	// The test data of the current package.
+	mux.Handle("GET /testdata/", http.StripPrefix("/testdata/", http.FileServer(http.Dir("testdata"))))
 	serve("/args", "application/json", argsJSON)
 	mux.HandleFunc("GET /prog.wasm", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/wasm")

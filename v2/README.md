@@ -1,54 +1,53 @@
 # hogosuru v2
 
-Work in progress: the core and the DOM exist. The API will change.
+Web applications in Go: components, signals, struct tags, router, and a typed
+access to the browser. Work in progress, the API may still change.
 
 v2 is a separate module, `github.com/realPy/hogosuru/v2`, not compatible with
-v1. It requires Go 1.24, for `go:wasmexport` and strings in `go:wasmimport`.
+v1. It requires Go 1.24, or TinyGo 0.45 for production.
 
-| Path | Content |
+```go
+//go:generate go run github.com/realPy/hogosuru/v2/cmd/hogogen
+
+type Counter struct {
+	Count *signal.Signal[int]   `hogosuru:"b"`
+	Add   dom.HTMLButtonElement `hogosuru:"button" on:"click:Click"`
+}
+
+func (v *Counter) Mount(c *ui.Context) error {
+	return c.Render(`<p><b></b> <button>+1</button></p>`, v)
+}
+
+func (v *Counter) Click(dom.PointerEvent) {
+	v.Count.Update(func(n int) int { return n + 1 })
+}
+
+func main() {
+	if err := ui.Run(dom.Doc().Body(), &Counter{}); err != nil {
+		panic(err)
+	}
+	select {}
+}
+```
+
+`bench/size/app` is a complete example, with a router and a list.
+
+| Package | Content |
 |---|---|
-| `dom` | typed access to the DOM and to events, generated from W3C webref |
-| `core` | bridge to JavaScript: refs, calls, callbacks, templates and batches |
-| `glue` | `hogosuru.js`, the browser side |
+| `ui` | components, keyed list, router |
+| `signal` | values notifying what depends on them |
+| `bind` | fields of a struct linked to elements by tags |
+| `dom` | the DOM and its events, generated from W3C webref |
+| `storage` | structs in IndexedDB |
+| `fetch` | HTTP requests |
+| `worker` | programs in web workers |
+| `module` | other programs loaded on demand |
+| `core` | bridge to JavaScript, used by the others |
+| `glue` | JavaScript files to serve |
+| `cmd/hogogen` | generates the code of the tags `hogosuru` and `indexeddb` |
 | `cmd/hogorun` | runs a program or tests in a headless Chrome |
-| `bench` | speed and size compared to JavaScript, v1 and `syscall/js` |
 
-## Usage
-
-```go
-name, btn, out := dom.NewInput(), dom.NewButton(), dom.NewP()
-btn.SetTextContent("Hello")
-btn.OnClick(func(dom.PointerEvent) { out.SetTextContent("Hello " + name.Value()) })
-err := dom.Doc().Body().Append(name, btn, out)
-```
-
-This is `bench/size/dom`. The documentation of `dom` gives the conventions:
-conversions, null values, errors and ownership.
-
-`core` groups many changes in a single call, which is much faster:
-
-```go
-var nClick = core.N("click")
-
-t, err := core.NewTemplate("<button><!--$--></button>")
-// ...
-var b core.Batch
-btn := b.Clone(t)
-label := b.SlotRef(0)
-b.Text(label, "click")
-b.Append(body, btn)
-err = b.Flush() // a single call to JavaScript
-
-l, err := btn.Listen(nClick, 0, func(core.Ref) {
-	b.Text(label, "ok")
-	b.Flush()
-})
-```
-
-`bench/size/button` is the complete program. A page loads a program with
-`hogosuru.js` and the `wasm_exec.js` of the Go version used to build it
-(`$(go env GOROOT)/lib/wasm/wasm_exec.js`), or of TinyGo
-(`$(tinygo env TINYGOROOT)/targets/wasm_exec.js`):
+## Page
 
 ```html
 <script src="wasm_exec.js"></script>
@@ -58,48 +57,67 @@ l, err := btn.Listen(nClick, 0, func(core.Ref) {
 </script>
 ```
 
+`hogosuru.js` is in `glue`, with `hogosuru-worker.js` for the workers.
+`wasm_exec.js` comes from the compiler used:
+`$(go env GOROOT)/lib/wasm/wasm_exec.js`, or
+`$(tinygo env TINYGOROOT)/targets/wasm_exec.js`.
+
 No `eval` is used: a Content-Security-Policy with `'wasm-unsafe-eval'` suffices.
 
-Refs are not garbage collected, they must be released, for example with a
-`core.Scope`. See the documentation of `core`.
+## From v1
+
+| v1 | v2 |
+|---|---|
+| `htmlstruct.Unmarshal(d, &w)` | `w.Bind(&scope, d)`, with the same tags, checked by `go generate` |
+| `keyobservable` | `signal.Signal[T]`; `signal.Named` to share one by its name |
+| `routing.Rendering` | `ui.Component`; `ui.Loader` to wait before showing |
+| `DefaultRendering` | `Router.Layout` |
+| `HASHROUTE`, `STDROUTE` | `ui.Hash`, `ui.Path` |
+| `OnUnload` | `Context.Defer`; listeners and refs are freed without it |
+| autodiscover | `dom.As[dom.HTMLInputElement](e)` |
+| `storage`, tag `indexeddb` | `storage`, with the same tags; it waits instead of returning a promise |
+| `LoadWasm`, `LoadCompressedWasm` | `module.Load` |
+| `worker`, `dedicatedworkerglobalscope` | `worker` |
+| `document.New()`, `div.AppendChild(x.Node)` | `dom.Doc()`, `div.AppendChild(x)` |
+
+Not yet there: service workers, canvas, WebSocket, streams, and the other APIs
+of v1 not listed here. They remain reachable with `core`.
+
+## Go or TinyGo
+
+Use Go to develop and TinyGo for production: same source, same tests. Sizes
+with brotli, and script time for 1000 rows (Chrome 155, i7-4770HQ; plain
+JavaScript takes about 4 to 5 ms with a template):
+
+| | Go 1.27 | TinyGo 0.45 `-no-debug -opt=z` | and `-scheduler=none` |
+|---|---|---|---|
+| `bench/size/button` | 454 KB | 19 KB | 9 KB |
+| `bench/size/app` | 517 KB | 45 KB | 26 KB |
+| 1000 rows, `bench/list` | 11 ms | 8 ms | |
+
+`-scheduler=none` is for the programs without goroutines: not with `storage`,
+`fetch`, `module` or `ui.Loader`. The compiler refuses them.
+
+To stay small, the packages of v2 must not import `fmt`, `reflect` or
+`encoding/json`, nor compare interfaces, errors included (use
+`core.IsNull(err)`), nor call `strconv.Atoi`.
 
 ## Tests
 
 ```sh
+go generate ./... && go test ./...
 go build -o /tmp/hogorun ./cmd/hogorun
-GOOS=js GOARCH=wasm go test -exec /tmp/hogorun ./core ./dom
+GOOS=js GOARCH=wasm go test -exec /tmp/hogorun ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./worker ./module
+
+# With TinyGo, from the directory of a package:
+tinygo test -target wasm -v -c -o /tmp/test.wasm .
+/tmp/hogorun -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" /tmp/test.wasm
 
 cd bench
 GOOS=js GOARCH=wasm go run -exec "/tmp/hogorun -unsafe-eval" ./rows # v1 needs eval
-./size.sh
+GOOS=js GOARCH=wasm go run -exec /tmp/hogorun ./list
+TINYGO=tinygo ./size.sh
 ```
 
-With TinyGo:
-
-```sh
-tinygo test -target wasm -v -c -o /tmp/core.wasm ./core
-/tmp/hogorun -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" /tmp/core.wasm
-```
-
-## Go or TinyGo
-
-Same source, same tests. `bench/size/button`, compressed with brotli, and 1000
-rows from a template (about 4 to 5 ms in plain JavaScript):
-
-| Compiler | Size | 1000 rows |
-|---|---|---|
-| Go 1.27 | 454 KB | 5.5 to 6 ms |
-| TinyGo 0.45, `-no-debug -opt=z` | 19 KB (the same for `bench/size/dom`) | 5.5 ms |
-| TinyGo 0.45, `-no-debug -opt=2` | 24 KB | 4.5 ms |
-
-Use Go to develop and TinyGo in production. To stay small, the packages of v2
-must not import `fmt`, `reflect` or `encoding/json`, nor compare interfaces,
-errors included: use `core.IsNull(err)`.
-
-## Next steps
-
-1. Components and signals.
-2. Router, migration guide, js-framework-benchmark.
-3. More interfaces in `dom`: fetch, canvas, IndexedDB, workers... The list is in
-   `internal/domgen/config.go`; `go run ../internal/domgen -v`, from `dom`,
-   shows what is left out.
+To add interfaces to `dom`, complete `internal/domgen/config.go`; `go run
+../internal/domgen -v`, from `dom`, shows what is left out.

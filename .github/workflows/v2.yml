@@ -6,6 +6,8 @@ on:
     paths: ["v2/**", ".github/workflows/v2.yml"]
 permissions:
   contents: read
+env:
+  PACKAGES: ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./worker ./module
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -22,16 +24,15 @@ jobs:
           go-version: ${{ matrix.go-version }}
           cache: false
       - run: test -z "$(gofmt -l .)"
-      - run: go vet ./cmd/... ./glue ./internal/...
-      - run: go test ./internal/...
+      - run: go vet ./... && go test ./...
       - name: Generated code is up to date
-        run: go generate ./dom && git add -A . && git diff --cached --exit-code --stat
+        run: go generate ./... && (cd bench && go generate ./...) && git add -A . && git diff --cached --exit-code --stat
       - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
       - name: Test
-        run: GOOS=js GOARCH=wasm go vet ./core ./dom && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" ./core ./dom
+        run: GOOS=js GOARCH=wasm go vet $PACKAGES && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" $PACKAGES
       - name: Speed
         working-directory: v2/bench
-        run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4
+        run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4 && GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun" ./list
       - name: Size
         run: ./bench/size.sh
   tinygo:
@@ -58,9 +59,9 @@ jobs:
       - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
       - name: Test
         run: |
-          for p in core dom; do
-            tinygo test -target wasm -v -c -o "$RUNNER_TEMP/$p.wasm" "./$p"
-            timeout 120 "$RUNNER_TEMP/hogorun" -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$RUNNER_TEMP/$p.wasm"
+          for p in $PACKAGES; do
+            tinygo test -target wasm -v -c -o "$RUNNER_TEMP/test.wasm" "$p"
+            (cd "$p" && timeout 120 "$RUNNER_TEMP/hogorun" -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$RUNNER_TEMP/test.wasm")
           done
       - name: Size
         run: TINYGO=tinygo ./bench/size.sh

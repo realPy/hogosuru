@@ -62,6 +62,7 @@ const (
 	opTextNode
 	opPropString
 	opPropBool
+	opCloneSlot
 )
 
 // str records s and returns its length in UTF-16 units: the whole text is
@@ -110,6 +111,14 @@ func (b *Batch) SlotText(slot int, s string) {
 func (b *Batch) SlotRef(slot int) Ref {
 	r := alloc()
 	b.ops = append(b.ops, opSlotRef, uint32(slot), uint32(r))
+	return r
+}
+
+// CloneSlot returns the node of a slot of root, an earlier clone of t whose
+// structure has not been changed.
+func (b *Batch) CloneSlot(t Template, root Ref, slot int) Ref {
+	r := alloc()
+	b.ops = append(b.ops, opCloneSlot, uint32(t.ref), uint32(root), uint32(slot), uint32(r))
 	return r
 }
 

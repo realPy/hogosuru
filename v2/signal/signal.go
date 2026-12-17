@@ -102,7 +102,8 @@ func track(s source) {
 	}
 	n := s.base()
 	// Reading several times in a row the same source is common.
-	if l := len(o.deps); l > 0 && o.deps[l-1].src == s {
+	// Comparing the nodes: comparing interfaces links reflection with TinyGo.
+	if l := len(o.deps); l > 0 && o.deps[l-1].src.base() == n {
 		return
 	}
 	d := &dep{src: s, version: n.version, index: -1, obs: o}

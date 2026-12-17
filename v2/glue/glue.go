@@ -8,3 +8,8 @@ import _ "embed"
 //
 //go:embed hogosuru.js
 var JS []byte
+
+// WorkerJS is the content of hogosuru-worker.js, needed by package worker.
+//
+//go:embed hogosuru-worker.js
+var WorkerJS []byte

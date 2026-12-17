@@ -831,7 +831,6 @@ var (
 	n_search                          = core.N("search")
 	n_section                         = core.N("section")
 	n_sectionRowIndex                 = core.N("sectionRowIndex")
-	n_securitypolicyviolation         = core.N("securitypolicyviolation")
 	n_seeked                          = core.N("seeked")
 	n_seeking                         = core.N("seeking")
 	n_select                          = core.N("select")

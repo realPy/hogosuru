@@ -175,18 +175,17 @@ export function createBridge(go) {
       if (!s) throw new RangeError("no such template slot");
       return s;
     };
+    const find = (c, path) => {
+      for (let b = 0; b < path.length; b++) {
+        c = c.firstChild;
+        for (let k = path[b]; k > 0; k--) c = c.nextSibling;
+      }
+      return c;
+    };
     const clone = (h) => {
       const t = val(h), r = doc.importNode(t.root, true), ps = t.paths;
       slots = new Array(ps.length);
-      for (let a = 0; a < ps.length; a++) {
-        const p = ps[a];
-        let c = r;
-        for (let b = 0; b < p.length; b++) {
-          c = c.firstChild;
-          for (let k = p[b]; k > 0; k--) c = c.nextSibling;
-        }
-        slots[a] = c;
-      }
+      for (let a = 0; a < ps.length; a++) slots[a] = find(r, ps[a]);
       return r;
     };
     try {
@@ -209,6 +208,7 @@ export function createBridge(go) {
           case 14: { const h = w[i++]; put(h, doc.createTextNode(take())); break; }
           case 15: val(w[i++])[N[w[i++]]] = take(); break;
           case 16: val(w[i++])[N[w[i++]]] = w[i++] !== 0; break;
+          case 17: { const t = val(w[i++]), r = val(w[i++]), n = w[i++]; put(w[i++], find(r, t.paths[n])); break; }
           default: throw new RangeError("unknown opcode, hogosuru.js and Go code differ in version");
         }
       }
@@ -295,21 +295,36 @@ export function createBridge(go) {
   return { imports: { hogosuru }, bind };
 }
 
-// Loads and runs a program. src is a URL, a Response, a promise of one, or
-// bytes. wasm_exec.js, from the toolchain that built src, must be loaded.
-// The returned promise resolves when the Go program exits.
-export async function run(src, { go = new globalThis.Go(), imports = {} } = {}) {
+// Loads and starts a program. src is a URL, a Response, a promise of one, or
+// bytes; it may be compressed with gzip. wasm_exec.js, from the toolchain that
+// built src, must be loaded. Resolves once the program waits for events, to an
+// object whose exited is a promise of its end.
+export async function start(src, { go = new globalThis.Go(), imports = {} } = {}) {
   const bridge = createBridge(go);
   const all = { ...go.importObject, ...imports, ...bridge.imports };
   let s = await src;
   if (typeof s === "string" || s instanceof URL) s = await fetch(s);
+  let result;
   if (s instanceof Response) {
     if (!s.ok) throw new Error(`hogosuru: cannot load ${s.url}: HTTP ${s.status}`);
-    if (s.headers.get("Content-Type") !== "application/wasm") s = await s.arrayBuffer();
+    if (s.headers.get("Content-Type") === "application/wasm") result = await WebAssembly.instantiateStreaming(s, all);
+    else s = await s.arrayBuffer();
   }
-  const { instance } = s instanceof Response
-    ? await WebAssembly.instantiateStreaming(s, all)
-    : await WebAssembly.instantiate(s, all);
-  bridge.bind(instance);
-  return go.run(instance);
+  if (!result) {
+    const head = ArrayBuffer.isView(s) ? s : new Uint8Array(s);
+    if (head[0] === 0x1f && head[1] === 0x8b) {
+      s = await new Response(new Blob([s]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    }
+    result = await WebAssembly.instantiate(s, all);
+  }
+  bridge.bind(result.instance);
+  return { exited: go.run(result.instance) };
 }
+
+// Same as start, but resolves when the program exits.
+export async function run(src, options) {
+  return (await start(src, options)).exited;
+}
+
+// For package module.
+globalThis.hogosuru = { start };

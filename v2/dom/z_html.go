@@ -3822,18 +3822,18 @@ func (o Window) OnAbort(f func(Event), opts ...core.ListenOption) core.Listener 
 }
 
 // OnAuxClick listens to "auxclick". The event is only valid during the call.
-func (o Window) OnAuxClick(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnAuxClick(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_auxclick, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnBeforeInput listens to "beforeinput". The event is only valid during the call.
-func (o Window) OnBeforeInput(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnBeforeInput(f func(InputEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_beforeinput, opts, func(r core.Ref) {
-		var e Event
+		var e InputEvent
 		e.Ref = r
 		f(e)
 	})
@@ -3849,9 +3849,9 @@ func (o Window) OnBeforeMatch(f func(Event), opts ...core.ListenOption) core.Lis
 }
 
 // OnBeforeToggle listens to "beforetoggle". The event is only valid during the call.
-func (o Window) OnBeforeToggle(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnBeforeToggle(f func(ToggleEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_beforetoggle, opts, func(r core.Ref) {
-		var e Event
+		var e ToggleEvent
 		e.Ref = r
 		f(e)
 	})
@@ -3903,9 +3903,9 @@ func (o Window) OnChange(f func(Event), opts ...core.ListenOption) core.Listener
 }
 
 // OnClick listens to "click". The event is only valid during the call.
-func (o Window) OnClick(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnClick(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_click, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
@@ -3921,9 +3921,9 @@ func (o Window) OnClose(f func(Event), opts ...core.ListenOption) core.Listener 
 }
 
 // OnCommand listens to "command". The event is only valid during the call.
-func (o Window) OnCommand(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnCommand(f func(CommandEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_command, opts, func(r core.Ref) {
-		var e Event
+		var e CommandEvent
 		e.Ref = r
 		f(e)
 	})
@@ -3939,9 +3939,9 @@ func (o Window) OnContextLost(f func(Event), opts ...core.ListenOption) core.Lis
 }
 
 // OnContextMenu listens to "contextmenu". The event is only valid during the call.
-func (o Window) OnContextMenu(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnContextMenu(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_contextmenu, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
@@ -3957,9 +3957,9 @@ func (o Window) OnContextRestored(f func(Event), opts ...core.ListenOption) core
 }
 
 // OnCopy listens to "copy". The event is only valid during the call.
-func (o Window) OnCopy(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnCopy(f func(ClipboardEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_copy, opts, func(r core.Ref) {
-		var e Event
+		var e ClipboardEvent
 		e.Ref = r
 		f(e)
 	})
@@ -3975,81 +3975,81 @@ func (o Window) OnCueChange(f func(Event), opts ...core.ListenOption) core.Liste
 }
 
 // OnCut listens to "cut". The event is only valid during the call.
-func (o Window) OnCut(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnCut(f func(ClipboardEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_cut, opts, func(r core.Ref) {
-		var e Event
+		var e ClipboardEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDblClick listens to "dblclick". The event is only valid during the call.
-func (o Window) OnDblClick(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDblClick(f func(MouseEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_dblclick, opts, func(r core.Ref) {
-		var e Event
+		var e MouseEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDrag listens to "drag". The event is only valid during the call.
-func (o Window) OnDrag(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDrag(f func(DragEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_drag, opts, func(r core.Ref) {
-		var e Event
+		var e DragEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDragEnd listens to "dragend". The event is only valid during the call.
-func (o Window) OnDragEnd(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDragEnd(f func(DragEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_dragend, opts, func(r core.Ref) {
-		var e Event
+		var e DragEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDragEnter listens to "dragenter". The event is only valid during the call.
-func (o Window) OnDragEnter(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDragEnter(f func(DragEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_dragenter, opts, func(r core.Ref) {
-		var e Event
+		var e DragEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDragLeave listens to "dragleave". The event is only valid during the call.
-func (o Window) OnDragLeave(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDragLeave(f func(DragEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_dragleave, opts, func(r core.Ref) {
-		var e Event
+		var e DragEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDragOver listens to "dragover". The event is only valid during the call.
-func (o Window) OnDragOver(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDragOver(f func(DragEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_dragover, opts, func(r core.Ref) {
-		var e Event
+		var e DragEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDragStart listens to "dragstart". The event is only valid during the call.
-func (o Window) OnDragStart(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDragStart(f func(DragEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_dragstart, opts, func(r core.Ref) {
-		var e Event
+		var e DragEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnDrop listens to "drop". The event is only valid during the call.
-func (o Window) OnDrop(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnDrop(f func(DragEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_drop, opts, func(r core.Ref) {
-		var e Event
+		var e DragEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4101,18 +4101,18 @@ func (o Window) OnFocus(f func(FocusEvent), opts ...core.ListenOption) core.List
 }
 
 // OnFormData listens to "formdata". The event is only valid during the call.
-func (o Window) OnFormData(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnFormData(f func(FormDataEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_formdata, opts, func(r core.Ref) {
-		var e Event
+		var e FormDataEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnInput listens to "input". The event is only valid during the call.
-func (o Window) OnInput(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnInput(f func(InputEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_input, opts, func(r core.Ref) {
-		var e Event
+		var e InputEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4128,27 +4128,27 @@ func (o Window) OnInvalid(f func(Event), opts ...core.ListenOption) core.Listene
 }
 
 // OnKeyDown listens to "keydown". The event is only valid during the call.
-func (o Window) OnKeyDown(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnKeyDown(f func(KeyboardEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_keydown, opts, func(r core.Ref) {
-		var e Event
+		var e KeyboardEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnKeyPress listens to "keypress". The event is only valid during the call.
-func (o Window) OnKeyPress(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnKeyPress(f func(KeyboardEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_keypress, opts, func(r core.Ref) {
-		var e Event
+		var e KeyboardEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnKeyUp listens to "keyup". The event is only valid during the call.
-func (o Window) OnKeyUp(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnKeyUp(f func(KeyboardEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_keyup, opts, func(r core.Ref) {
-		var e Event
+		var e KeyboardEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4191,9 +4191,9 @@ func (o Window) OnLoadStart(f func(Event), opts ...core.ListenOption) core.Liste
 }
 
 // OnMouseDown listens to "mousedown". The event is only valid during the call.
-func (o Window) OnMouseDown(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnMouseDown(f func(MouseEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_mousedown, opts, func(r core.Ref) {
-		var e Event
+		var e MouseEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4218,45 +4218,45 @@ func (o Window) OnMouseLeave(f func(MouseEvent), opts ...core.ListenOption) core
 }
 
 // OnMouseMove listens to "mousemove". The event is only valid during the call.
-func (o Window) OnMouseMove(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnMouseMove(f func(MouseEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_mousemove, opts, func(r core.Ref) {
-		var e Event
+		var e MouseEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnMouseOut listens to "mouseout". The event is only valid during the call.
-func (o Window) OnMouseOut(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnMouseOut(f func(MouseEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_mouseout, opts, func(r core.Ref) {
-		var e Event
+		var e MouseEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnMouseOver listens to "mouseover". The event is only valid during the call.
-func (o Window) OnMouseOver(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnMouseOver(f func(MouseEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_mouseover, opts, func(r core.Ref) {
-		var e Event
+		var e MouseEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnMouseUp listens to "mouseup". The event is only valid during the call.
-func (o Window) OnMouseUp(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnMouseUp(f func(MouseEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_mouseup, opts, func(r core.Ref) {
-		var e Event
+		var e MouseEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnPaste listens to "paste". The event is only valid during the call.
-func (o Window) OnPaste(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPaste(f func(ClipboardEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_paste, opts, func(r core.Ref) {
-		var e Event
+		var e ClipboardEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4343,15 +4343,6 @@ func (o Window) OnScrollEnd(f func(Event), opts ...core.ListenOption) core.Liste
 	})
 }
 
-// OnSecurityPolicyViolation listens to "securitypolicyviolation". The event is only valid during the call.
-func (o Window) OnSecurityPolicyViolation(f func(Event), opts ...core.ListenOption) core.Listener {
-	return listen(o.Ref, n_securitypolicyviolation, opts, func(r core.Ref) {
-		var e Event
-		e.Ref = r
-		f(e)
-	})
-}
-
 // OnSeeked listens to "seeked". The event is only valid during the call.
 func (o Window) OnSeeked(f func(Event), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_seeked, opts, func(r core.Ref) {
@@ -4398,9 +4389,9 @@ func (o Window) OnStalled(f func(Event), opts ...core.ListenOption) core.Listene
 }
 
 // OnSubmit listens to "submit". The event is only valid during the call.
-func (o Window) OnSubmit(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnSubmit(f func(SubmitEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_submit, opts, func(r core.Ref) {
-		var e Event
+		var e SubmitEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4425,9 +4416,9 @@ func (o Window) OnTimeUpdate(f func(Event), opts ...core.ListenOption) core.List
 }
 
 // OnToggle listens to "toggle". The event is only valid during the call.
-func (o Window) OnToggle(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnToggle(f func(ToggleEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_toggle, opts, func(r core.Ref) {
-		var e Event
+		var e ToggleEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4452,18 +4443,18 @@ func (o Window) OnWaiting(f func(Event), opts ...core.ListenOption) core.Listene
 }
 
 // OnWheel listens to "wheel". The event is only valid during the call.
-func (o Window) OnWheel(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnWheel(f func(WheelEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_wheel, opts, func(r core.Ref) {
-		var e Event
+		var e WheelEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnPointerOver listens to "pointerover". The event is only valid during the call.
-func (o Window) OnPointerOver(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPointerOver(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pointerover, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4479,54 +4470,54 @@ func (o Window) OnPointerEnter(f func(PointerEvent), opts ...core.ListenOption) 
 }
 
 // OnPointerDown listens to "pointerdown". The event is only valid during the call.
-func (o Window) OnPointerDown(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPointerDown(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pointerdown, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnPointerMove listens to "pointermove". The event is only valid during the call.
-func (o Window) OnPointerMove(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPointerMove(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pointermove, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnPointerRawUpdate listens to "pointerrawupdate". The event is only valid during the call.
-func (o Window) OnPointerRawUpdate(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPointerRawUpdate(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pointerrawupdate, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnPointerUp listens to "pointerup". The event is only valid during the call.
-func (o Window) OnPointerUp(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPointerUp(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pointerup, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnPointerCancel listens to "pointercancel". The event is only valid during the call.
-func (o Window) OnPointerCancel(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPointerCancel(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pointercancel, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnPointerOut listens to "pointerout". The event is only valid during the call.
-func (o Window) OnPointerOut(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnPointerOut(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pointerout, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4542,90 +4533,90 @@ func (o Window) OnPointerLeave(f func(PointerEvent), opts ...core.ListenOption) 
 }
 
 // OnGotPointerCapture listens to "gotpointercapture". The event is only valid during the call.
-func (o Window) OnGotPointerCapture(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnGotPointerCapture(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_gotpointercapture, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnLostPointerCapture listens to "lostpointercapture". The event is only valid during the call.
-func (o Window) OnLostPointerCapture(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnLostPointerCapture(f func(PointerEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_lostpointercapture, opts, func(r core.Ref) {
-		var e Event
+		var e PointerEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnAnimationStart listens to "animationstart". The event is only valid during the call.
-func (o Window) OnAnimationStart(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnAnimationStart(f func(AnimationEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_animationstart, opts, func(r core.Ref) {
-		var e Event
+		var e AnimationEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnAnimationIteration listens to "animationiteration". The event is only valid during the call.
-func (o Window) OnAnimationIteration(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnAnimationIteration(f func(AnimationEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_animationiteration, opts, func(r core.Ref) {
-		var e Event
+		var e AnimationEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnAnimationEnd listens to "animationend". The event is only valid during the call.
-func (o Window) OnAnimationEnd(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnAnimationEnd(f func(AnimationEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_animationend, opts, func(r core.Ref) {
-		var e Event
+		var e AnimationEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnAnimationCancel listens to "animationcancel". The event is only valid during the call.
-func (o Window) OnAnimationCancel(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnAnimationCancel(f func(AnimationEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_animationcancel, opts, func(r core.Ref) {
-		var e Event
+		var e AnimationEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnTransitionRun listens to "transitionrun". The event is only valid during the call.
-func (o Window) OnTransitionRun(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnTransitionRun(f func(TransitionEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_transitionrun, opts, func(r core.Ref) {
-		var e Event
+		var e TransitionEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnTransitionStart listens to "transitionstart". The event is only valid during the call.
-func (o Window) OnTransitionStart(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnTransitionStart(f func(TransitionEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_transitionstart, opts, func(r core.Ref) {
-		var e Event
+		var e TransitionEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnTransitionEnd listens to "transitionend". The event is only valid during the call.
-func (o Window) OnTransitionEnd(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnTransitionEnd(f func(TransitionEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_transitionend, opts, func(r core.Ref) {
-		var e Event
+		var e TransitionEvent
 		e.Ref = r
 		f(e)
 	})
 }
 
 // OnTransitionCancel listens to "transitioncancel". The event is only valid during the call.
-func (o Window) OnTransitionCancel(f func(Event), opts ...core.ListenOption) core.Listener {
+func (o Window) OnTransitionCancel(f func(TransitionEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_transitioncancel, opts, func(r core.Ref) {
-		var e Event
+		var e TransitionEvent
 		e.Ref = r
 		f(e)
 	})

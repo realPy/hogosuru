@@ -58,6 +58,9 @@ type Parent interface {
 	QuerySelectorAll(selectors string) (NodeList, error)
 }
 
+// ElementOf returns any element as an Element, with the same reference.
+func ElementOf(e AnyElement) Element { return Wrap[Element](e.ref()) }
+
 // Win returns the window.
 func Win() Window { return Wrap[Window](core.Global) }
 

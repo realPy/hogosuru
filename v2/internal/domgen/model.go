@@ -197,6 +197,10 @@ func (m *model) eventType(owner, typ string) string {
 		}
 		found = s.iface
 	}
+	if found == "" && (owner == "Document" || owner == "Window") {
+		// An event bubbling from an element.
+		return m.eventType("Element", typ)
+	}
 	if found == "" {
 		return "Event"
 	}
