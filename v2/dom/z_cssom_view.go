@@ -26,6 +26,24 @@ func (o MediaQueryList) OnChange(f func(MediaQueryListEvent), opts ...core.Liste
 	})
 }
 
+// AddListener: undefined addListener(EventListener? callback)
+func (o MediaQueryList) AddListener(callback func(event Event)) error {
+	fn := &funcs{owner: o.Ref}
+	return o.Ref.Call(n_addListener, fn.arg(callback == nil, func(a []core.Ref) core.Arg {
+		callback(argAt(a, 0, to[Event]))
+		return core.Arg{}
+	}))
+}
+
+// RemoveListener: undefined removeListener(EventListener? callback)
+func (o MediaQueryList) RemoveListener(callback func(event Event)) error {
+	fn := &funcs{owner: o.Ref}
+	return o.Ref.Call(n_removeListener, fn.arg(callback == nil, func(a []core.Ref) core.Arg {
+		callback(argAt(a, 0, to[Event]))
+		return core.Arg{}
+	}))
+}
+
 // MediaQueryListEvent is documented at https://developer.mozilla.org/docs/Web/API/MediaQueryListEvent.
 type MediaQueryListEvent struct{ Event }
 
@@ -45,4 +63,106 @@ func NewMediaQueryListEvent(type_ string, eventInitDict ...MediaQueryListEventIn
 	}
 	v.Ref, err = construct(n_MediaQueryListEvent, args...)
 	return
+}
+
+// Screen is documented at https://developer.mozilla.org/docs/Web/API/Screen.
+type Screen struct{ object }
+
+func (*Screen) ctor() *core.Name { return n_Screen }
+
+// AvailWidth: readonly attribute long availWidth
+func (o Screen) AvailWidth() int { return int(getFloat(o.Ref, n_availWidth)) }
+
+// AvailHeight: readonly attribute long availHeight
+func (o Screen) AvailHeight() int { return int(getFloat(o.Ref, n_availHeight)) }
+
+// Width: readonly attribute long width
+func (o Screen) Width() int { return int(getFloat(o.Ref, n_width)) }
+
+// Height: readonly attribute long height
+func (o Screen) Height() int { return int(getFloat(o.Ref, n_height)) }
+
+// ColorDepth: readonly attribute unsigned long colorDepth
+func (o Screen) ColorDepth() int { return int(getFloat(o.Ref, n_colorDepth)) }
+
+// PixelDepth: readonly attribute unsigned long pixelDepth
+func (o Screen) PixelDepth() int { return int(getFloat(o.Ref, n_pixelDepth)) }
+
+// Orientation: readonly attribute ScreenOrientation orientation
+func (o Screen) Orientation() (v ScreenOrientation) {
+	v.Ref = getOwned(o.Ref, n_orientation)
+	return
+}
+
+// CaretPosition is documented at https://developer.mozilla.org/docs/Web/API/CaretPosition.
+type CaretPosition struct{ object }
+
+func (*CaretPosition) ctor() *core.Name { return n_CaretPosition }
+
+// OffsetNode: readonly attribute Node offsetNode
+func (o CaretPosition) OffsetNode() (v Node) {
+	v.Ref = getOwned(o.Ref, n_offsetNode)
+	return
+}
+
+// Offset: readonly attribute unsigned long offset
+func (o CaretPosition) Offset() int { return int(getFloat(o.Ref, n_offset)) }
+
+// GetClientRect: DOMRect? getClientRect()
+func (o CaretPosition) GetClientRect() (v DOMRect, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getClientRect)
+	return
+}
+
+// VisualViewport is documented at https://developer.mozilla.org/docs/Web/API/VisualViewport.
+type VisualViewport struct{ EventTarget }
+
+func (*VisualViewport) ctor() *core.Name { return n_VisualViewport }
+
+// OffsetLeft: readonly attribute double offsetLeft
+func (o VisualViewport) OffsetLeft() float64 { return getFloat(o.Ref, n_offsetLeft) }
+
+// OffsetTop: readonly attribute double offsetTop
+func (o VisualViewport) OffsetTop() float64 { return getFloat(o.Ref, n_offsetTop) }
+
+// PageLeft: readonly attribute double pageLeft
+func (o VisualViewport) PageLeft() float64 { return getFloat(o.Ref, n_pageLeft) }
+
+// PageTop: readonly attribute double pageTop
+func (o VisualViewport) PageTop() float64 { return getFloat(o.Ref, n_pageTop) }
+
+// Width: readonly attribute double width
+func (o VisualViewport) Width() float64 { return getFloat(o.Ref, n_width) }
+
+// Height: readonly attribute double height
+func (o VisualViewport) Height() float64 { return getFloat(o.Ref, n_height) }
+
+// Scale: readonly attribute double scale
+func (o VisualViewport) Scale() float64 { return getFloat(o.Ref, n_scale) }
+
+// OnResize listens to "resize". The event is only valid during the call.
+func (o VisualViewport) OnResize(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_resize, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnScroll listens to "scroll". The event is only valid during the call.
+func (o VisualViewport) OnScroll(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_scroll, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnScrollEnd listens to "scrollend". The event is only valid during the call.
+func (o VisualViewport) OnScrollEnd(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_scrollend, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
 }

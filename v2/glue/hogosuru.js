@@ -79,6 +79,7 @@ export function createBridge(go) {
         case 6: { const q = U32[(p + 16) >>> 2]; a[i] = U8.slice(q, q + x); break; }
         case 7: a[i] = args(U32[(p + 16) >>> 2], x); break;
         case 8: a[i] = N[x]; break;
+        case 10: { const q = U32[(p + 16) >>> 2]; a[i] = new Float32Array(M.buffer.slice(q, q + 4 * x)); break; }
         case 9: {
           const o = (a[i] = {}), kv = args(U32[(p + 16) >>> 2], 2 * x);
           for (let j = 0; j < kv.length; j += 2) o[kv[j]] = kv[j + 1];
@@ -131,12 +132,18 @@ export function createBridge(go) {
       if (!go.exited) go._resume();
     });
   };
+  // Returns what Go gives with result().
+  let ret;
   const fire = (cb, v, rejected) => {
     if (go.exited || !C.has(cb)) return;
-    const t = (token = (token + 1) | 0);
+    const t = (token = (token + 1) | 0), outer = ret;
+    ret = undefined;
     P.set(t, v);
     X.hogosuru_call(cb, t, rejected);
+    const r = ret;
+    ret = outer;
     resume();
+    return r;
   };
 
   const template = (o, p, n) => {
@@ -269,8 +276,20 @@ export function createBridge(go) {
     }),
     func: (o, cb) => {
       C.set(cb, null);
-      put(o, (v) => fire(cb, v, 0));
+      put(o, (...a) => fire(cb, a, 0));
     },
+    result: safe((p) => { ret = args(p, 1)[0]; }),
+    // Custom element: cb receives [event, element, attribute, value].
+    define: safe((p, n, attrs, cb) => {
+      C.set(cb, null);
+      const observed = args(attrs, 1)[0];
+      customElements.define(str(p, n), class extends HTMLElement {
+        static observedAttributes = observed;
+        connectedCallback() { fire(cb, ["connected", this], 0); }
+        disconnectedCallback() { fire(cb, ["disconnected", this], 0); }
+        attributeChangedCallback(name, _, value) { fire(cb, ["attribute", this, name, value], 0); }
+      });
+    }),
     then: safe((h, cb) => {
       const v = val(h);
       C.set(cb, null);

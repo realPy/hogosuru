@@ -139,6 +139,12 @@ func (o MouseEvent) OffsetX() float64 { return getFloat(o.Ref, n_offsetX) }
 // OffsetY: readonly attribute double offsetY
 func (o MouseEvent) OffsetY() float64 { return getFloat(o.Ref, n_offsetY) }
 
+// MovementX: readonly attribute double movementX
+func (o MouseEvent) MovementX() float64 { return getFloat(o.Ref, n_movementX) }
+
+// MovementY: readonly attribute double movementY
+func (o MouseEvent) MovementY() float64 { return getFloat(o.Ref, n_movementY) }
+
 // NewMouseEvent: constructor(DOMString type, optional MouseEventInit eventInitDict = {})
 func NewMouseEvent(type_ string, eventInitDict ...MouseEventInit) (v MouseEvent, err error) {
 	args := []core.Arg{core.String(type_)}

@@ -89,6 +89,12 @@ func NewInputEvent(type_ string, eventInitDict ...InputEventInit) (v InputEvent,
 	return
 }
 
+// GetTargetRanges: sequence<StaticRange> getTargetRanges()
+func (o InputEvent) GetTargetRanges() ([]StaticRange, error) {
+	r, err := o.Ref.CallRef(n_getTargetRanges)
+	return list(r, err, to[StaticRange])
+}
+
 // KeyboardEvent is documented at https://developer.mozilla.org/docs/Web/API/KeyboardEvent.
 type KeyboardEvent struct{ UIEvent }
 

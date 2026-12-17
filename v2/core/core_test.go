@@ -19,8 +19,6 @@ var (
 	nCreate    = N("createElement")
 	nArray     = N("Array")
 	nObject    = N("Object")
-	nPromise   = N("Promise")
-	nLength    = N("length")
 	nTitle     = N("title")
 	nX         = N("x")
 	nNope      = N("nope")
@@ -299,6 +297,90 @@ func TestReleasedFunc(t *testing.T) {
 	f.Release()
 	time.Sleep(30 * time.Millisecond)
 	eq(t, called, false)
+}
+
+func TestCallback(t *testing.T) {
+	noLeak(t)
+	var s Scope
+	defer s.Close()
+	array := global(t, &s, nArray)
+	a := s.Own(must[Ref](t)(array.Invoke(Int(3), Int(1), Int(2))))
+	calls := 0
+	compare := NewCallback(func(args []Ref) Arg {
+		calls++
+		x, _ := args[0].Float()
+		y, _ := args[1].Float()
+		if calls == 1 { // a call inside of the call must not change the result
+			inner := NewCallback(func(args []Ref) Arg { return String("inner") })
+			v := must[Ref](t)(inner.Ref.Invoke())
+			eq(t, must[string](t)(v.Text()), "inner")
+			v.Release()
+			inner.Release()
+		}
+		return Float(y - x)
+	})
+	ok(t, a.Call(N("sort"), compare.Ref.Arg()))
+	eq(t, must[string](t)(a.CallString(nJoin)), "3,2,1")
+	compare.Release()
+
+	nothing := NewCallback(func(args []Ref) Arg { eq(t, len(args), 0); return Arg{} })
+	defer nothing.Release()
+	eq(t, must[Ref](t)(nothing.Ref.Invoke()), Null)
+}
+
+func TestNewPromise(t *testing.T) {
+	// The constructors belong to the window.
+	p := must[Ref](t)(NewPromise(func(*Scope) (Arg, error) { return Arg{}, errors.New("no") }))
+	_, err := p.Await()
+	eq(t, err.Error(), "Error: no")
+	p.Release()
+	noLeak(t)
+	p = must[Ref](t)(NewPromise(func(s *Scope) (Arg, error) {
+		time.Sleep(time.Millisecond)
+		o, err := Global.Get(nArray)
+		return s.Own(o).Arg(), err
+	}))
+	defer p.Release()
+	v := must[Ref](t)(p.Await())
+	defer v.Release()
+	ok(t, v.Call(N("of")))
+}
+
+func TestOnRelease(t *testing.T) {
+	noLeak(t)
+	n := 0
+	for _, release := range []func(Ref){Ref.Release, func(r Ref) { var b Batch; b.Release(r); ok(t, b.Flush()) }} {
+		r := must[Ref](t)(Document.Dup())
+		r.OnRelease(func() { n++ })
+		release(r)
+		release(r)
+	}
+	eq(t, n, 2)
+}
+
+func TestDefineElement(t *testing.T) {
+	got := ""
+	ok(t, DefineElement("x-test", []string{"size"}, func(event string, e, attr, value Ref) {
+		got += event
+		if event == "attribute" {
+			a, _ := attr.Text()
+			v, _ := value.Text()
+			got += "(" + a + "=" + v + ")"
+		}
+		got += " "
+	}))
+	if err := DefineElement("bad", nil, nil); err == nil {
+		t.Fatal("expected an error")
+	}
+	noLeak(t)
+	var s Scope
+	defer s.Close()
+	div, body := element(t, &s, "div"), s.Own(must[Ref](t)(Document.Get(nBody)))
+	ok(t, body.Call(nAppend, div.Arg()))
+	ok(t, div.SetString(nHTML, `<x-test size="3" other="4"></x-test>`))
+	ok(t, div.SetString(nHTML, ""))
+	ok(t, div.Call(N("remove")))
+	eq(t, got, "attribute(size=3) connected disconnected ")
 }
 
 func TestAwait(t *testing.T) {

@@ -42,7 +42,10 @@ const crash = (e) => {
   if (exited) return; // a Go timer may outlive the program
   post("/out", "hogorun: " + (e?.stack ?? e) + "\n"); post("/exit", "2");
 };
-addEventListener("error", (e) => crash(e.error ?? e.message));
+addEventListener("error", (e) => {
+  // A harmless warning of the browser, reported as an error.
+  if (!e.message?.startsWith("ResizeObserver loop")) crash(e.error ?? e.message);
+});
 addEventListener("unhandledrejection", (e) => crash(e.reason));
 globalThis.fs.writeSync = (fd, buf) => { post("/out", buf.slice()); return buf.length; };
 globalThis.fs.write = (fd, buf, offset, length, position, done) => {
@@ -123,6 +126,15 @@ func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
 	serve("/wasm_exec.js", "text/javascript", wasmExec)
 	serve("/hogosuru.js", "text/javascript", glue.JS)
 	serve("/hogosuru-worker.js", "text/javascript", glue.WorkerJS)
+	serve("/hogosuru-sw.js", "text/javascript", glue.ServiceWorkerJS)
+	// Answers too late, to test time limits, and repeats what it receives.
+	mux.HandleFunc("GET /slow", func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(10 * time.Second):
+		}
+	})
+	mux.HandleFunc("GET /echo", echo)
 	// The test data of the current package.
 	mux.Handle("GET /testdata/", http.StripPrefix("/testdata/", http.FileServer(http.Dir("testdata"))))
 	serve("/args", "application/json", argsJSON)

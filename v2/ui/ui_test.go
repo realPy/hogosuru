@@ -123,6 +123,37 @@ func TestShow(t *testing.T) {
 	eq(t, mounts, 2)
 }
 
+func TestDefine(t *testing.T) {
+	ok(t, ui.Define("x-hello", []string{"name"}, func(e *ui.Element) ui.Component {
+		return ui.Func(func(c *ui.Context) error {
+			b := dom.NewB()
+			c.Scope.Own(b.Ref)
+			c.Effect(func() { b.SetTextContent("Hello " + e.Attr("name").Get()) })
+			c.Defer(func() { b.Remove() })
+			return c.Host.Append(b)
+		})
+	}))
+	h := host(t)
+	refs := core.LiveRefs()
+	ok(t, h.SetInnerHTML(`<p></p><x-hello name="Ada"></x-hello><x-hello></x-hello>`))
+	eq(t, h.TextContent(), "Hello AdaHello ")
+	e, err := h.QuerySelector("x-hello")
+	ok(t, err)
+	ok(t, e.SetAttribute("name", "Bob"))
+	eq(t, e.TextContent(), "Hello Bob")
+	ok(t, e.RemoveAttribute("name"))
+	eq(t, e.TextContent(), "Hello ")
+	ok(t, e.SetAttribute("name", "Eve"))
+	p, err := h.QuerySelector("p")
+	ok(t, err)
+	ok(t, p.AppendChild(e)) // moved
+	eq(t, h.InnerHTML(), `<p><x-hello name="Eve"><b>Hello Eve</b></x-hello></p><x-hello><b>Hello </b></x-hello>`)
+	p.Release()
+	e.Release()
+	ok(t, h.SetInnerHTML(""))
+	eq(t, core.LiveRefs(), refs)
+}
+
 type item struct {
 	id   int
 	name string

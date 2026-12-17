@@ -12,6 +12,11 @@ type HTMLFormControlsCollection struct{ HTMLCollection }
 
 func (*HTMLFormControlsCollection) ctor() *core.Name { return n_HTMLFormControlsCollection }
 
+// NamedItem: getter (RadioNodeList or Element)? namedItem(DOMString name)
+func (o HTMLFormControlsCollection) NamedItem(name string) (core.Ref, error) {
+	return o.Ref.CallRef(n_namedItem, core.String(name))
+}
+
 // RadioNodeList is documented at https://developer.mozilla.org/docs/Web/API/RadioNodeList.
 type RadioNodeList struct{ NodeList }
 
@@ -55,6 +60,27 @@ func (o HTMLOptionsCollection) Add(element AnyHTMLElement, before ...AnyHTMLElem
 func (o HTMLOptionsCollection) Remove(index int) error {
 	return o.Ref.Call(n_remove, core.Int(index))
 }
+
+// DOMStringList is documented at https://developer.mozilla.org/docs/Web/API/DOMStringList.
+type DOMStringList struct{ object }
+
+func (*DOMStringList) ctor() *core.Name { return n_DOMStringList }
+
+// Length: readonly attribute unsigned long length
+func (o DOMStringList) Length() int { return int(getFloat(o.Ref, n_length)) }
+
+// Item: getter DOMString? item(unsigned long index)
+func (o DOMStringList) Item(index int) (string, bool, error) {
+	return orNull(o.Ref.CallString(n_item, core.Int(index)))
+}
+
+// Contains: boolean contains(DOMString string)
+func (o DOMStringList) Contains(string_ string) (bool, error) {
+	return o.Ref.CallBool(n_contains, core.String(string_))
+}
+
+// All iterates over the items. It can change during the loop.
+func (o DOMStringList) All() iter.Seq2[int, string] { return all(o.Ref, takeString) }
 
 // HTMLElement is documented at https://developer.mozilla.org/docs/Web/API/HTMLElement.
 type HTMLElement struct{ Element }
@@ -249,9 +275,21 @@ func (o HTMLElement) Style() (v CSSStyleProperties) {
 	return
 }
 
+// AttributeStyleMap: readonly attribute StylePropertyMap attributeStyleMap
+func (o HTMLElement) AttributeStyleMap() (v StylePropertyMap) {
+	v.Ref = getOwned(o.Ref, n_attributeStyleMap)
+	return
+}
+
 // Click: undefined click()
 func (o HTMLElement) Click() error {
 	return o.Ref.Call(n_click)
+}
+
+// AttachInternals: ElementInternals attachInternals()
+func (o HTMLElement) AttachInternals() (v ElementInternals, err error) {
+	v.Ref, err = o.Ref.CallRef(n_attachInternals)
+	return
 }
 
 // ShowPopover: undefined showPopover(optional ShowPopoverOptions options = {})
@@ -290,6 +328,11 @@ func (o HTMLElement) Focus(options ...FocusOptions) error {
 func (o HTMLElement) Blur() error {
 	return o.Ref.Call(n_blur)
 }
+
+// DOMStringMap is documented at https://developer.mozilla.org/docs/Web/API/DOMStringMap.
+type DOMStringMap struct{ object }
+
+func (*DOMStringMap) ctor() *core.Name { return n_DOMStringMap }
 
 // HTMLHtmlElement is documented at https://developer.mozilla.org/docs/Web/API/HTMLHtmlElement.
 type HTMLHtmlElement struct{ HTMLElement }
@@ -432,6 +475,12 @@ func (o HTMLLinkElement) FetchPriority() string { return getString(o.Ref, n_fetc
 // SetFetchPriority sets fetchPriority.
 func (o HTMLLinkElement) SetFetchPriority(v string) error { return o.Ref.SetString(n_fetchPriority, v) }
 
+// Sheet: readonly attribute CSSStyleSheet? sheet
+func (o HTMLLinkElement) Sheet() (v CSSStyleSheet) {
+	v.Ref = getOwned(o.Ref, n_sheet)
+	return
+}
+
 // HTMLMetaElement is documented at https://developer.mozilla.org/docs/Web/API/HTMLMetaElement.
 type HTMLMetaElement struct{ HTMLElement }
 
@@ -481,6 +530,12 @@ func (o HTMLStyleElement) SetMedia(v string) error { return o.Ref.SetString(n_me
 // Blocking: readonly attribute DOMTokenList blocking
 func (o HTMLStyleElement) Blocking() (v DOMTokenList) {
 	v.Ref = getOwned(o.Ref, n_blocking)
+	return
+}
+
+// Sheet: readonly attribute CSSStyleSheet? sheet
+func (o HTMLStyleElement) Sheet() (v CSSStyleSheet) {
+	v.Ref = getOwned(o.Ref, n_sheet)
 	return
 }
 
@@ -645,6 +700,24 @@ func (o HTMLBodyElement) OnUnhandledRejection(f func(Event), opts ...core.Listen
 // OnUnload listens to "unload". The event is only valid during the call.
 func (o HTMLBodyElement) OnUnload(f func(Event), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_unload, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnGamepadConnected listens to "gamepadconnected". The event is only valid during the call.
+func (o HTMLBodyElement) OnGamepadConnected(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_gamepadconnected, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnGamepadDisconnected listens to "gamepaddisconnected". The event is only valid during the call.
+func (o HTMLBodyElement) OnGamepadDisconnected(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_gamepaddisconnected, opts, func(r core.Ref) {
 		var e Event
 		e.Ref = r
 		f(e)
@@ -1321,6 +1394,46 @@ func (o HTMLVideoElement) PlaysInline() bool { return getBool(o.Ref, n_playsInli
 // SetPlaysInline sets playsInline.
 func (o HTMLVideoElement) SetPlaysInline(v bool) error { return o.Ref.Set(n_playsInline, core.Bool(v)) }
 
+// OnEnterPictureInPicture listens to "enterpictureinpicture". The event is only valid during the call.
+func (o HTMLVideoElement) OnEnterPictureInPicture(f func(PictureInPictureEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_enterpictureinpicture, opts, func(r core.Ref) {
+		var e PictureInPictureEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnLeavePictureInPicture listens to "leavepictureinpicture". The event is only valid during the call.
+func (o HTMLVideoElement) OnLeavePictureInPicture(f func(PictureInPictureEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_leavepictureinpicture, opts, func(r core.Ref) {
+		var e PictureInPictureEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// DisablePictureInPicture: attribute boolean disablePictureInPicture
+func (o HTMLVideoElement) DisablePictureInPicture() bool {
+	return getBool(o.Ref, n_disablePictureInPicture)
+}
+
+// SetDisablePictureInPicture sets disablePictureInPicture.
+func (o HTMLVideoElement) SetDisablePictureInPicture(v bool) error {
+	return o.Ref.Set(n_disablePictureInPicture, core.Bool(v))
+}
+
+// RequestPictureInPicture: Promise<PictureInPictureWindow> requestPictureInPicture()
+func (o HTMLVideoElement) RequestPictureInPicture() (Promise[PictureInPictureWindow], error) {
+	r, err := o.Ref.CallRef(n_requestPictureInPicture)
+	return Promise[PictureInPictureWindow]{r, to[PictureInPictureWindow]}, err
+}
+
+// GetVideoPlaybackQuality: VideoPlaybackQuality getVideoPlaybackQuality()
+func (o HTMLVideoElement) GetVideoPlaybackQuality() (v VideoPlaybackQuality, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getVideoPlaybackQuality)
+	return
+}
+
 // HTMLAudioElement is documented at https://developer.mozilla.org/docs/Web/API/HTMLAudioElement.
 type HTMLAudioElement struct{ HTMLMediaElement }
 
@@ -1364,6 +1477,12 @@ func (o HTMLTrackElement) SetDefault(v bool) error { return o.Ref.Set(n_default,
 // ReadyState: readonly attribute unsigned short readyState
 func (o HTMLTrackElement) ReadyState() int { return int(getFloat(o.Ref, n_readyState)) }
 
+// Track: readonly attribute TextTrack track
+func (o HTMLTrackElement) Track() (v TextTrack) {
+	v.Ref = getOwned(o.Ref, n_track)
+	return
+}
+
 const (
 	HTMLTrackElementNONE    = 0
 	HTMLTrackElementLOADING = 1
@@ -1384,11 +1503,23 @@ type AnyHTMLMediaElement interface {
 
 func (HTMLMediaElement) isHTMLMediaElement() {}
 
+// Error: readonly attribute MediaError? error
+func (o HTMLMediaElement) Error() (v MediaError) {
+	v.Ref = getOwned(o.Ref, n_error)
+	return
+}
+
 // Src: attribute USVString src
 func (o HTMLMediaElement) Src() string { return getString(o.Ref, n_src) }
 
 // SetSrc sets src.
 func (o HTMLMediaElement) SetSrc(v string) error { return o.Ref.SetString(n_src, v) }
+
+// SrcObject: attribute MediaProvider? srcObject
+func (o HTMLMediaElement) SrcObject() core.Ref { return getOwned(o.Ref, n_srcObject) }
+
+// SetSrcObject sets srcObject.
+func (o HTMLMediaElement) SetSrcObject(v core.Arg) error { return o.Ref.Set(n_srcObject, v) }
 
 // CurrentSrc: readonly attribute USVString currentSrc
 func (o HTMLMediaElement) CurrentSrc() string { return getString(o.Ref, n_currentSrc) }
@@ -1407,6 +1538,12 @@ func (o HTMLMediaElement) Preload() string { return getString(o.Ref, n_preload) 
 
 // SetPreload sets preload.
 func (o HTMLMediaElement) SetPreload(v string) error { return o.Ref.SetString(n_preload, v) }
+
+// Buffered: readonly attribute TimeRanges buffered
+func (o HTMLMediaElement) Buffered() (v TimeRanges) {
+	v.Ref = getOwned(o.Ref, n_buffered)
+	return
+}
 
 // ReadyState: readonly attribute unsigned short readyState
 func (o HTMLMediaElement) ReadyState() int { return int(getFloat(o.Ref, n_readyState)) }
@@ -1452,6 +1589,18 @@ func (o HTMLMediaElement) PreservesPitch() bool { return getBool(o.Ref, n_preser
 // SetPreservesPitch sets preservesPitch.
 func (o HTMLMediaElement) SetPreservesPitch(v bool) error {
 	return o.Ref.Set(n_preservesPitch, core.Bool(v))
+}
+
+// Played: readonly attribute TimeRanges played
+func (o HTMLMediaElement) Played() (v TimeRanges) {
+	v.Ref = getOwned(o.Ref, n_played)
+	return
+}
+
+// Seekable: readonly attribute TimeRanges seekable
+func (o HTMLMediaElement) Seekable() (v TimeRanges) {
+	v.Ref = getOwned(o.Ref, n_seekable)
+	return
 }
 
 // Ended: readonly attribute boolean ended
@@ -1501,6 +1650,36 @@ func (o HTMLMediaElement) Loading() string { return getString(o.Ref, n_loading) 
 // SetLoading sets loading.
 func (o HTMLMediaElement) SetLoading(v string) error { return o.Ref.SetString(n_loading, v) }
 
+// TextTracks: readonly attribute TextTrackList textTracks
+func (o HTMLMediaElement) TextTracks() (v TextTrackList) {
+	v.Ref = getOwned(o.Ref, n_textTracks)
+	return
+}
+
+// MediaKeys: readonly attribute MediaKeys? mediaKeys
+func (o HTMLMediaElement) MediaKeys() (v MediaKeys) {
+	v.Ref = getOwned(o.Ref, n_mediaKeys)
+	return
+}
+
+// OnEncrypted listens to "encrypted". The event is only valid during the call.
+func (o HTMLMediaElement) OnEncrypted(f func(MediaEncryptedEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_encrypted, opts, func(r core.Ref) {
+		var e MediaEncryptedEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnWaitingForKey listens to "waitingforkey". The event is only valid during the call.
+func (o HTMLMediaElement) OnWaitingForKey(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_waitingforkey, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
 // Load: undefined load()
 func (o HTMLMediaElement) Load() error {
 	return o.Ref.Call(n_load)
@@ -1533,6 +1712,24 @@ func (o HTMLMediaElement) Pause() error {
 	return o.Ref.Call(n_pause)
 }
 
+// AddTextTrack: TextTrack addTextTrack(TextTrackKind kind, optional DOMString label = "", optional DOMString language = "")
+func (o HTMLMediaElement) AddTextTrack(kind TextTrackKind) (v TextTrack, err error) {
+	v.Ref, err = o.Ref.CallRef(n_addTextTrack, enumArg(kind))
+	return
+}
+
+// AddTextTrackWith: TextTrack addTextTrack(TextTrackKind kind, optional DOMString label = "", optional DOMString language = "")
+func (o HTMLMediaElement) AddTextTrackWith(kind TextTrackKind, label string, language string) (v TextTrack, err error) {
+	v.Ref, err = o.Ref.CallRef(n_addTextTrack, enumArg(kind), core.String(label), core.String(language))
+	return
+}
+
+// SetMediaKeys: Promise<undefined> setMediaKeys(MediaKeys? mediaKeys)
+func (o HTMLMediaElement) SetMediaKeys(mediaKeys MediaKeys) (Promise[struct{}], error) {
+	r, err := o.Ref.CallRef(n_setMediaKeys, argOf(mediaKeys))
+	return Promise[struct{}]{r, toVoid}, err
+}
+
 const (
 	HTMLMediaElementNetworkEmpty    = 0
 	HTMLMediaElementNetworkIdle     = 1
@@ -1544,6 +1741,246 @@ const (
 	HTMLMediaElementHaveFutureData  = 3
 	HTMLMediaElementHaveEnoughData  = 4
 )
+
+// MediaError is documented at https://developer.mozilla.org/docs/Web/API/MediaError.
+type MediaError struct{ object }
+
+func (*MediaError) ctor() *core.Name { return n_MediaError }
+
+// Code: readonly attribute unsigned short code
+func (o MediaError) Code() int { return int(getFloat(o.Ref, n_code)) }
+
+// Message: readonly attribute DOMString message
+func (o MediaError) Message() string { return getString(o.Ref, n_message) }
+
+const (
+	MediaErrorMediaErrAborted         = 1
+	MediaErrorMediaErrNetwork         = 2
+	MediaErrorMediaErrDecode          = 3
+	MediaErrorMediaErrSrcNotSupported = 4
+)
+
+// TextTrackList is documented at https://developer.mozilla.org/docs/Web/API/TextTrackList.
+type TextTrackList struct{ EventTarget }
+
+func (*TextTrackList) ctor() *core.Name { return n_TextTrackList }
+
+// Length: readonly attribute unsigned long length
+func (o TextTrackList) Length() int { return int(getFloat(o.Ref, n_length)) }
+
+// OnChange listens to "change". The event is only valid during the call.
+func (o TextTrackList) OnChange(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_change, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnAddTrack listens to "addtrack". The event is only valid during the call.
+func (o TextTrackList) OnAddTrack(f func(TrackEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_addtrack, opts, func(r core.Ref) {
+		var e TrackEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnRemoveTrack listens to "removetrack". The event is only valid during the call.
+func (o TextTrackList) OnRemoveTrack(f func(TrackEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_removetrack, opts, func(r core.Ref) {
+		var e TrackEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// GetTrackByID: TextTrack? getTrackById(DOMString id)
+func (o TextTrackList) GetTrackByID(id string) (v TextTrack, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getTrackById, core.String(id))
+	return
+}
+
+// All iterates over the items. The items belong to it,
+// and are released with it.
+func (o TextTrackList) All() iter.Seq2[int, TextTrack] { return all(o.Ref, to[TextTrack]) }
+
+// TextTrack is documented at https://developer.mozilla.org/docs/Web/API/TextTrack.
+type TextTrack struct{ EventTarget }
+
+func (*TextTrack) ctor() *core.Name { return n_TextTrack }
+
+// Kind: readonly attribute TextTrackKind kind
+func (o TextTrack) Kind() TextTrackKind { return TextTrackKind(getString(o.Ref, n_kind)) }
+
+// Label: readonly attribute DOMString label
+func (o TextTrack) Label() string { return getString(o.Ref, n_label) }
+
+// Language: readonly attribute DOMString language
+func (o TextTrack) Language() string { return getString(o.Ref, n_language) }
+
+// ID: readonly attribute DOMString id
+func (o TextTrack) ID() string { return getString(o.Ref, n_id) }
+
+// InBandMetadataTrackDispatchType: readonly attribute DOMString inBandMetadataTrackDispatchType
+func (o TextTrack) InBandMetadataTrackDispatchType() string {
+	return getString(o.Ref, n_inBandMetadataTrackDispatchType)
+}
+
+// Mode: attribute TextTrackMode mode
+func (o TextTrack) Mode() TextTrackMode { return TextTrackMode(getString(o.Ref, n_mode)) }
+
+// SetMode sets mode.
+func (o TextTrack) SetMode(v TextTrackMode) error { return o.Ref.Set(n_mode, enumArg(v)) }
+
+// Cues: readonly attribute TextTrackCueList? cues
+func (o TextTrack) Cues() (v TextTrackCueList) {
+	v.Ref = getOwned(o.Ref, n_cues)
+	return
+}
+
+// ActiveCues: readonly attribute TextTrackCueList? activeCues
+func (o TextTrack) ActiveCues() (v TextTrackCueList) {
+	v.Ref = getOwned(o.Ref, n_activeCues)
+	return
+}
+
+// OnCueChange listens to "cuechange". The event is only valid during the call.
+func (o TextTrack) OnCueChange(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_cuechange, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// SourceBuffer: readonly attribute SourceBuffer? sourceBuffer
+func (o TextTrack) SourceBuffer() (v SourceBuffer) {
+	v.Ref = getOwned(o.Ref, n_sourceBuffer)
+	return
+}
+
+// AddCue: undefined addCue(TextTrackCue cue)
+func (o TextTrack) AddCue(cue AnyTextTrackCue) error {
+	return o.Ref.Call(n_addCue, argOf(cue))
+}
+
+// RemoveCue: undefined removeCue(TextTrackCue cue)
+func (o TextTrack) RemoveCue(cue AnyTextTrackCue) error {
+	return o.Ref.Call(n_removeCue, argOf(cue))
+}
+
+// TextTrackCueList is documented at https://developer.mozilla.org/docs/Web/API/TextTrackCueList.
+type TextTrackCueList struct{ object }
+
+func (*TextTrackCueList) ctor() *core.Name { return n_TextTrackCueList }
+
+// Length: readonly attribute unsigned long length
+func (o TextTrackCueList) Length() int { return int(getFloat(o.Ref, n_length)) }
+
+// GetCueByID: TextTrackCue? getCueById(DOMString id)
+func (o TextTrackCueList) GetCueByID(id string) (v TextTrackCue, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getCueById, core.String(id))
+	return
+}
+
+// All iterates over the items. The items belong to it,
+// and are released with it.
+func (o TextTrackCueList) All() iter.Seq2[int, TextTrackCue] { return all(o.Ref, to[TextTrackCue]) }
+
+// TextTrackCue is documented at https://developer.mozilla.org/docs/Web/API/TextTrackCue.
+type TextTrackCue struct{ EventTarget }
+
+func (*TextTrackCue) ctor() *core.Name { return n_TextTrackCue }
+
+// AnyTextTrackCue is a TextTrackCue, or a type derived from it.
+type AnyTextTrackCue interface {
+	Object
+	isTextTrackCue()
+}
+
+func (TextTrackCue) isTextTrackCue() {}
+
+// Track: readonly attribute TextTrack? track
+func (o TextTrackCue) Track() (v TextTrack) {
+	v.Ref = getOwned(o.Ref, n_track)
+	return
+}
+
+// ID: attribute DOMString id
+func (o TextTrackCue) ID() string { return getString(o.Ref, n_id) }
+
+// SetID sets id.
+func (o TextTrackCue) SetID(v string) error { return o.Ref.SetString(n_id, v) }
+
+// StartTime: attribute double startTime
+func (o TextTrackCue) StartTime() float64 { return getFloat(o.Ref, n_startTime) }
+
+// SetStartTime sets startTime.
+func (o TextTrackCue) SetStartTime(v float64) error { return o.Ref.Set(n_startTime, core.Float(v)) }
+
+// EndTime: attribute unrestricted double endTime
+func (o TextTrackCue) EndTime() float64 { return getFloat(o.Ref, n_endTime) }
+
+// SetEndTime sets endTime.
+func (o TextTrackCue) SetEndTime(v float64) error { return o.Ref.Set(n_endTime, core.Float(v)) }
+
+// PauseOnExit: attribute boolean pauseOnExit
+func (o TextTrackCue) PauseOnExit() bool { return getBool(o.Ref, n_pauseOnExit) }
+
+// SetPauseOnExit sets pauseOnExit.
+func (o TextTrackCue) SetPauseOnExit(v bool) error { return o.Ref.Set(n_pauseOnExit, core.Bool(v)) }
+
+// OnEnter listens to "enter". The event is only valid during the call.
+func (o TextTrackCue) OnEnter(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_enter, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnExit listens to "exit". The event is only valid during the call.
+func (o TextTrackCue) OnExit(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_exit, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// TimeRanges is documented at https://developer.mozilla.org/docs/Web/API/TimeRanges.
+type TimeRanges struct{ object }
+
+func (*TimeRanges) ctor() *core.Name { return n_TimeRanges }
+
+// Length: readonly attribute unsigned long length
+func (o TimeRanges) Length() int { return int(getFloat(o.Ref, n_length)) }
+
+// Start: double start(unsigned long index)
+func (o TimeRanges) Start(index int) (float64, error) {
+	return o.Ref.CallFloat(n_start, core.Int(index))
+}
+
+// End: double end(unsigned long index)
+func (o TimeRanges) End(index int) (float64, error) {
+	return o.Ref.CallFloat(n_end, core.Int(index))
+}
+
+// TrackEvent is documented at https://developer.mozilla.org/docs/Web/API/TrackEvent.
+type TrackEvent struct{ Event }
+
+func (*TrackEvent) ctor() *core.Name { return n_TrackEvent }
+
+// NewTrackEvent: constructor(DOMString type, optional TrackEventInit eventInitDict = {})
+func NewTrackEvent(type_ string, eventInitDict ...TrackEventInit) (v TrackEvent, err error) {
+	args := []core.Arg{core.String(type_)}
+	for _, eventInitDict := range eventInitDict[:min(1, len(eventInitDict))] {
+		args = append(args, eventInitDict.arg())
+	}
+	v.Ref, err = construct(n_TrackEvent, args...)
+	return
+}
 
 // HTMLMapElement is documented at https://developer.mozilla.org/docs/Web/API/HTMLMapElement.
 type HTMLMapElement struct{ HTMLElement }
@@ -2346,6 +2783,19 @@ func (o HTMLInputElement) SelectionDirection() (string, bool) {
 // SetSelectionDirection sets selectionDirection.
 func (o HTMLInputElement) SetSelectionDirection(v string) error {
 	return o.Ref.SetString(n_selectionDirection, v)
+}
+
+// Webkitdirectory: attribute boolean webkitdirectory
+func (o HTMLInputElement) Webkitdirectory() bool { return getBool(o.Ref, n_webkitdirectory) }
+
+// SetWebkitdirectory sets webkitdirectory.
+func (o HTMLInputElement) SetWebkitdirectory(v bool) error {
+	return o.Ref.Set(n_webkitdirectory, core.Bool(v))
+}
+
+// WebkitEntries: readonly attribute FrozenArray<FileSystemEntry> webkitEntries
+func (o HTMLInputElement) WebkitEntries() []FileSystemEntry {
+	return getList(o.Ref, n_webkitEntries, to[FileSystemEntry])
 }
 
 // PopoverTargetElement: attribute Element? popoverTargetElement
@@ -3443,6 +3893,11 @@ func (o HTMLScriptElement) Text() string { return getString(o.Ref, n_text) }
 // SetText sets text.
 func (o HTMLScriptElement) SetText(v string) error { return o.Ref.SetString(n_text, v) }
 
+// HTMLScriptElementSupports: static boolean supports(DOMString type)
+func HTMLScriptElementSupports(type_ string) (bool, error) {
+	return static(n_HTMLScriptElement).CallBool(n_supports, core.String(type_))
+}
+
 // HTMLTemplateElement is documented at https://developer.mozilla.org/docs/Web/API/HTMLTemplateElement.
 type HTMLTemplateElement struct{ HTMLElement }
 
@@ -3583,6 +4038,1544 @@ func (o HTMLCanvasElement) ToDataURLWith(type_ string, quality core.Arg) (string
 	return o.Ref.CallString(n_toDataURL, core.String(type_), quality)
 }
 
+// ToBlob: undefined toBlob(BlobCallback callback, optional DOMString type = "image/png", optional any quality)
+func (o HTMLCanvasElement) ToBlob(callback func(blob Blob)) error {
+	fn := &funcs{once: true}
+	return o.Ref.Call(n_toBlob, fn.arg(callback == nil, func(a []core.Ref) core.Arg {
+		callback(argAt(a, 0, to[Blob]))
+		return core.Arg{}
+	}))
+}
+
+// ToBlobWith: undefined toBlob(BlobCallback callback, optional DOMString type = "image/png", optional any quality)
+func (o HTMLCanvasElement) ToBlobWith(callback func(blob Blob), type_ string, quality core.Arg) error {
+	fn := &funcs{once: true}
+	return o.Ref.Call(n_toBlob, fn.arg(callback == nil, func(a []core.Ref) core.Arg {
+		callback(argAt(a, 0, to[Blob]))
+		return core.Arg{}
+	}), core.String(type_), quality)
+}
+
+// TransferControlToOffscreen: OffscreenCanvas transferControlToOffscreen()
+func (o HTMLCanvasElement) TransferControlToOffscreen() (v OffscreenCanvas, err error) {
+	v.Ref, err = o.Ref.CallRef(n_transferControlToOffscreen)
+	return
+}
+
+// CanvasRenderingContext2D is documented at https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D.
+type CanvasRenderingContext2D struct{ object }
+
+func (*CanvasRenderingContext2D) ctor() *core.Name { return n_CanvasRenderingContext2D }
+
+// Canvas: readonly attribute HTMLCanvasElement canvas
+func (o CanvasRenderingContext2D) Canvas() (v HTMLCanvasElement) {
+	v.Ref = getOwned(o.Ref, n_canvas)
+	return
+}
+
+// GlobalAlpha: attribute unrestricted double globalAlpha
+func (o CanvasRenderingContext2D) GlobalAlpha() float64 { return getFloat(o.Ref, n_globalAlpha) }
+
+// SetGlobalAlpha sets globalAlpha.
+func (o CanvasRenderingContext2D) SetGlobalAlpha(v float64) error {
+	return o.Ref.Set(n_globalAlpha, core.Float(v))
+}
+
+// GlobalCompositeOperation: attribute DOMString globalCompositeOperation
+func (o CanvasRenderingContext2D) GlobalCompositeOperation() string {
+	return getString(o.Ref, n_globalCompositeOperation)
+}
+
+// SetGlobalCompositeOperation sets globalCompositeOperation.
+func (o CanvasRenderingContext2D) SetGlobalCompositeOperation(v string) error {
+	return o.Ref.SetString(n_globalCompositeOperation, v)
+}
+
+// ImageSmoothingEnabled: attribute boolean imageSmoothingEnabled
+func (o CanvasRenderingContext2D) ImageSmoothingEnabled() bool {
+	return getBool(o.Ref, n_imageSmoothingEnabled)
+}
+
+// SetImageSmoothingEnabled sets imageSmoothingEnabled.
+func (o CanvasRenderingContext2D) SetImageSmoothingEnabled(v bool) error {
+	return o.Ref.Set(n_imageSmoothingEnabled, core.Bool(v))
+}
+
+// ImageSmoothingQuality: attribute ImageSmoothingQuality imageSmoothingQuality
+func (o CanvasRenderingContext2D) ImageSmoothingQuality() ImageSmoothingQuality {
+	return ImageSmoothingQuality(getString(o.Ref, n_imageSmoothingQuality))
+}
+
+// SetImageSmoothingQuality sets imageSmoothingQuality.
+func (o CanvasRenderingContext2D) SetImageSmoothingQuality(v ImageSmoothingQuality) error {
+	return o.Ref.Set(n_imageSmoothingQuality, enumArg(v))
+}
+
+// StrokeStyle: attribute (DOMString or CanvasGradient or CanvasPattern) strokeStyle
+func (o CanvasRenderingContext2D) StrokeStyle() core.Ref { return getOwned(o.Ref, n_strokeStyle) }
+
+// SetStrokeStyle sets strokeStyle.
+func (o CanvasRenderingContext2D) SetStrokeStyle(v core.Arg) error {
+	return o.Ref.Set(n_strokeStyle, v)
+}
+
+// FillStyle: attribute (DOMString or CanvasGradient or CanvasPattern) fillStyle
+func (o CanvasRenderingContext2D) FillStyle() core.Ref { return getOwned(o.Ref, n_fillStyle) }
+
+// SetFillStyle sets fillStyle.
+func (o CanvasRenderingContext2D) SetFillStyle(v core.Arg) error { return o.Ref.Set(n_fillStyle, v) }
+
+// ShadowOffsetX: attribute unrestricted double shadowOffsetX
+func (o CanvasRenderingContext2D) ShadowOffsetX() float64 { return getFloat(o.Ref, n_shadowOffsetX) }
+
+// SetShadowOffsetX sets shadowOffsetX.
+func (o CanvasRenderingContext2D) SetShadowOffsetX(v float64) error {
+	return o.Ref.Set(n_shadowOffsetX, core.Float(v))
+}
+
+// ShadowOffsetY: attribute unrestricted double shadowOffsetY
+func (o CanvasRenderingContext2D) ShadowOffsetY() float64 { return getFloat(o.Ref, n_shadowOffsetY) }
+
+// SetShadowOffsetY sets shadowOffsetY.
+func (o CanvasRenderingContext2D) SetShadowOffsetY(v float64) error {
+	return o.Ref.Set(n_shadowOffsetY, core.Float(v))
+}
+
+// ShadowBlur: attribute unrestricted double shadowBlur
+func (o CanvasRenderingContext2D) ShadowBlur() float64 { return getFloat(o.Ref, n_shadowBlur) }
+
+// SetShadowBlur sets shadowBlur.
+func (o CanvasRenderingContext2D) SetShadowBlur(v float64) error {
+	return o.Ref.Set(n_shadowBlur, core.Float(v))
+}
+
+// ShadowColor: attribute DOMString shadowColor
+func (o CanvasRenderingContext2D) ShadowColor() string { return getString(o.Ref, n_shadowColor) }
+
+// SetShadowColor sets shadowColor.
+func (o CanvasRenderingContext2D) SetShadowColor(v string) error {
+	return o.Ref.SetString(n_shadowColor, v)
+}
+
+// Filter: attribute DOMString filter
+func (o CanvasRenderingContext2D) Filter() string { return getString(o.Ref, n_filter) }
+
+// SetFilter sets filter.
+func (o CanvasRenderingContext2D) SetFilter(v string) error { return o.Ref.SetString(n_filter, v) }
+
+// LineWidth: attribute unrestricted double lineWidth
+func (o CanvasRenderingContext2D) LineWidth() float64 { return getFloat(o.Ref, n_lineWidth) }
+
+// SetLineWidth sets lineWidth.
+func (o CanvasRenderingContext2D) SetLineWidth(v float64) error {
+	return o.Ref.Set(n_lineWidth, core.Float(v))
+}
+
+// LineCap: attribute CanvasLineCap lineCap
+func (o CanvasRenderingContext2D) LineCap() CanvasLineCap {
+	return CanvasLineCap(getString(o.Ref, n_lineCap))
+}
+
+// SetLineCap sets lineCap.
+func (o CanvasRenderingContext2D) SetLineCap(v CanvasLineCap) error {
+	return o.Ref.Set(n_lineCap, enumArg(v))
+}
+
+// LineJoin: attribute CanvasLineJoin lineJoin
+func (o CanvasRenderingContext2D) LineJoin() CanvasLineJoin {
+	return CanvasLineJoin(getString(o.Ref, n_lineJoin))
+}
+
+// SetLineJoin sets lineJoin.
+func (o CanvasRenderingContext2D) SetLineJoin(v CanvasLineJoin) error {
+	return o.Ref.Set(n_lineJoin, enumArg(v))
+}
+
+// MiterLimit: attribute unrestricted double miterLimit
+func (o CanvasRenderingContext2D) MiterLimit() float64 { return getFloat(o.Ref, n_miterLimit) }
+
+// SetMiterLimit sets miterLimit.
+func (o CanvasRenderingContext2D) SetMiterLimit(v float64) error {
+	return o.Ref.Set(n_miterLimit, core.Float(v))
+}
+
+// LineDashOffset: attribute unrestricted double lineDashOffset
+func (o CanvasRenderingContext2D) LineDashOffset() float64 { return getFloat(o.Ref, n_lineDashOffset) }
+
+// SetLineDashOffset sets lineDashOffset.
+func (o CanvasRenderingContext2D) SetLineDashOffset(v float64) error {
+	return o.Ref.Set(n_lineDashOffset, core.Float(v))
+}
+
+// Lang: attribute DOMString lang
+func (o CanvasRenderingContext2D) Lang() string { return getString(o.Ref, n_lang) }
+
+// SetLang sets lang.
+func (o CanvasRenderingContext2D) SetLang(v string) error { return o.Ref.SetString(n_lang, v) }
+
+// Font: attribute DOMString font
+func (o CanvasRenderingContext2D) Font() string { return getString(o.Ref, n_font) }
+
+// SetFont sets font.
+func (o CanvasRenderingContext2D) SetFont(v string) error { return o.Ref.SetString(n_font, v) }
+
+// TextAlign: attribute CanvasTextAlign textAlign
+func (o CanvasRenderingContext2D) TextAlign() CanvasTextAlign {
+	return CanvasTextAlign(getString(o.Ref, n_textAlign))
+}
+
+// SetTextAlign sets textAlign.
+func (o CanvasRenderingContext2D) SetTextAlign(v CanvasTextAlign) error {
+	return o.Ref.Set(n_textAlign, enumArg(v))
+}
+
+// TextBaseline: attribute CanvasTextBaseline textBaseline
+func (o CanvasRenderingContext2D) TextBaseline() CanvasTextBaseline {
+	return CanvasTextBaseline(getString(o.Ref, n_textBaseline))
+}
+
+// SetTextBaseline sets textBaseline.
+func (o CanvasRenderingContext2D) SetTextBaseline(v CanvasTextBaseline) error {
+	return o.Ref.Set(n_textBaseline, enumArg(v))
+}
+
+// Direction: attribute CanvasDirection direction
+func (o CanvasRenderingContext2D) Direction() CanvasDirection {
+	return CanvasDirection(getString(o.Ref, n_direction))
+}
+
+// SetDirection sets direction.
+func (o CanvasRenderingContext2D) SetDirection(v CanvasDirection) error {
+	return o.Ref.Set(n_direction, enumArg(v))
+}
+
+// LetterSpacing: attribute DOMString letterSpacing
+func (o CanvasRenderingContext2D) LetterSpacing() string { return getString(o.Ref, n_letterSpacing) }
+
+// SetLetterSpacing sets letterSpacing.
+func (o CanvasRenderingContext2D) SetLetterSpacing(v string) error {
+	return o.Ref.SetString(n_letterSpacing, v)
+}
+
+// FontKerning: attribute CanvasFontKerning fontKerning
+func (o CanvasRenderingContext2D) FontKerning() CanvasFontKerning {
+	return CanvasFontKerning(getString(o.Ref, n_fontKerning))
+}
+
+// SetFontKerning sets fontKerning.
+func (o CanvasRenderingContext2D) SetFontKerning(v CanvasFontKerning) error {
+	return o.Ref.Set(n_fontKerning, enumArg(v))
+}
+
+// FontStretch: attribute CanvasFontStretch fontStretch
+func (o CanvasRenderingContext2D) FontStretch() CanvasFontStretch {
+	return CanvasFontStretch(getString(o.Ref, n_fontStretch))
+}
+
+// SetFontStretch sets fontStretch.
+func (o CanvasRenderingContext2D) SetFontStretch(v CanvasFontStretch) error {
+	return o.Ref.Set(n_fontStretch, enumArg(v))
+}
+
+// FontVariantCaps: attribute CanvasFontVariantCaps fontVariantCaps
+func (o CanvasRenderingContext2D) FontVariantCaps() CanvasFontVariantCaps {
+	return CanvasFontVariantCaps(getString(o.Ref, n_fontVariantCaps))
+}
+
+// SetFontVariantCaps sets fontVariantCaps.
+func (o CanvasRenderingContext2D) SetFontVariantCaps(v CanvasFontVariantCaps) error {
+	return o.Ref.Set(n_fontVariantCaps, enumArg(v))
+}
+
+// TextRendering: attribute CanvasTextRendering textRendering
+func (o CanvasRenderingContext2D) TextRendering() CanvasTextRendering {
+	return CanvasTextRendering(getString(o.Ref, n_textRendering))
+}
+
+// SetTextRendering sets textRendering.
+func (o CanvasRenderingContext2D) SetTextRendering(v CanvasTextRendering) error {
+	return o.Ref.Set(n_textRendering, enumArg(v))
+}
+
+// WordSpacing: attribute DOMString wordSpacing
+func (o CanvasRenderingContext2D) WordSpacing() string { return getString(o.Ref, n_wordSpacing) }
+
+// SetWordSpacing sets wordSpacing.
+func (o CanvasRenderingContext2D) SetWordSpacing(v string) error {
+	return o.Ref.SetString(n_wordSpacing, v)
+}
+
+// GetContextAttributes: CanvasRenderingContext2DSettings getContextAttributes()
+func (o CanvasRenderingContext2D) GetContextAttributes() (CanvasRenderingContext2DSettings, error) {
+	r, err := o.Ref.CallRef(n_getContextAttributes)
+	return convert(r, err, toDict[CanvasRenderingContext2DSettings])
+}
+
+// Save: undefined save()
+func (o CanvasRenderingContext2D) Save() error {
+	return o.Ref.Call(n_save)
+}
+
+// Restore: undefined restore()
+func (o CanvasRenderingContext2D) Restore() error {
+	return o.Ref.Call(n_restore)
+}
+
+// Reset: undefined reset()
+func (o CanvasRenderingContext2D) Reset() error {
+	return o.Ref.Call(n_reset)
+}
+
+// IsContextLost: boolean isContextLost()
+func (o CanvasRenderingContext2D) IsContextLost() (bool, error) {
+	return o.Ref.CallBool(n_isContextLost)
+}
+
+// Scale: undefined scale(unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) Scale(x float64, y float64) error {
+	return o.Ref.Call(n_scale, core.Float(x), core.Float(y))
+}
+
+// Rotate: undefined rotate(unrestricted double angle)
+func (o CanvasRenderingContext2D) Rotate(angle float64) error {
+	return o.Ref.Call(n_rotate, core.Float(angle))
+}
+
+// Translate: undefined translate(unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) Translate(x float64, y float64) error {
+	return o.Ref.Call(n_translate, core.Float(x), core.Float(y))
+}
+
+// Transform: undefined transform(unrestricted double a, unrestricted double b, unrestricted double c, unrestricted double d, unrestricted double e, unrestricted double f)
+func (o CanvasRenderingContext2D) Transform(a float64, b float64, c float64, d float64, e float64, f float64) error {
+	return o.Ref.Call(n_transform, core.Float(a), core.Float(b), core.Float(c), core.Float(d), core.Float(e), core.Float(f))
+}
+
+// GetTransform: DOMMatrix getTransform()
+func (o CanvasRenderingContext2D) GetTransform() (v DOMMatrix, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getTransform)
+	return
+}
+
+// SetTransform: undefined setTransform(unrestricted double a, unrestricted double b, unrestricted double c, unrestricted double d, unrestricted double e, unrestricted double f)
+func (o CanvasRenderingContext2D) SetTransform(a float64, b float64, c float64, d float64, e float64, f float64) error {
+	return o.Ref.Call(n_setTransform, core.Float(a), core.Float(b), core.Float(c), core.Float(d), core.Float(e), core.Float(f))
+}
+
+// ResetTransform: undefined resetTransform()
+func (o CanvasRenderingContext2D) ResetTransform() error {
+	return o.Ref.Call(n_resetTransform)
+}
+
+// CreateLinearGradient: CanvasGradient createLinearGradient(double x0, double y0, double x1, double y1)
+func (o CanvasRenderingContext2D) CreateLinearGradient(x0 float64, y0 float64, x1 float64, y1 float64) (v CanvasGradient, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createLinearGradient, core.Float(x0), core.Float(y0), core.Float(x1), core.Float(y1))
+	return
+}
+
+// CreateRadialGradient: CanvasGradient createRadialGradient(double x0, double y0, double r0, double x1, double y1, double r1)
+func (o CanvasRenderingContext2D) CreateRadialGradient(x0 float64, y0 float64, r0 float64, x1 float64, y1 float64, r1 float64) (v CanvasGradient, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createRadialGradient, core.Float(x0), core.Float(y0), core.Float(r0), core.Float(x1), core.Float(y1), core.Float(r1))
+	return
+}
+
+// CreateConicGradient: CanvasGradient createConicGradient(double startAngle, double x, double y)
+func (o CanvasRenderingContext2D) CreateConicGradient(startAngle float64, x float64, y float64) (v CanvasGradient, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createConicGradient, core.Float(startAngle), core.Float(x), core.Float(y))
+	return
+}
+
+// ClearRect: undefined clearRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o CanvasRenderingContext2D) ClearRect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_clearRect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// FillRect: undefined fillRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o CanvasRenderingContext2D) FillRect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_fillRect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// StrokeRect: undefined strokeRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o CanvasRenderingContext2D) StrokeRect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_strokeRect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// BeginPath: undefined beginPath()
+func (o CanvasRenderingContext2D) BeginPath() error {
+	return o.Ref.Call(n_beginPath)
+}
+
+// Fill: undefined fill(optional CanvasFillRule fillRule = "nonzero")
+func (o CanvasRenderingContext2D) Fill(fillRule ...CanvasFillRule) error {
+	args := []core.Arg{}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_fill, args...)
+}
+
+// FillPath: undefined fill(Path2D path, optional CanvasFillRule fillRule = "nonzero")
+func (o CanvasRenderingContext2D) FillPath(path Path2D, fillRule ...CanvasFillRule) error {
+	args := []core.Arg{argOf(path)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_fill, args...)
+}
+
+// Stroke: undefined stroke(optional Path2D path)
+func (o CanvasRenderingContext2D) Stroke(path ...Path2D) error {
+	args := []core.Arg{}
+	for _, path := range path[:min(1, len(path))] {
+		args = append(args, argOf(path))
+	}
+	return o.Ref.Call(n_stroke, args...)
+}
+
+// Clip: undefined clip(optional CanvasFillRule fillRule = "nonzero")
+func (o CanvasRenderingContext2D) Clip(fillRule ...CanvasFillRule) error {
+	args := []core.Arg{}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_clip, args...)
+}
+
+// ClipPath: undefined clip(Path2D path, optional CanvasFillRule fillRule = "nonzero")
+func (o CanvasRenderingContext2D) ClipPath(path Path2D, fillRule ...CanvasFillRule) error {
+	args := []core.Arg{argOf(path)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_clip, args...)
+}
+
+// IsPointInPath: boolean isPointInPath(unrestricted double x, unrestricted double y, optional CanvasFillRule fillRule = "nonzero")
+func (o CanvasRenderingContext2D) IsPointInPath(x float64, y float64, fillRule ...CanvasFillRule) (bool, error) {
+	args := []core.Arg{core.Float(x), core.Float(y)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.CallBool(n_isPointInPath, args...)
+}
+
+// IsPointInPathPathXY: boolean isPointInPath(Path2D path, unrestricted double x, unrestricted double y, optional CanvasFillRule fillRule = "nonzero")
+func (o CanvasRenderingContext2D) IsPointInPathPathXY(path Path2D, x float64, y float64, fillRule ...CanvasFillRule) (bool, error) {
+	args := []core.Arg{argOf(path), core.Float(x), core.Float(y)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.CallBool(n_isPointInPath, args...)
+}
+
+// IsPointInStroke: boolean isPointInStroke(unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) IsPointInStroke(x float64, y float64) (bool, error) {
+	return o.Ref.CallBool(n_isPointInStroke, core.Float(x), core.Float(y))
+}
+
+// IsPointInStrokePathXY: boolean isPointInStroke(Path2D path, unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) IsPointInStrokePathXY(path Path2D, x float64, y float64) (bool, error) {
+	return o.Ref.CallBool(n_isPointInStroke, argOf(path), core.Float(x), core.Float(y))
+}
+
+// DrawFocusIfNeeded: undefined drawFocusIfNeeded(Element element)
+func (o CanvasRenderingContext2D) DrawFocusIfNeeded(element AnyElement) error {
+	return o.Ref.Call(n_drawFocusIfNeeded, argOf(element))
+}
+
+// DrawFocusIfNeededPathElement: undefined drawFocusIfNeeded(Path2D path, Element element)
+func (o CanvasRenderingContext2D) DrawFocusIfNeededPathElement(path Path2D, element AnyElement) error {
+	return o.Ref.Call(n_drawFocusIfNeeded, argOf(path), argOf(element))
+}
+
+// FillText: undefined fillText(DOMString text, unrestricted double x, unrestricted double y, optional unrestricted double maxWidth)
+func (o CanvasRenderingContext2D) FillText(text string, x float64, y float64, maxWidth ...float64) error {
+	args := []core.Arg{core.String(text), core.Float(x), core.Float(y)}
+	for _, maxWidth := range maxWidth[:min(1, len(maxWidth))] {
+		args = append(args, core.Float(maxWidth))
+	}
+	return o.Ref.Call(n_fillText, args...)
+}
+
+// StrokeText: undefined strokeText(DOMString text, unrestricted double x, unrestricted double y, optional unrestricted double maxWidth)
+func (o CanvasRenderingContext2D) StrokeText(text string, x float64, y float64, maxWidth ...float64) error {
+	args := []core.Arg{core.String(text), core.Float(x), core.Float(y)}
+	for _, maxWidth := range maxWidth[:min(1, len(maxWidth))] {
+		args = append(args, core.Float(maxWidth))
+	}
+	return o.Ref.Call(n_strokeText, args...)
+}
+
+// MeasureText: TextMetrics measureText(DOMString text)
+func (o CanvasRenderingContext2D) MeasureText(text string) (v TextMetrics, err error) {
+	v.Ref, err = o.Ref.CallRef(n_measureText, core.String(text))
+	return
+}
+
+// CreateImageData: ImageData createImageData(long sw, long sh, optional ImageDataSettings settings = {})
+func (o CanvasRenderingContext2D) CreateImageData(sw int, sh int, settings ...ImageDataSettings) (v ImageData, err error) {
+	args := []core.Arg{core.Int(sw), core.Int(sh)}
+	for _, settings := range settings[:min(1, len(settings))] {
+		args = append(args, settings.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_createImageData, args...)
+	return
+}
+
+// CreateImageDataImageData: ImageData createImageData(ImageData imageData)
+func (o CanvasRenderingContext2D) CreateImageDataImageData(imageData ImageData) (v ImageData, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createImageData, argOf(imageData))
+	return
+}
+
+// GetImageData: ImageData getImageData(long sx, long sy, long sw, long sh, optional ImageDataSettings settings = {})
+func (o CanvasRenderingContext2D) GetImageData(sx int, sy int, sw int, sh int, settings ...ImageDataSettings) (v ImageData, err error) {
+	args := []core.Arg{core.Int(sx), core.Int(sy), core.Int(sw), core.Int(sh)}
+	for _, settings := range settings[:min(1, len(settings))] {
+		args = append(args, settings.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_getImageData, args...)
+	return
+}
+
+// PutImageData: undefined putImageData(ImageData imageData, long dx, long dy, optional long dirtyX, optional long dirtyY, optional long dirtyWidth, optional long dirtyHeight)
+func (o CanvasRenderingContext2D) PutImageData(imageData ImageData, dx int, dy int) error {
+	return o.Ref.Call(n_putImageData, argOf(imageData), core.Int(dx), core.Int(dy))
+}
+
+// PutImageDataWith: undefined putImageData(ImageData imageData, long dx, long dy, optional long dirtyX, optional long dirtyY, optional long dirtyWidth, optional long dirtyHeight)
+func (o CanvasRenderingContext2D) PutImageDataWith(imageData ImageData, dx int, dy int, dirtyX int, dirtyY int, dirtyWidth int, dirtyHeight int) error {
+	return o.Ref.Call(n_putImageData, argOf(imageData), core.Int(dx), core.Int(dy), core.Int(dirtyX), core.Int(dirtyY), core.Int(dirtyWidth), core.Int(dirtyHeight))
+}
+
+// SetLineDash: undefined setLineDash(sequence<unrestricted double> segments)
+func (o CanvasRenderingContext2D) SetLineDash(segments []float64) error {
+	return o.Ref.Call(n_setLineDash, listArg(segments, func(v float64) core.Arg { return core.Float(v) }))
+}
+
+// GetLineDash: sequence<unrestricted double> getLineDash()
+func (o CanvasRenderingContext2D) GetLineDash() ([]float64, error) {
+	r, err := o.Ref.CallRef(n_getLineDash)
+	return list(r, err, toNumber[float64])
+}
+
+// ClosePath: undefined closePath()
+func (o CanvasRenderingContext2D) ClosePath() error {
+	return o.Ref.Call(n_closePath)
+}
+
+// MoveTo: undefined moveTo(unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) MoveTo(x float64, y float64) error {
+	return o.Ref.Call(n_moveTo, core.Float(x), core.Float(y))
+}
+
+// LineTo: undefined lineTo(unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) LineTo(x float64, y float64) error {
+	return o.Ref.Call(n_lineTo, core.Float(x), core.Float(y))
+}
+
+// QuadraticCurveTo: undefined quadraticCurveTo(unrestricted double cpx, unrestricted double cpy, unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) QuadraticCurveTo(cpx float64, cpy float64, x float64, y float64) error {
+	return o.Ref.Call(n_quadraticCurveTo, core.Float(cpx), core.Float(cpy), core.Float(x), core.Float(y))
+}
+
+// BezierCurveTo: undefined bezierCurveTo(unrestricted double cp1x, unrestricted double cp1y, unrestricted double cp2x, unrestricted double cp2y, unrestricted double x, unrestricted double y)
+func (o CanvasRenderingContext2D) BezierCurveTo(cp1x float64, cp1y float64, cp2x float64, cp2y float64, x float64, y float64) error {
+	return o.Ref.Call(n_bezierCurveTo, core.Float(cp1x), core.Float(cp1y), core.Float(cp2x), core.Float(cp2y), core.Float(x), core.Float(y))
+}
+
+// ArcTo: undefined arcTo(unrestricted double x1, unrestricted double y1, unrestricted double x2, unrestricted double y2, unrestricted double radius)
+func (o CanvasRenderingContext2D) ArcTo(x1 float64, y1 float64, x2 float64, y2 float64, radius float64) error {
+	return o.Ref.Call(n_arcTo, core.Float(x1), core.Float(y1), core.Float(x2), core.Float(y2), core.Float(radius))
+}
+
+// Rect: undefined rect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o CanvasRenderingContext2D) Rect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_rect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// RoundRect: undefined roundRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h, optional (unrestricted double or DOMPointInit or sequence<(unrestricted double or DOMPointInit)>) radii = 0)
+func (o CanvasRenderingContext2D) RoundRect(x float64, y float64, w float64, h float64, radii ...DOMPointInit) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(w), core.Float(h)}
+	for _, radii := range radii[:min(1, len(radii))] {
+		args = append(args, radii.arg())
+	}
+	return o.Ref.Call(n_roundRect, args...)
+}
+
+// Arc: undefined arc(unrestricted double x, unrestricted double y, unrestricted double radius, unrestricted double startAngle, unrestricted double endAngle, optional boolean counterclockwise = false)
+func (o CanvasRenderingContext2D) Arc(x float64, y float64, radius float64, startAngle float64, endAngle float64, counterclockwise ...bool) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(radius), core.Float(startAngle), core.Float(endAngle)}
+	for _, counterclockwise := range counterclockwise[:min(1, len(counterclockwise))] {
+		args = append(args, core.Bool(counterclockwise))
+	}
+	return o.Ref.Call(n_arc, args...)
+}
+
+// Ellipse: undefined ellipse(unrestricted double x, unrestricted double y, unrestricted double radiusX, unrestricted double radiusY, unrestricted double rotation, unrestricted double startAngle, unrestricted double endAngle, optional boolean counterclockwise = false)
+func (o CanvasRenderingContext2D) Ellipse(x float64, y float64, radiusX float64, radiusY float64, rotation float64, startAngle float64, endAngle float64, counterclockwise ...bool) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(radiusX), core.Float(radiusY), core.Float(rotation), core.Float(startAngle), core.Float(endAngle)}
+	for _, counterclockwise := range counterclockwise[:min(1, len(counterclockwise))] {
+		args = append(args, core.Bool(counterclockwise))
+	}
+	return o.Ref.Call(n_ellipse, args...)
+}
+
+// CanvasGradient is documented at https://developer.mozilla.org/docs/Web/API/CanvasGradient.
+type CanvasGradient struct{ object }
+
+func (*CanvasGradient) ctor() *core.Name { return n_CanvasGradient }
+
+// AddColorStop: undefined addColorStop(double offset, DOMString color)
+func (o CanvasGradient) AddColorStop(offset float64, color string) error {
+	return o.Ref.Call(n_addColorStop, core.Float(offset), core.String(color))
+}
+
+// CanvasPattern is documented at https://developer.mozilla.org/docs/Web/API/CanvasPattern.
+type CanvasPattern struct{ object }
+
+func (*CanvasPattern) ctor() *core.Name { return n_CanvasPattern }
+
+// SetTransform: undefined setTransform(optional DOMMatrix2DInit transform = {})
+func (o CanvasPattern) SetTransform(transform ...DOMMatrix2DInit) error {
+	args := []core.Arg{}
+	for _, transform := range transform[:min(1, len(transform))] {
+		args = append(args, transform.arg())
+	}
+	return o.Ref.Call(n_setTransform, args...)
+}
+
+// TextMetrics is documented at https://developer.mozilla.org/docs/Web/API/TextMetrics.
+type TextMetrics struct{ object }
+
+func (*TextMetrics) ctor() *core.Name { return n_TextMetrics }
+
+// Width: readonly attribute double width
+func (o TextMetrics) Width() float64 { return getFloat(o.Ref, n_width) }
+
+// ActualBoundingBoxLeft: readonly attribute double actualBoundingBoxLeft
+func (o TextMetrics) ActualBoundingBoxLeft() float64 { return getFloat(o.Ref, n_actualBoundingBoxLeft) }
+
+// ActualBoundingBoxRight: readonly attribute double actualBoundingBoxRight
+func (o TextMetrics) ActualBoundingBoxRight() float64 {
+	return getFloat(o.Ref, n_actualBoundingBoxRight)
+}
+
+// FontBoundingBoxAscent: readonly attribute double fontBoundingBoxAscent
+func (o TextMetrics) FontBoundingBoxAscent() float64 { return getFloat(o.Ref, n_fontBoundingBoxAscent) }
+
+// FontBoundingBoxDescent: readonly attribute double fontBoundingBoxDescent
+func (o TextMetrics) FontBoundingBoxDescent() float64 {
+	return getFloat(o.Ref, n_fontBoundingBoxDescent)
+}
+
+// ActualBoundingBoxAscent: readonly attribute double actualBoundingBoxAscent
+func (o TextMetrics) ActualBoundingBoxAscent() float64 {
+	return getFloat(o.Ref, n_actualBoundingBoxAscent)
+}
+
+// ActualBoundingBoxDescent: readonly attribute double actualBoundingBoxDescent
+func (o TextMetrics) ActualBoundingBoxDescent() float64 {
+	return getFloat(o.Ref, n_actualBoundingBoxDescent)
+}
+
+// EmHeightAscent: readonly attribute double emHeightAscent
+func (o TextMetrics) EmHeightAscent() float64 { return getFloat(o.Ref, n_emHeightAscent) }
+
+// EmHeightDescent: readonly attribute double emHeightDescent
+func (o TextMetrics) EmHeightDescent() float64 { return getFloat(o.Ref, n_emHeightDescent) }
+
+// HangingBaseline: readonly attribute double hangingBaseline
+func (o TextMetrics) HangingBaseline() float64 { return getFloat(o.Ref, n_hangingBaseline) }
+
+// AlphabeticBaseline: readonly attribute double alphabeticBaseline
+func (o TextMetrics) AlphabeticBaseline() float64 { return getFloat(o.Ref, n_alphabeticBaseline) }
+
+// IdeographicBaseline: readonly attribute double ideographicBaseline
+func (o TextMetrics) IdeographicBaseline() float64 { return getFloat(o.Ref, n_ideographicBaseline) }
+
+// Path2D is documented at https://developer.mozilla.org/docs/Web/API/Path2D.
+type Path2D struct{ object }
+
+func (*Path2D) ctor() *core.Name { return n_Path2D }
+
+// NewPath2D: constructor(optional (Path2D or DOMString) path)
+func NewPath2D(path ...core.Arg) (v Path2D, err error) {
+	args := []core.Arg{}
+	for _, path := range path[:min(1, len(path))] {
+		args = append(args, path)
+	}
+	v.Ref, err = construct(n_Path2D, args...)
+	return
+}
+
+// AddPath: undefined addPath(Path2D path, optional DOMMatrix2DInit transform = {})
+func (o Path2D) AddPath(path Path2D, transform ...DOMMatrix2DInit) error {
+	args := []core.Arg{argOf(path)}
+	for _, transform := range transform[:min(1, len(transform))] {
+		args = append(args, transform.arg())
+	}
+	return o.Ref.Call(n_addPath, args...)
+}
+
+// ClosePath: undefined closePath()
+func (o Path2D) ClosePath() error {
+	return o.Ref.Call(n_closePath)
+}
+
+// MoveTo: undefined moveTo(unrestricted double x, unrestricted double y)
+func (o Path2D) MoveTo(x float64, y float64) error {
+	return o.Ref.Call(n_moveTo, core.Float(x), core.Float(y))
+}
+
+// LineTo: undefined lineTo(unrestricted double x, unrestricted double y)
+func (o Path2D) LineTo(x float64, y float64) error {
+	return o.Ref.Call(n_lineTo, core.Float(x), core.Float(y))
+}
+
+// QuadraticCurveTo: undefined quadraticCurveTo(unrestricted double cpx, unrestricted double cpy, unrestricted double x, unrestricted double y)
+func (o Path2D) QuadraticCurveTo(cpx float64, cpy float64, x float64, y float64) error {
+	return o.Ref.Call(n_quadraticCurveTo, core.Float(cpx), core.Float(cpy), core.Float(x), core.Float(y))
+}
+
+// BezierCurveTo: undefined bezierCurveTo(unrestricted double cp1x, unrestricted double cp1y, unrestricted double cp2x, unrestricted double cp2y, unrestricted double x, unrestricted double y)
+func (o Path2D) BezierCurveTo(cp1x float64, cp1y float64, cp2x float64, cp2y float64, x float64, y float64) error {
+	return o.Ref.Call(n_bezierCurveTo, core.Float(cp1x), core.Float(cp1y), core.Float(cp2x), core.Float(cp2y), core.Float(x), core.Float(y))
+}
+
+// ArcTo: undefined arcTo(unrestricted double x1, unrestricted double y1, unrestricted double x2, unrestricted double y2, unrestricted double radius)
+func (o Path2D) ArcTo(x1 float64, y1 float64, x2 float64, y2 float64, radius float64) error {
+	return o.Ref.Call(n_arcTo, core.Float(x1), core.Float(y1), core.Float(x2), core.Float(y2), core.Float(radius))
+}
+
+// Rect: undefined rect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o Path2D) Rect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_rect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// RoundRect: undefined roundRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h, optional (unrestricted double or DOMPointInit or sequence<(unrestricted double or DOMPointInit)>) radii = 0)
+func (o Path2D) RoundRect(x float64, y float64, w float64, h float64, radii ...DOMPointInit) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(w), core.Float(h)}
+	for _, radii := range radii[:min(1, len(radii))] {
+		args = append(args, radii.arg())
+	}
+	return o.Ref.Call(n_roundRect, args...)
+}
+
+// Arc: undefined arc(unrestricted double x, unrestricted double y, unrestricted double radius, unrestricted double startAngle, unrestricted double endAngle, optional boolean counterclockwise = false)
+func (o Path2D) Arc(x float64, y float64, radius float64, startAngle float64, endAngle float64, counterclockwise ...bool) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(radius), core.Float(startAngle), core.Float(endAngle)}
+	for _, counterclockwise := range counterclockwise[:min(1, len(counterclockwise))] {
+		args = append(args, core.Bool(counterclockwise))
+	}
+	return o.Ref.Call(n_arc, args...)
+}
+
+// Ellipse: undefined ellipse(unrestricted double x, unrestricted double y, unrestricted double radiusX, unrestricted double radiusY, unrestricted double rotation, unrestricted double startAngle, unrestricted double endAngle, optional boolean counterclockwise = false)
+func (o Path2D) Ellipse(x float64, y float64, radiusX float64, radiusY float64, rotation float64, startAngle float64, endAngle float64, counterclockwise ...bool) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(radiusX), core.Float(radiusY), core.Float(rotation), core.Float(startAngle), core.Float(endAngle)}
+	for _, counterclockwise := range counterclockwise[:min(1, len(counterclockwise))] {
+		args = append(args, core.Bool(counterclockwise))
+	}
+	return o.Ref.Call(n_ellipse, args...)
+}
+
+// ImageBitmapRenderingContext is documented at https://developer.mozilla.org/docs/Web/API/ImageBitmapRenderingContext.
+type ImageBitmapRenderingContext struct{ object }
+
+func (*ImageBitmapRenderingContext) ctor() *core.Name { return n_ImageBitmapRenderingContext }
+
+// Canvas: readonly attribute (HTMLCanvasElement or OffscreenCanvas) canvas
+func (o ImageBitmapRenderingContext) Canvas() (v EventTarget) {
+	v.Ref = getOwned(o.Ref, n_canvas)
+	return
+}
+
+// TransferFromImageBitmap: undefined transferFromImageBitmap(ImageBitmap? bitmap)
+func (o ImageBitmapRenderingContext) TransferFromImageBitmap(bitmap ImageBitmap) error {
+	return o.Ref.Call(n_transferFromImageBitmap, argOf(bitmap))
+}
+
+// OffscreenCanvas is documented at https://developer.mozilla.org/docs/Web/API/OffscreenCanvas.
+type OffscreenCanvas struct{ EventTarget }
+
+func (*OffscreenCanvas) ctor() *core.Name { return n_OffscreenCanvas }
+
+// Width: attribute unsigned long long width
+func (o OffscreenCanvas) Width() int64 { return int64(getFloat(o.Ref, n_width)) }
+
+// SetWidth sets width.
+func (o OffscreenCanvas) SetWidth(v int64) error { return o.Ref.Set(n_width, core.Float(float64(v))) }
+
+// Height: attribute unsigned long long height
+func (o OffscreenCanvas) Height() int64 { return int64(getFloat(o.Ref, n_height)) }
+
+// SetHeight sets height.
+func (o OffscreenCanvas) SetHeight(v int64) error { return o.Ref.Set(n_height, core.Float(float64(v))) }
+
+// OnContextLost listens to "contextlost". The event is only valid during the call.
+func (o OffscreenCanvas) OnContextLost(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_contextlost, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnContextRestored listens to "contextrestored". The event is only valid during the call.
+func (o OffscreenCanvas) OnContextRestored(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_contextrestored, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// NewOffscreenCanvas: constructor(unsigned long long width, unsigned long long height)
+func NewOffscreenCanvas(width int64, height int64) (v OffscreenCanvas, err error) {
+	v.Ref, err = construct(n_OffscreenCanvas, core.Float(float64(width)), core.Float(float64(height)))
+	return
+}
+
+// TransferToImageBitmap: ImageBitmap transferToImageBitmap()
+func (o OffscreenCanvas) TransferToImageBitmap() (v ImageBitmap, err error) {
+	v.Ref, err = o.Ref.CallRef(n_transferToImageBitmap)
+	return
+}
+
+// ConvertToBlob: Promise<Blob> convertToBlob(optional ImageEncodeOptions options = {})
+func (o OffscreenCanvas) ConvertToBlob(options ...ImageEncodeOptions) (Promise[Blob], error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_convertToBlob, args...)
+	return Promise[Blob]{r, to[Blob]}, err
+}
+
+// OffscreenCanvasRenderingContext2D is documented at https://developer.mozilla.org/docs/Web/API/OffscreenCanvasRenderingContext2D.
+type OffscreenCanvasRenderingContext2D struct{ object }
+
+func (*OffscreenCanvasRenderingContext2D) ctor() *core.Name {
+	return n_OffscreenCanvasRenderingContext2D
+}
+
+// Canvas: readonly attribute OffscreenCanvas canvas
+func (o OffscreenCanvasRenderingContext2D) Canvas() (v OffscreenCanvas) {
+	v.Ref = getOwned(o.Ref, n_canvas)
+	return
+}
+
+// GlobalAlpha: attribute unrestricted double globalAlpha
+func (o OffscreenCanvasRenderingContext2D) GlobalAlpha() float64 {
+	return getFloat(o.Ref, n_globalAlpha)
+}
+
+// SetGlobalAlpha sets globalAlpha.
+func (o OffscreenCanvasRenderingContext2D) SetGlobalAlpha(v float64) error {
+	return o.Ref.Set(n_globalAlpha, core.Float(v))
+}
+
+// GlobalCompositeOperation: attribute DOMString globalCompositeOperation
+func (o OffscreenCanvasRenderingContext2D) GlobalCompositeOperation() string {
+	return getString(o.Ref, n_globalCompositeOperation)
+}
+
+// SetGlobalCompositeOperation sets globalCompositeOperation.
+func (o OffscreenCanvasRenderingContext2D) SetGlobalCompositeOperation(v string) error {
+	return o.Ref.SetString(n_globalCompositeOperation, v)
+}
+
+// ImageSmoothingEnabled: attribute boolean imageSmoothingEnabled
+func (o OffscreenCanvasRenderingContext2D) ImageSmoothingEnabled() bool {
+	return getBool(o.Ref, n_imageSmoothingEnabled)
+}
+
+// SetImageSmoothingEnabled sets imageSmoothingEnabled.
+func (o OffscreenCanvasRenderingContext2D) SetImageSmoothingEnabled(v bool) error {
+	return o.Ref.Set(n_imageSmoothingEnabled, core.Bool(v))
+}
+
+// ImageSmoothingQuality: attribute ImageSmoothingQuality imageSmoothingQuality
+func (o OffscreenCanvasRenderingContext2D) ImageSmoothingQuality() ImageSmoothingQuality {
+	return ImageSmoothingQuality(getString(o.Ref, n_imageSmoothingQuality))
+}
+
+// SetImageSmoothingQuality sets imageSmoothingQuality.
+func (o OffscreenCanvasRenderingContext2D) SetImageSmoothingQuality(v ImageSmoothingQuality) error {
+	return o.Ref.Set(n_imageSmoothingQuality, enumArg(v))
+}
+
+// StrokeStyle: attribute (DOMString or CanvasGradient or CanvasPattern) strokeStyle
+func (o OffscreenCanvasRenderingContext2D) StrokeStyle() core.Ref {
+	return getOwned(o.Ref, n_strokeStyle)
+}
+
+// SetStrokeStyle sets strokeStyle.
+func (o OffscreenCanvasRenderingContext2D) SetStrokeStyle(v core.Arg) error {
+	return o.Ref.Set(n_strokeStyle, v)
+}
+
+// FillStyle: attribute (DOMString or CanvasGradient or CanvasPattern) fillStyle
+func (o OffscreenCanvasRenderingContext2D) FillStyle() core.Ref { return getOwned(o.Ref, n_fillStyle) }
+
+// SetFillStyle sets fillStyle.
+func (o OffscreenCanvasRenderingContext2D) SetFillStyle(v core.Arg) error {
+	return o.Ref.Set(n_fillStyle, v)
+}
+
+// ShadowOffsetX: attribute unrestricted double shadowOffsetX
+func (o OffscreenCanvasRenderingContext2D) ShadowOffsetX() float64 {
+	return getFloat(o.Ref, n_shadowOffsetX)
+}
+
+// SetShadowOffsetX sets shadowOffsetX.
+func (o OffscreenCanvasRenderingContext2D) SetShadowOffsetX(v float64) error {
+	return o.Ref.Set(n_shadowOffsetX, core.Float(v))
+}
+
+// ShadowOffsetY: attribute unrestricted double shadowOffsetY
+func (o OffscreenCanvasRenderingContext2D) ShadowOffsetY() float64 {
+	return getFloat(o.Ref, n_shadowOffsetY)
+}
+
+// SetShadowOffsetY sets shadowOffsetY.
+func (o OffscreenCanvasRenderingContext2D) SetShadowOffsetY(v float64) error {
+	return o.Ref.Set(n_shadowOffsetY, core.Float(v))
+}
+
+// ShadowBlur: attribute unrestricted double shadowBlur
+func (o OffscreenCanvasRenderingContext2D) ShadowBlur() float64 { return getFloat(o.Ref, n_shadowBlur) }
+
+// SetShadowBlur sets shadowBlur.
+func (o OffscreenCanvasRenderingContext2D) SetShadowBlur(v float64) error {
+	return o.Ref.Set(n_shadowBlur, core.Float(v))
+}
+
+// ShadowColor: attribute DOMString shadowColor
+func (o OffscreenCanvasRenderingContext2D) ShadowColor() string {
+	return getString(o.Ref, n_shadowColor)
+}
+
+// SetShadowColor sets shadowColor.
+func (o OffscreenCanvasRenderingContext2D) SetShadowColor(v string) error {
+	return o.Ref.SetString(n_shadowColor, v)
+}
+
+// Filter: attribute DOMString filter
+func (o OffscreenCanvasRenderingContext2D) Filter() string { return getString(o.Ref, n_filter) }
+
+// SetFilter sets filter.
+func (o OffscreenCanvasRenderingContext2D) SetFilter(v string) error {
+	return o.Ref.SetString(n_filter, v)
+}
+
+// LineWidth: attribute unrestricted double lineWidth
+func (o OffscreenCanvasRenderingContext2D) LineWidth() float64 { return getFloat(o.Ref, n_lineWidth) }
+
+// SetLineWidth sets lineWidth.
+func (o OffscreenCanvasRenderingContext2D) SetLineWidth(v float64) error {
+	return o.Ref.Set(n_lineWidth, core.Float(v))
+}
+
+// LineCap: attribute CanvasLineCap lineCap
+func (o OffscreenCanvasRenderingContext2D) LineCap() CanvasLineCap {
+	return CanvasLineCap(getString(o.Ref, n_lineCap))
+}
+
+// SetLineCap sets lineCap.
+func (o OffscreenCanvasRenderingContext2D) SetLineCap(v CanvasLineCap) error {
+	return o.Ref.Set(n_lineCap, enumArg(v))
+}
+
+// LineJoin: attribute CanvasLineJoin lineJoin
+func (o OffscreenCanvasRenderingContext2D) LineJoin() CanvasLineJoin {
+	return CanvasLineJoin(getString(o.Ref, n_lineJoin))
+}
+
+// SetLineJoin sets lineJoin.
+func (o OffscreenCanvasRenderingContext2D) SetLineJoin(v CanvasLineJoin) error {
+	return o.Ref.Set(n_lineJoin, enumArg(v))
+}
+
+// MiterLimit: attribute unrestricted double miterLimit
+func (o OffscreenCanvasRenderingContext2D) MiterLimit() float64 { return getFloat(o.Ref, n_miterLimit) }
+
+// SetMiterLimit sets miterLimit.
+func (o OffscreenCanvasRenderingContext2D) SetMiterLimit(v float64) error {
+	return o.Ref.Set(n_miterLimit, core.Float(v))
+}
+
+// LineDashOffset: attribute unrestricted double lineDashOffset
+func (o OffscreenCanvasRenderingContext2D) LineDashOffset() float64 {
+	return getFloat(o.Ref, n_lineDashOffset)
+}
+
+// SetLineDashOffset sets lineDashOffset.
+func (o OffscreenCanvasRenderingContext2D) SetLineDashOffset(v float64) error {
+	return o.Ref.Set(n_lineDashOffset, core.Float(v))
+}
+
+// Lang: attribute DOMString lang
+func (o OffscreenCanvasRenderingContext2D) Lang() string { return getString(o.Ref, n_lang) }
+
+// SetLang sets lang.
+func (o OffscreenCanvasRenderingContext2D) SetLang(v string) error { return o.Ref.SetString(n_lang, v) }
+
+// Font: attribute DOMString font
+func (o OffscreenCanvasRenderingContext2D) Font() string { return getString(o.Ref, n_font) }
+
+// SetFont sets font.
+func (o OffscreenCanvasRenderingContext2D) SetFont(v string) error { return o.Ref.SetString(n_font, v) }
+
+// TextAlign: attribute CanvasTextAlign textAlign
+func (o OffscreenCanvasRenderingContext2D) TextAlign() CanvasTextAlign {
+	return CanvasTextAlign(getString(o.Ref, n_textAlign))
+}
+
+// SetTextAlign sets textAlign.
+func (o OffscreenCanvasRenderingContext2D) SetTextAlign(v CanvasTextAlign) error {
+	return o.Ref.Set(n_textAlign, enumArg(v))
+}
+
+// TextBaseline: attribute CanvasTextBaseline textBaseline
+func (o OffscreenCanvasRenderingContext2D) TextBaseline() CanvasTextBaseline {
+	return CanvasTextBaseline(getString(o.Ref, n_textBaseline))
+}
+
+// SetTextBaseline sets textBaseline.
+func (o OffscreenCanvasRenderingContext2D) SetTextBaseline(v CanvasTextBaseline) error {
+	return o.Ref.Set(n_textBaseline, enumArg(v))
+}
+
+// Direction: attribute CanvasDirection direction
+func (o OffscreenCanvasRenderingContext2D) Direction() CanvasDirection {
+	return CanvasDirection(getString(o.Ref, n_direction))
+}
+
+// SetDirection sets direction.
+func (o OffscreenCanvasRenderingContext2D) SetDirection(v CanvasDirection) error {
+	return o.Ref.Set(n_direction, enumArg(v))
+}
+
+// LetterSpacing: attribute DOMString letterSpacing
+func (o OffscreenCanvasRenderingContext2D) LetterSpacing() string {
+	return getString(o.Ref, n_letterSpacing)
+}
+
+// SetLetterSpacing sets letterSpacing.
+func (o OffscreenCanvasRenderingContext2D) SetLetterSpacing(v string) error {
+	return o.Ref.SetString(n_letterSpacing, v)
+}
+
+// FontKerning: attribute CanvasFontKerning fontKerning
+func (o OffscreenCanvasRenderingContext2D) FontKerning() CanvasFontKerning {
+	return CanvasFontKerning(getString(o.Ref, n_fontKerning))
+}
+
+// SetFontKerning sets fontKerning.
+func (o OffscreenCanvasRenderingContext2D) SetFontKerning(v CanvasFontKerning) error {
+	return o.Ref.Set(n_fontKerning, enumArg(v))
+}
+
+// FontStretch: attribute CanvasFontStretch fontStretch
+func (o OffscreenCanvasRenderingContext2D) FontStretch() CanvasFontStretch {
+	return CanvasFontStretch(getString(o.Ref, n_fontStretch))
+}
+
+// SetFontStretch sets fontStretch.
+func (o OffscreenCanvasRenderingContext2D) SetFontStretch(v CanvasFontStretch) error {
+	return o.Ref.Set(n_fontStretch, enumArg(v))
+}
+
+// FontVariantCaps: attribute CanvasFontVariantCaps fontVariantCaps
+func (o OffscreenCanvasRenderingContext2D) FontVariantCaps() CanvasFontVariantCaps {
+	return CanvasFontVariantCaps(getString(o.Ref, n_fontVariantCaps))
+}
+
+// SetFontVariantCaps sets fontVariantCaps.
+func (o OffscreenCanvasRenderingContext2D) SetFontVariantCaps(v CanvasFontVariantCaps) error {
+	return o.Ref.Set(n_fontVariantCaps, enumArg(v))
+}
+
+// TextRendering: attribute CanvasTextRendering textRendering
+func (o OffscreenCanvasRenderingContext2D) TextRendering() CanvasTextRendering {
+	return CanvasTextRendering(getString(o.Ref, n_textRendering))
+}
+
+// SetTextRendering sets textRendering.
+func (o OffscreenCanvasRenderingContext2D) SetTextRendering(v CanvasTextRendering) error {
+	return o.Ref.Set(n_textRendering, enumArg(v))
+}
+
+// WordSpacing: attribute DOMString wordSpacing
+func (o OffscreenCanvasRenderingContext2D) WordSpacing() string {
+	return getString(o.Ref, n_wordSpacing)
+}
+
+// SetWordSpacing sets wordSpacing.
+func (o OffscreenCanvasRenderingContext2D) SetWordSpacing(v string) error {
+	return o.Ref.SetString(n_wordSpacing, v)
+}
+
+// GetContextAttributes: CanvasRenderingContext2DSettings getContextAttributes()
+func (o OffscreenCanvasRenderingContext2D) GetContextAttributes() (CanvasRenderingContext2DSettings, error) {
+	r, err := o.Ref.CallRef(n_getContextAttributes)
+	return convert(r, err, toDict[CanvasRenderingContext2DSettings])
+}
+
+// Save: undefined save()
+func (o OffscreenCanvasRenderingContext2D) Save() error {
+	return o.Ref.Call(n_save)
+}
+
+// Restore: undefined restore()
+func (o OffscreenCanvasRenderingContext2D) Restore() error {
+	return o.Ref.Call(n_restore)
+}
+
+// Reset: undefined reset()
+func (o OffscreenCanvasRenderingContext2D) Reset() error {
+	return o.Ref.Call(n_reset)
+}
+
+// IsContextLost: boolean isContextLost()
+func (o OffscreenCanvasRenderingContext2D) IsContextLost() (bool, error) {
+	return o.Ref.CallBool(n_isContextLost)
+}
+
+// Scale: undefined scale(unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) Scale(x float64, y float64) error {
+	return o.Ref.Call(n_scale, core.Float(x), core.Float(y))
+}
+
+// Rotate: undefined rotate(unrestricted double angle)
+func (o OffscreenCanvasRenderingContext2D) Rotate(angle float64) error {
+	return o.Ref.Call(n_rotate, core.Float(angle))
+}
+
+// Translate: undefined translate(unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) Translate(x float64, y float64) error {
+	return o.Ref.Call(n_translate, core.Float(x), core.Float(y))
+}
+
+// Transform: undefined transform(unrestricted double a, unrestricted double b, unrestricted double c, unrestricted double d, unrestricted double e, unrestricted double f)
+func (o OffscreenCanvasRenderingContext2D) Transform(a float64, b float64, c float64, d float64, e float64, f float64) error {
+	return o.Ref.Call(n_transform, core.Float(a), core.Float(b), core.Float(c), core.Float(d), core.Float(e), core.Float(f))
+}
+
+// GetTransform: DOMMatrix getTransform()
+func (o OffscreenCanvasRenderingContext2D) GetTransform() (v DOMMatrix, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getTransform)
+	return
+}
+
+// SetTransform: undefined setTransform(unrestricted double a, unrestricted double b, unrestricted double c, unrestricted double d, unrestricted double e, unrestricted double f)
+func (o OffscreenCanvasRenderingContext2D) SetTransform(a float64, b float64, c float64, d float64, e float64, f float64) error {
+	return o.Ref.Call(n_setTransform, core.Float(a), core.Float(b), core.Float(c), core.Float(d), core.Float(e), core.Float(f))
+}
+
+// ResetTransform: undefined resetTransform()
+func (o OffscreenCanvasRenderingContext2D) ResetTransform() error {
+	return o.Ref.Call(n_resetTransform)
+}
+
+// CreateLinearGradient: CanvasGradient createLinearGradient(double x0, double y0, double x1, double y1)
+func (o OffscreenCanvasRenderingContext2D) CreateLinearGradient(x0 float64, y0 float64, x1 float64, y1 float64) (v CanvasGradient, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createLinearGradient, core.Float(x0), core.Float(y0), core.Float(x1), core.Float(y1))
+	return
+}
+
+// CreateRadialGradient: CanvasGradient createRadialGradient(double x0, double y0, double r0, double x1, double y1, double r1)
+func (o OffscreenCanvasRenderingContext2D) CreateRadialGradient(x0 float64, y0 float64, r0 float64, x1 float64, y1 float64, r1 float64) (v CanvasGradient, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createRadialGradient, core.Float(x0), core.Float(y0), core.Float(r0), core.Float(x1), core.Float(y1), core.Float(r1))
+	return
+}
+
+// CreateConicGradient: CanvasGradient createConicGradient(double startAngle, double x, double y)
+func (o OffscreenCanvasRenderingContext2D) CreateConicGradient(startAngle float64, x float64, y float64) (v CanvasGradient, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createConicGradient, core.Float(startAngle), core.Float(x), core.Float(y))
+	return
+}
+
+// ClearRect: undefined clearRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o OffscreenCanvasRenderingContext2D) ClearRect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_clearRect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// FillRect: undefined fillRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o OffscreenCanvasRenderingContext2D) FillRect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_fillRect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// StrokeRect: undefined strokeRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o OffscreenCanvasRenderingContext2D) StrokeRect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_strokeRect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// BeginPath: undefined beginPath()
+func (o OffscreenCanvasRenderingContext2D) BeginPath() error {
+	return o.Ref.Call(n_beginPath)
+}
+
+// Fill: undefined fill(optional CanvasFillRule fillRule = "nonzero")
+func (o OffscreenCanvasRenderingContext2D) Fill(fillRule ...CanvasFillRule) error {
+	args := []core.Arg{}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_fill, args...)
+}
+
+// FillPath: undefined fill(Path2D path, optional CanvasFillRule fillRule = "nonzero")
+func (o OffscreenCanvasRenderingContext2D) FillPath(path Path2D, fillRule ...CanvasFillRule) error {
+	args := []core.Arg{argOf(path)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_fill, args...)
+}
+
+// Stroke: undefined stroke(optional Path2D path)
+func (o OffscreenCanvasRenderingContext2D) Stroke(path ...Path2D) error {
+	args := []core.Arg{}
+	for _, path := range path[:min(1, len(path))] {
+		args = append(args, argOf(path))
+	}
+	return o.Ref.Call(n_stroke, args...)
+}
+
+// Clip: undefined clip(optional CanvasFillRule fillRule = "nonzero")
+func (o OffscreenCanvasRenderingContext2D) Clip(fillRule ...CanvasFillRule) error {
+	args := []core.Arg{}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_clip, args...)
+}
+
+// ClipPath: undefined clip(Path2D path, optional CanvasFillRule fillRule = "nonzero")
+func (o OffscreenCanvasRenderingContext2D) ClipPath(path Path2D, fillRule ...CanvasFillRule) error {
+	args := []core.Arg{argOf(path)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.Call(n_clip, args...)
+}
+
+// IsPointInPath: boolean isPointInPath(unrestricted double x, unrestricted double y, optional CanvasFillRule fillRule = "nonzero")
+func (o OffscreenCanvasRenderingContext2D) IsPointInPath(x float64, y float64, fillRule ...CanvasFillRule) (bool, error) {
+	args := []core.Arg{core.Float(x), core.Float(y)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.CallBool(n_isPointInPath, args...)
+}
+
+// IsPointInPathPathXY: boolean isPointInPath(Path2D path, unrestricted double x, unrestricted double y, optional CanvasFillRule fillRule = "nonzero")
+func (o OffscreenCanvasRenderingContext2D) IsPointInPathPathXY(path Path2D, x float64, y float64, fillRule ...CanvasFillRule) (bool, error) {
+	args := []core.Arg{argOf(path), core.Float(x), core.Float(y)}
+	for _, fillRule := range fillRule[:min(1, len(fillRule))] {
+		args = append(args, enumArg(fillRule))
+	}
+	return o.Ref.CallBool(n_isPointInPath, args...)
+}
+
+// IsPointInStroke: boolean isPointInStroke(unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) IsPointInStroke(x float64, y float64) (bool, error) {
+	return o.Ref.CallBool(n_isPointInStroke, core.Float(x), core.Float(y))
+}
+
+// IsPointInStrokePathXY: boolean isPointInStroke(Path2D path, unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) IsPointInStrokePathXY(path Path2D, x float64, y float64) (bool, error) {
+	return o.Ref.CallBool(n_isPointInStroke, argOf(path), core.Float(x), core.Float(y))
+}
+
+// FillText: undefined fillText(DOMString text, unrestricted double x, unrestricted double y, optional unrestricted double maxWidth)
+func (o OffscreenCanvasRenderingContext2D) FillText(text string, x float64, y float64, maxWidth ...float64) error {
+	args := []core.Arg{core.String(text), core.Float(x), core.Float(y)}
+	for _, maxWidth := range maxWidth[:min(1, len(maxWidth))] {
+		args = append(args, core.Float(maxWidth))
+	}
+	return o.Ref.Call(n_fillText, args...)
+}
+
+// StrokeText: undefined strokeText(DOMString text, unrestricted double x, unrestricted double y, optional unrestricted double maxWidth)
+func (o OffscreenCanvasRenderingContext2D) StrokeText(text string, x float64, y float64, maxWidth ...float64) error {
+	args := []core.Arg{core.String(text), core.Float(x), core.Float(y)}
+	for _, maxWidth := range maxWidth[:min(1, len(maxWidth))] {
+		args = append(args, core.Float(maxWidth))
+	}
+	return o.Ref.Call(n_strokeText, args...)
+}
+
+// MeasureText: TextMetrics measureText(DOMString text)
+func (o OffscreenCanvasRenderingContext2D) MeasureText(text string) (v TextMetrics, err error) {
+	v.Ref, err = o.Ref.CallRef(n_measureText, core.String(text))
+	return
+}
+
+// CreateImageData: ImageData createImageData(long sw, long sh, optional ImageDataSettings settings = {})
+func (o OffscreenCanvasRenderingContext2D) CreateImageData(sw int, sh int, settings ...ImageDataSettings) (v ImageData, err error) {
+	args := []core.Arg{core.Int(sw), core.Int(sh)}
+	for _, settings := range settings[:min(1, len(settings))] {
+		args = append(args, settings.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_createImageData, args...)
+	return
+}
+
+// CreateImageDataImageData: ImageData createImageData(ImageData imageData)
+func (o OffscreenCanvasRenderingContext2D) CreateImageDataImageData(imageData ImageData) (v ImageData, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createImageData, argOf(imageData))
+	return
+}
+
+// GetImageData: ImageData getImageData(long sx, long sy, long sw, long sh, optional ImageDataSettings settings = {})
+func (o OffscreenCanvasRenderingContext2D) GetImageData(sx int, sy int, sw int, sh int, settings ...ImageDataSettings) (v ImageData, err error) {
+	args := []core.Arg{core.Int(sx), core.Int(sy), core.Int(sw), core.Int(sh)}
+	for _, settings := range settings[:min(1, len(settings))] {
+		args = append(args, settings.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_getImageData, args...)
+	return
+}
+
+// PutImageData: undefined putImageData(ImageData imageData, long dx, long dy, optional long dirtyX, optional long dirtyY, optional long dirtyWidth, optional long dirtyHeight)
+func (o OffscreenCanvasRenderingContext2D) PutImageData(imageData ImageData, dx int, dy int) error {
+	return o.Ref.Call(n_putImageData, argOf(imageData), core.Int(dx), core.Int(dy))
+}
+
+// PutImageDataWith: undefined putImageData(ImageData imageData, long dx, long dy, optional long dirtyX, optional long dirtyY, optional long dirtyWidth, optional long dirtyHeight)
+func (o OffscreenCanvasRenderingContext2D) PutImageDataWith(imageData ImageData, dx int, dy int, dirtyX int, dirtyY int, dirtyWidth int, dirtyHeight int) error {
+	return o.Ref.Call(n_putImageData, argOf(imageData), core.Int(dx), core.Int(dy), core.Int(dirtyX), core.Int(dirtyY), core.Int(dirtyWidth), core.Int(dirtyHeight))
+}
+
+// SetLineDash: undefined setLineDash(sequence<unrestricted double> segments)
+func (o OffscreenCanvasRenderingContext2D) SetLineDash(segments []float64) error {
+	return o.Ref.Call(n_setLineDash, listArg(segments, func(v float64) core.Arg { return core.Float(v) }))
+}
+
+// GetLineDash: sequence<unrestricted double> getLineDash()
+func (o OffscreenCanvasRenderingContext2D) GetLineDash() ([]float64, error) {
+	r, err := o.Ref.CallRef(n_getLineDash)
+	return list(r, err, toNumber[float64])
+}
+
+// ClosePath: undefined closePath()
+func (o OffscreenCanvasRenderingContext2D) ClosePath() error {
+	return o.Ref.Call(n_closePath)
+}
+
+// MoveTo: undefined moveTo(unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) MoveTo(x float64, y float64) error {
+	return o.Ref.Call(n_moveTo, core.Float(x), core.Float(y))
+}
+
+// LineTo: undefined lineTo(unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) LineTo(x float64, y float64) error {
+	return o.Ref.Call(n_lineTo, core.Float(x), core.Float(y))
+}
+
+// QuadraticCurveTo: undefined quadraticCurveTo(unrestricted double cpx, unrestricted double cpy, unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) QuadraticCurveTo(cpx float64, cpy float64, x float64, y float64) error {
+	return o.Ref.Call(n_quadraticCurveTo, core.Float(cpx), core.Float(cpy), core.Float(x), core.Float(y))
+}
+
+// BezierCurveTo: undefined bezierCurveTo(unrestricted double cp1x, unrestricted double cp1y, unrestricted double cp2x, unrestricted double cp2y, unrestricted double x, unrestricted double y)
+func (o OffscreenCanvasRenderingContext2D) BezierCurveTo(cp1x float64, cp1y float64, cp2x float64, cp2y float64, x float64, y float64) error {
+	return o.Ref.Call(n_bezierCurveTo, core.Float(cp1x), core.Float(cp1y), core.Float(cp2x), core.Float(cp2y), core.Float(x), core.Float(y))
+}
+
+// ArcTo: undefined arcTo(unrestricted double x1, unrestricted double y1, unrestricted double x2, unrestricted double y2, unrestricted double radius)
+func (o OffscreenCanvasRenderingContext2D) ArcTo(x1 float64, y1 float64, x2 float64, y2 float64, radius float64) error {
+	return o.Ref.Call(n_arcTo, core.Float(x1), core.Float(y1), core.Float(x2), core.Float(y2), core.Float(radius))
+}
+
+// Rect: undefined rect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h)
+func (o OffscreenCanvasRenderingContext2D) Rect(x float64, y float64, w float64, h float64) error {
+	return o.Ref.Call(n_rect, core.Float(x), core.Float(y), core.Float(w), core.Float(h))
+}
+
+// RoundRect: undefined roundRect(unrestricted double x, unrestricted double y, unrestricted double w, unrestricted double h, optional (unrestricted double or DOMPointInit or sequence<(unrestricted double or DOMPointInit)>) radii = 0)
+func (o OffscreenCanvasRenderingContext2D) RoundRect(x float64, y float64, w float64, h float64, radii ...DOMPointInit) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(w), core.Float(h)}
+	for _, radii := range radii[:min(1, len(radii))] {
+		args = append(args, radii.arg())
+	}
+	return o.Ref.Call(n_roundRect, args...)
+}
+
+// Arc: undefined arc(unrestricted double x, unrestricted double y, unrestricted double radius, unrestricted double startAngle, unrestricted double endAngle, optional boolean counterclockwise = false)
+func (o OffscreenCanvasRenderingContext2D) Arc(x float64, y float64, radius float64, startAngle float64, endAngle float64, counterclockwise ...bool) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(radius), core.Float(startAngle), core.Float(endAngle)}
+	for _, counterclockwise := range counterclockwise[:min(1, len(counterclockwise))] {
+		args = append(args, core.Bool(counterclockwise))
+	}
+	return o.Ref.Call(n_arc, args...)
+}
+
+// Ellipse: undefined ellipse(unrestricted double x, unrestricted double y, unrestricted double radiusX, unrestricted double radiusY, unrestricted double rotation, unrestricted double startAngle, unrestricted double endAngle, optional boolean counterclockwise = false)
+func (o OffscreenCanvasRenderingContext2D) Ellipse(x float64, y float64, radiusX float64, radiusY float64, rotation float64, startAngle float64, endAngle float64, counterclockwise ...bool) error {
+	args := []core.Arg{core.Float(x), core.Float(y), core.Float(radiusX), core.Float(radiusY), core.Float(rotation), core.Float(startAngle), core.Float(endAngle)}
+	for _, counterclockwise := range counterclockwise[:min(1, len(counterclockwise))] {
+		args = append(args, core.Bool(counterclockwise))
+	}
+	return o.Ref.Call(n_ellipse, args...)
+}
+
+// CustomElementRegistry is documented at https://developer.mozilla.org/docs/Web/API/CustomElementRegistry.
+type CustomElementRegistry struct{ object }
+
+func (*CustomElementRegistry) ctor() *core.Name { return n_CustomElementRegistry }
+
+// NewCustomElementRegistry: constructor()
+func NewCustomElementRegistry() (v CustomElementRegistry, err error) {
+	v.Ref, err = construct(n_CustomElementRegistry)
+	return
+}
+
+// Define: undefined define(DOMString name, CustomElementConstructor constructor, optional ElementDefinitionOptions options = {})
+func (o CustomElementRegistry) Define(name string, constructor func() AnyHTMLElement, options ...ElementDefinitionOptions) error {
+	fn := &funcs{owner: o.Ref}
+	args := []core.Arg{core.String(name), fn.arg(constructor == nil, func(a []core.Ref) core.Arg {
+		return argOf(constructor())
+	})}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	return o.Ref.Call(n_define, args...)
+}
+
+// Get: (CustomElementConstructor or undefined) get(DOMString name)
+func (o CustomElementRegistry) Get(name string) (core.Ref, error) {
+	return o.Ref.CallRef(n_get, core.String(name))
+}
+
+// GetName: DOMString? getName(CustomElementConstructor constructor)
+func (o CustomElementRegistry) GetName(constructor func() AnyHTMLElement) (string, bool, error) {
+	fn := &funcs{owner: o.Ref}
+	return orNull(o.Ref.CallString(n_getName, fn.arg(constructor == nil, func(a []core.Ref) core.Arg {
+		return argOf(constructor())
+	})))
+}
+
+// Upgrade: undefined upgrade(Node root)
+func (o CustomElementRegistry) Upgrade(root AnyNode) error {
+	return o.Ref.Call(n_upgrade, argOf(root))
+}
+
+// Initialize: undefined initialize(Node root)
+func (o CustomElementRegistry) Initialize(root AnyNode) error {
+	return o.Ref.Call(n_initialize, argOf(root))
+}
+
+// ElementInternals is documented at https://developer.mozilla.org/docs/Web/API/ElementInternals.
+type ElementInternals struct{ object }
+
+func (*ElementInternals) ctor() *core.Name { return n_ElementInternals }
+
+// ShadowRoot: readonly attribute ShadowRoot? shadowRoot
+func (o ElementInternals) ShadowRoot() (v ShadowRoot) {
+	v.Ref = getOwned(o.Ref, n_shadowRoot)
+	return
+}
+
+// Form: readonly attribute HTMLFormElement? form
+func (o ElementInternals) Form() (v HTMLFormElement) {
+	v.Ref = getOwned(o.Ref, n_form)
+	return
+}
+
+// WillValidate: readonly attribute boolean willValidate
+func (o ElementInternals) WillValidate() bool { return getBool(o.Ref, n_willValidate) }
+
+// Validity: readonly attribute ValidityState validity
+func (o ElementInternals) Validity() (v ValidityState) {
+	v.Ref = getOwned(o.Ref, n_validity)
+	return
+}
+
+// ValidationMessage: readonly attribute DOMString validationMessage
+func (o ElementInternals) ValidationMessage() string { return getString(o.Ref, n_validationMessage) }
+
+// Labels: readonly attribute NodeList labels
+func (o ElementInternals) Labels() (v NodeList) {
+	v.Ref = getOwned(o.Ref, n_labels)
+	return
+}
+
+// States: readonly attribute CustomStateSet states
+func (o ElementInternals) States() (v CustomStateSet) {
+	v.Ref = getOwned(o.Ref, n_states)
+	return
+}
+
+// SetFormValue: undefined setFormValue((File or USVString or FormData)? value, optional (File or USVString or FormData)? state)
+func (o ElementInternals) SetFormValue(value core.Arg, state ...core.Arg) error {
+	args := []core.Arg{value}
+	for _, state := range state[:min(1, len(state))] {
+		args = append(args, state)
+	}
+	return o.Ref.Call(n_setFormValue, args...)
+}
+
+// SetValidity: undefined setValidity(optional ValidityStateFlags flags = {}, optional DOMString message, optional HTMLElement anchor)
+func (o ElementInternals) SetValidity() error {
+	return o.Ref.Call(n_setValidity)
+}
+
+// SetValidityWith: undefined setValidity(optional ValidityStateFlags flags = {}, optional DOMString message, optional HTMLElement anchor)
+func (o ElementInternals) SetValidityWith(flags ValidityStateFlags, message string, anchor AnyHTMLElement) error {
+	return o.Ref.Call(n_setValidity, flags.arg(), core.String(message), argOf(anchor))
+}
+
+// CheckValidity: boolean checkValidity()
+func (o ElementInternals) CheckValidity() (bool, error) {
+	return o.Ref.CallBool(n_checkValidity)
+}
+
+// ReportValidity: boolean reportValidity()
+func (o ElementInternals) ReportValidity() (bool, error) {
+	return o.Ref.CallBool(n_reportValidity)
+}
+
+// CustomStateSet is documented at https://developer.mozilla.org/docs/Web/API/CustomStateSet.
+type CustomStateSet struct{ object }
+
+func (*CustomStateSet) ctor() *core.Name { return n_CustomStateSet }
+
+// All iterates over a copy of the values.
+func (o CustomStateSet) All() iter.Seq2[int, string] { return values(o.Ref, toString) }
+
+// Size is the method size of a JavaScript Set.
+func (o CustomStateSet) Size() int { return int(getFloat(o.Ref, n_size)) }
+
+// Has is the method has of a JavaScript Set.
+func (o CustomStateSet) Has(key string) (bool, error) { return o.Ref.CallBool(n_has, core.String(key)) }
+
+// Add is the method add of a JavaScript Set.
+func (o CustomStateSet) Add(key string) error { return o.Ref.Call(n_add, core.String(key)) }
+
+// Delete is the method delete of a JavaScript Set.
+func (o CustomStateSet) Delete(key string) (bool, error) {
+	return o.Ref.CallBool(n_delete, core.String(key))
+}
+
+// Clear is the method clear of a JavaScript Set.
+func (o CustomStateSet) Clear() error { return o.Ref.Call(n_clear) }
+
+// UserActivation is documented at https://developer.mozilla.org/docs/Web/API/UserActivation.
+type UserActivation struct{ object }
+
+func (*UserActivation) ctor() *core.Name { return n_UserActivation }
+
+// HasBeenActive: readonly attribute boolean hasBeenActive
+func (o UserActivation) HasBeenActive() bool { return getBool(o.Ref, n_hasBeenActive) }
+
+// IsActive: readonly attribute boolean isActive
+func (o UserActivation) IsActive() bool { return getBool(o.Ref, n_isActive) }
+
 // ToggleEvent is documented at https://developer.mozilla.org/docs/Web/API/ToggleEvent.
 type ToggleEvent struct{ Event }
 
@@ -3634,6 +5627,54 @@ func NewCommandEvent(type_ string, eventInitDict ...CommandEventInit) (v Command
 	return
 }
 
+// CloseWatcher is documented at https://developer.mozilla.org/docs/Web/API/CloseWatcher.
+type CloseWatcher struct{ EventTarget }
+
+func (*CloseWatcher) ctor() *core.Name { return n_CloseWatcher }
+
+// OnCancel listens to "cancel". The event is only valid during the call.
+func (o CloseWatcher) OnCancel(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_cancel, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnClose listens to "close". The event is only valid during the call.
+func (o CloseWatcher) OnClose(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_close, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// NewCloseWatcher: constructor(optional CloseWatcherOptions options = {})
+func NewCloseWatcher(options ...CloseWatcherOptions) (v CloseWatcher, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = construct(n_CloseWatcher, args...)
+	return
+}
+
+// RequestClose: undefined requestClose()
+func (o CloseWatcher) RequestClose() error {
+	return o.Ref.Call(n_requestClose)
+}
+
+// Close: undefined close()
+func (o CloseWatcher) Close() error {
+	return o.Ref.Call(n_close)
+}
+
+// Destroy: undefined destroy()
+func (o CloseWatcher) Destroy() error {
+	return o.Ref.Call(n_destroy)
+}
+
 // DataTransfer is documented at https://developer.mozilla.org/docs/Web/API/DataTransfer.
 type DataTransfer struct{ object }
 
@@ -3651,8 +5692,14 @@ func (o DataTransfer) EffectAllowed() string { return getString(o.Ref, n_effectA
 // SetEffectAllowed sets effectAllowed.
 func (o DataTransfer) SetEffectAllowed(v string) error { return o.Ref.SetString(n_effectAllowed, v) }
 
+// Items: readonly attribute DataTransferItemList items
+func (o DataTransfer) Items() (v DataTransferItemList) {
+	v.Ref = getOwned(o.Ref, n_items)
+	return
+}
+
 // Types: readonly attribute FrozenArray<DOMString> types
-func (o DataTransfer) Types() []string { return getStrings(o.Ref, n_types) }
+func (o DataTransfer) Types() []string { return getList(o.Ref, n_types, toString) }
 
 // Files: readonly attribute FileList files
 func (o DataTransfer) Files() (v FileList) {
@@ -3688,6 +5735,74 @@ func (o DataTransfer) ClearData(format ...string) error {
 		args = append(args, core.String(format))
 	}
 	return o.Ref.Call(n_clearData, args...)
+}
+
+// DataTransferItemList is documented at https://developer.mozilla.org/docs/Web/API/DataTransferItemList.
+type DataTransferItemList struct{ object }
+
+func (*DataTransferItemList) ctor() *core.Name { return n_DataTransferItemList }
+
+// Length: readonly attribute unsigned long length
+func (o DataTransferItemList) Length() int { return int(getFloat(o.Ref, n_length)) }
+
+// Add: DataTransferItem? add(DOMString data, DOMString type)
+func (o DataTransferItemList) Add(data string, type_ string) (v DataTransferItem, err error) {
+	v.Ref, err = o.Ref.CallRef(n_add, core.String(data), core.String(type_))
+	return
+}
+
+// AddData: DataTransferItem? add(File data)
+func (o DataTransferItemList) AddData(data File) (v DataTransferItem, err error) {
+	v.Ref, err = o.Ref.CallRef(n_add, argOf(data))
+	return
+}
+
+// Remove: undefined remove(unsigned long index)
+func (o DataTransferItemList) Remove(index int) error {
+	return o.Ref.Call(n_remove, core.Int(index))
+}
+
+// Clear: undefined clear()
+func (o DataTransferItemList) Clear() error {
+	return o.Ref.Call(n_clear)
+}
+
+// All iterates over the items. The items belong to it,
+// and are released with it.
+func (o DataTransferItemList) All() iter.Seq2[int, DataTransferItem] {
+	return all(o.Ref, to[DataTransferItem])
+}
+
+// DataTransferItem is documented at https://developer.mozilla.org/docs/Web/API/DataTransferItem.
+type DataTransferItem struct{ object }
+
+func (*DataTransferItem) ctor() *core.Name { return n_DataTransferItem }
+
+// Kind: readonly attribute DOMString kind
+func (o DataTransferItem) Kind() string { return getString(o.Ref, n_kind) }
+
+// Type: readonly attribute DOMString type
+func (o DataTransferItem) Type() string { return getString(o.Ref, n_type) }
+
+// GetAsString: undefined getAsString(FunctionStringCallback? callback)
+func (o DataTransferItem) GetAsString(callback func(data string)) error {
+	fn := &funcs{once: true}
+	return o.Ref.Call(n_getAsString, fn.arg(callback == nil, func(a []core.Ref) core.Arg {
+		callback(argAt(a, 0, toString))
+		return core.Arg{}
+	}))
+}
+
+// GetAsFile: File? getAsFile()
+func (o DataTransferItem) GetAsFile() (v File, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getAsFile)
+	return
+}
+
+// WebkitGetAsEntry: FileSystemEntry? webkitGetAsEntry()
+func (o DataTransferItem) WebkitGetAsEntry() (v FileSystemEntry, err error) {
+	v.Ref, err = o.Ref.CallRef(n_webkitGetAsEntry)
+	return
 }
 
 // DragEvent is documented at https://developer.mozilla.org/docs/Web/API/DragEvent.
@@ -3740,6 +5855,54 @@ func (o Window) History() (v History) {
 	return
 }
 
+// Navigation: readonly attribute Navigation navigation
+func (o Window) Navigation() (v Navigation) {
+	v.Ref = getOwned(o.Ref, n_navigation)
+	return
+}
+
+// CustomElements: readonly attribute CustomElementRegistry customElements
+func (o Window) CustomElements() (v CustomElementRegistry) {
+	v.Ref = getOwned(o.Ref, n_customElements)
+	return
+}
+
+// Locationbar: readonly attribute BarProp locationbar
+func (o Window) Locationbar() (v BarProp) {
+	v.Ref = getOwned(o.Ref, n_locationbar)
+	return
+}
+
+// Menubar: readonly attribute BarProp menubar
+func (o Window) Menubar() (v BarProp) {
+	v.Ref = getOwned(o.Ref, n_menubar)
+	return
+}
+
+// Personalbar: readonly attribute BarProp personalbar
+func (o Window) Personalbar() (v BarProp) {
+	v.Ref = getOwned(o.Ref, n_personalbar)
+	return
+}
+
+// Scrollbars: readonly attribute BarProp scrollbars
+func (o Window) Scrollbars() (v BarProp) {
+	v.Ref = getOwned(o.Ref, n_scrollbars)
+	return
+}
+
+// Statusbar: readonly attribute BarProp statusbar
+func (o Window) Statusbar() (v BarProp) {
+	v.Ref = getOwned(o.Ref, n_statusbar)
+	return
+}
+
+// Toolbar: readonly attribute BarProp toolbar
+func (o Window) Toolbar() (v BarProp) {
+	v.Ref = getOwned(o.Ref, n_toolbar)
+	return
+}
+
 // Closed: readonly attribute boolean closed
 func (o Window) Closed() bool { return getBool(o.Ref, n_closed) }
 
@@ -3770,8 +5933,26 @@ func (o Window) FrameElement() (v Element) {
 	return
 }
 
+// Navigator: readonly attribute Navigator navigator
+func (o Window) Navigator() (v Navigator) {
+	v.Ref = getOwned(o.Ref, n_navigator)
+	return
+}
+
 // OriginAgentCluster: readonly attribute boolean originAgentCluster
 func (o Window) OriginAgentCluster() bool { return getBool(o.Ref, n_originAgentCluster) }
+
+// Screen: readonly attribute Screen screen
+func (o Window) Screen() (v Screen) {
+	v.Ref = getOwned(o.Ref, n_screen)
+	return
+}
+
+// VisualViewport: readonly attribute VisualViewport? visualViewport
+func (o Window) VisualViewport() (v VisualViewport) {
+	v.Ref = getOwned(o.Ref, n_visualViewport)
+	return
+}
 
 // InnerWidth: readonly attribute long innerWidth
 func (o Window) InnerWidth() int { return int(getFloat(o.Ref, n_innerWidth)) }
@@ -3811,6 +5992,45 @@ func (o Window) OuterHeight() int { return int(getFloat(o.Ref, n_outerHeight)) }
 
 // DevicePixelRatio: readonly attribute double devicePixelRatio
 func (o Window) DevicePixelRatio() float64 { return getFloat(o.Ref, n_devicePixelRatio) }
+
+// OnDeviceOrientation listens to "deviceorientation". The event is only valid during the call.
+func (o Window) OnDeviceOrientation(f func(DeviceOrientationEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_deviceorientation, opts, func(r core.Ref) {
+		var e DeviceOrientationEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnDeviceOrientationAbsolute listens to "deviceorientationabsolute". The event is only valid during the call.
+func (o Window) OnDeviceOrientationAbsolute(f func(DeviceOrientationEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_deviceorientationabsolute, opts, func(r core.Ref) {
+		var e DeviceOrientationEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnDeviceMotion listens to "devicemotion". The event is only valid during the call.
+func (o Window) OnDeviceMotion(f func(DeviceMotionEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_devicemotion, opts, func(r core.Ref) {
+		var e DeviceMotionEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// SpeechSynthesis: readonly attribute SpeechSynthesis speechSynthesis
+func (o Window) SpeechSynthesis() (v SpeechSynthesis) {
+	v.Ref = getOwned(o.Ref, n_speechSynthesis)
+	return
+}
+
+// CookieStore: readonly attribute CookieStore cookieStore
+func (o Window) CookieStore() (v CookieStore) {
+	v.Ref = getOwned(o.Ref, n_cookieStore)
+	return
+}
 
 // OnAbort listens to "abort". The event is only valid during the call.
 func (o Window) OnAbort(f func(Event), opts ...core.ListenOption) core.Listener {
@@ -4343,6 +6563,15 @@ func (o Window) OnScrollEnd(f func(Event), opts ...core.ListenOption) core.Liste
 	})
 }
 
+// OnSecurityPolicyViolation listens to "securitypolicyviolation". The event is only valid during the call.
+func (o Window) OnSecurityPolicyViolation(f func(SecurityPolicyViolationEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_securitypolicyviolation, opts, func(r core.Ref) {
+		var e SecurityPolicyViolationEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
 // OnSeeked listens to "seeked". The event is only valid during the call.
 func (o Window) OnSeeked(f func(Event), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_seeked, opts, func(r core.Ref) {
@@ -4550,6 +6779,60 @@ func (o Window) OnLostPointerCapture(f func(PointerEvent), opts ...core.ListenOp
 	})
 }
 
+// OnTouchStart listens to "touchstart". The event is only valid during the call.
+func (o Window) OnTouchStart(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchstart, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchEnd listens to "touchend". The event is only valid during the call.
+func (o Window) OnTouchEnd(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchend, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchMove listens to "touchmove". The event is only valid during the call.
+func (o Window) OnTouchMove(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchmove, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchCancel listens to "touchcancel". The event is only valid during the call.
+func (o Window) OnTouchCancel(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchcancel, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnSelectStart listens to "selectstart". The event is only valid during the call.
+func (o Window) OnSelectStart(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_selectstart, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnSelectionChange listens to "selectionchange". The event is only valid during the call.
+func (o Window) OnSelectionChange(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_selectionchange, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
 // OnAnimationStart listens to "animationstart". The event is only valid during the call.
 func (o Window) OnAnimationStart(f func(AnimationEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_animationstart, opts, func(r core.Ref) {
@@ -4712,10 +6995,28 @@ func (o Window) OnPageHide(f func(PageTransitionEvent), opts ...core.ListenOptio
 	})
 }
 
+// OnPageReveal listens to "pagereveal". The event is only valid during the call.
+func (o Window) OnPageReveal(f func(PageRevealEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_pagereveal, opts, func(r core.Ref) {
+		var e PageRevealEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
 // OnPageShow listens to "pageshow". The event is only valid during the call.
 func (o Window) OnPageShow(f func(PageTransitionEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_pageshow, opts, func(r core.Ref) {
 		var e PageTransitionEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnPageSwap listens to "pageswap". The event is only valid during the call.
+func (o Window) OnPageSwap(f func(PageSwapEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_pageswap, opts, func(r core.Ref) {
+		var e PageSwapEvent
 		e.Ref = r
 		f(e)
 	})
@@ -4766,6 +7067,24 @@ func (o Window) OnUnload(f func(Event), opts ...core.ListenOption) core.Listener
 	})
 }
 
+// OnGamepadConnected listens to "gamepadconnected". The event is only valid during the call.
+func (o Window) OnGamepadConnected(f func(GamepadEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_gamepadconnected, opts, func(r core.Ref) {
+		var e GamepadEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnGamepadDisconnected listens to "gamepaddisconnected". The event is only valid during the call.
+func (o Window) OnGamepadDisconnected(f func(GamepadEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_gamepaddisconnected, opts, func(r core.Ref) {
+		var e GamepadEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
 // Origin: readonly attribute USVString origin
 func (o Window) Origin() string { return getString(o.Ref, n_origin) }
 
@@ -4774,6 +7093,24 @@ func (o Window) IsSecureContext() bool { return getBool(o.Ref, n_isSecureContext
 
 // CrossOriginIsolated: readonly attribute boolean crossOriginIsolated
 func (o Window) CrossOriginIsolated() bool { return getBool(o.Ref, n_crossOriginIsolated) }
+
+// Caches: readonly attribute CacheStorage caches
+func (o Window) Caches() (v CacheStorage) {
+	v.Ref = getOwned(o.Ref, n_caches)
+	return
+}
+
+// Performance: readonly attribute Performance performance
+func (o Window) Performance() (v Performance) {
+	v.Ref = getOwned(o.Ref, n_performance)
+	return
+}
+
+// TrustedTypes: readonly attribute TrustedTypePolicyFactory trustedTypes
+func (o Window) TrustedTypes() (v TrustedTypePolicyFactory) {
+	v.Ref = getOwned(o.Ref, n_trustedTypes)
+	return
+}
 
 // SessionStorage: readonly attribute Storage sessionStorage
 func (o Window) SessionStorage() (v Storage, err error) {
@@ -4784,6 +7121,12 @@ func (o Window) SessionStorage() (v Storage, err error) {
 // LocalStorage: readonly attribute Storage localStorage
 func (o Window) LocalStorage() (v Storage, err error) {
 	v.Ref, err = o.Ref.GetOwned(n_localStorage)
+	return
+}
+
+// PushManager: readonly attribute PushManager pushManager
+func (o Window) PushManager() (v PushManager) {
+	v.Ref = getOwned(o.Ref, n_pushManager)
 	return
 }
 
@@ -4948,6 +7291,12 @@ func (o Window) ScrollByXY(x float64, y float64) error {
 	return o.Ref.Call(n_scrollBy, core.Float(x), core.Float(y))
 }
 
+// GetSelection: Selection? getSelection()
+func (o Window) GetSelection() (v Selection, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getSelection)
+	return
+}
+
 // ReportError: undefined reportError(any e)
 func (o Window) ReportError(e core.Arg) error {
 	return o.Ref.Call(n_reportError, e)
@@ -4963,22 +7312,13 @@ func (o Window) Atob(data string) (string, error) {
 	return o.Ref.CallString(n_atob, core.String(data))
 }
 
-// ClearTimeout: undefined clearTimeout(optional long id = 0)
-func (o Window) ClearTimeout(id ...int) error {
-	args := []core.Arg{}
-	for _, id := range id[:min(1, len(id))] {
-		args = append(args, core.Int(id))
-	}
-	return o.Ref.Call(n_clearTimeout, args...)
-}
-
-// ClearInterval: undefined clearInterval(optional long id = 0)
-func (o Window) ClearInterval(id ...int) error {
-	args := []core.Arg{}
-	for _, id := range id[:min(1, len(id))] {
-		args = append(args, core.Int(id))
-	}
-	return o.Ref.Call(n_clearInterval, args...)
+// QueueMicrotask: undefined queueMicrotask(VoidFunction callback)
+func (o Window) QueueMicrotask(callback func()) error {
+	fn := &funcs{once: true}
+	return o.Ref.Call(n_queueMicrotask, fn.arg(callback == nil, func(a []core.Ref) core.Arg {
+		callback()
+		return core.Arg{}
+	}))
 }
 
 // StructuredClone: any structuredClone(any value, optional StructuredSerializeOptions options = {})
@@ -4990,10 +7330,28 @@ func (o Window) StructuredClone(value core.Arg, options ...StructuredSerializeOp
 	return o.Ref.CallRef(n_structuredClone, args...)
 }
 
+// Fetch: Promise<Response> fetch(RequestInfo input, optional RequestInit init = {})
+func (o Window) Fetch(input core.Arg, init ...RequestInit) (Promise[Response], error) {
+	args := []core.Arg{input}
+	for _, init := range init[:min(1, len(init))] {
+		args = append(args, init.arg())
+	}
+	r, err := o.Ref.CallRef(n_fetch, args...)
+	return Promise[Response]{r, to[Response]}, err
+}
+
 // CancelAnimationFrame: undefined cancelAnimationFrame(unsigned long handle)
 func (o Window) CancelAnimationFrame(handle int) error {
 	return o.Ref.Call(n_cancelAnimationFrame, core.Int(handle))
 }
+
+// BarProp is documented at https://developer.mozilla.org/docs/Web/API/BarProp.
+type BarProp struct{ object }
+
+func (*BarProp) ctor() *core.Name { return n_BarProp }
+
+// Visible: readonly attribute boolean visible
+func (o BarProp) Visible() bool { return getBool(o.Ref, n_visible) }
 
 // Location is documented at https://developer.mozilla.org/docs/Web/API/Location.
 type Location struct{ object }
@@ -5050,6 +7408,12 @@ func (o Location) Hash() string { return getString(o.Ref, n_hash) }
 
 // SetHash sets hash.
 func (o Location) SetHash(v string) error { return o.Ref.SetString(n_hash, v) }
+
+// AncestorOrigins: readonly attribute DOMStringList ancestorOrigins
+func (o Location) AncestorOrigins() (v DOMStringList) {
+	v.Ref = getOwned(o.Ref, n_ancestorOrigins)
+	return
+}
 
 // Assign: undefined assign(USVString url)
 func (o Location) Assign(url string) error {
@@ -5124,6 +7488,365 @@ func (o History) ReplaceState(data core.Arg, unused string, url ...string) error
 	return o.Ref.Call(n_replaceState, args...)
 }
 
+// Navigation is documented at https://developer.mozilla.org/docs/Web/API/Navigation.
+type Navigation struct{ EventTarget }
+
+func (*Navigation) ctor() *core.Name { return n_Navigation }
+
+// CurrentEntry: readonly attribute NavigationHistoryEntry? currentEntry
+func (o Navigation) CurrentEntry() (v NavigationHistoryEntry) {
+	v.Ref = getOwned(o.Ref, n_currentEntry)
+	return
+}
+
+// Transition: readonly attribute NavigationTransition? transition
+func (o Navigation) Transition() (v NavigationTransition) {
+	v.Ref = getOwned(o.Ref, n_transition)
+	return
+}
+
+// Activation: readonly attribute NavigationActivation? activation
+func (o Navigation) Activation() (v NavigationActivation) {
+	v.Ref = getOwned(o.Ref, n_activation)
+	return
+}
+
+// CanGoBack: readonly attribute boolean canGoBack
+func (o Navigation) CanGoBack() bool { return getBool(o.Ref, n_canGoBack) }
+
+// CanGoForward: readonly attribute boolean canGoForward
+func (o Navigation) CanGoForward() bool { return getBool(o.Ref, n_canGoForward) }
+
+// OnNavigate listens to "navigate". The event is only valid during the call.
+func (o Navigation) OnNavigate(f func(NavigateEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_navigate, opts, func(r core.Ref) {
+		var e NavigateEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnNavigateSuccess listens to "navigatesuccess". The event is only valid during the call.
+func (o Navigation) OnNavigateSuccess(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_navigatesuccess, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnNavigateError listens to "navigateerror". The event is only valid during the call.
+func (o Navigation) OnNavigateError(f func(ErrorEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_navigateerror, opts, func(r core.Ref) {
+		var e ErrorEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnCurrentEntryChange listens to "currententrychange". The event is only valid during the call.
+func (o Navigation) OnCurrentEntryChange(f func(NavigationCurrentEntryChangeEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_currententrychange, opts, func(r core.Ref) {
+		var e NavigationCurrentEntryChangeEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// Entries: sequence<NavigationHistoryEntry> entries()
+func (o Navigation) Entries() ([]NavigationHistoryEntry, error) {
+	r, err := o.Ref.CallRef(n_entries)
+	return list(r, err, to[NavigationHistoryEntry])
+}
+
+// UpdateCurrentEntry: undefined updateCurrentEntry(NavigationUpdateCurrentEntryOptions options)
+func (o Navigation) UpdateCurrentEntry(options NavigationUpdateCurrentEntryOptions) error {
+	return o.Ref.Call(n_updateCurrentEntry, options.arg())
+}
+
+// Navigate: NavigationResult navigate(USVString url, optional NavigationNavigateOptions options = {})
+func (o Navigation) Navigate(url string, options ...NavigationNavigateOptions) (NavigationResult, error) {
+	args := []core.Arg{core.String(url)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_navigate, args...)
+	return convert(r, err, toDict[NavigationResult])
+}
+
+// Reload: NavigationResult reload(optional NavigationReloadOptions options = {})
+func (o Navigation) Reload(options ...NavigationReloadOptions) (NavigationResult, error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_reload, args...)
+	return convert(r, err, toDict[NavigationResult])
+}
+
+// TraverseTo: NavigationResult traverseTo(DOMString key, optional NavigationOptions options = {})
+func (o Navigation) TraverseTo(key string, options ...NavigationOptions) (NavigationResult, error) {
+	args := []core.Arg{core.String(key)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_traverseTo, args...)
+	return convert(r, err, toDict[NavigationResult])
+}
+
+// Back: NavigationResult back(optional NavigationOptions options = {})
+func (o Navigation) Back(options ...NavigationOptions) (NavigationResult, error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_back, args...)
+	return convert(r, err, toDict[NavigationResult])
+}
+
+// Forward: NavigationResult forward(optional NavigationOptions options = {})
+func (o Navigation) Forward(options ...NavigationOptions) (NavigationResult, error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_forward, args...)
+	return convert(r, err, toDict[NavigationResult])
+}
+
+// NavigationHistoryEntry is documented at https://developer.mozilla.org/docs/Web/API/NavigationHistoryEntry.
+type NavigationHistoryEntry struct{ EventTarget }
+
+func (*NavigationHistoryEntry) ctor() *core.Name { return n_NavigationHistoryEntry }
+
+// URL: readonly attribute USVString? url
+func (o NavigationHistoryEntry) URL() (string, bool) { return getStringOK(o.Ref, n_url) }
+
+// Key: readonly attribute DOMString key
+func (o NavigationHistoryEntry) Key() string { return getString(o.Ref, n_key) }
+
+// ID: readonly attribute DOMString id
+func (o NavigationHistoryEntry) ID() string { return getString(o.Ref, n_id) }
+
+// Index: readonly attribute long long index
+func (o NavigationHistoryEntry) Index() int64 { return int64(getFloat(o.Ref, n_index)) }
+
+// SameDocument: readonly attribute boolean sameDocument
+func (o NavigationHistoryEntry) SameDocument() bool { return getBool(o.Ref, n_sameDocument) }
+
+// OnDispose listens to "dispose". The event is only valid during the call.
+func (o NavigationHistoryEntry) OnDispose(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_dispose, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// GetState: any getState()
+func (o NavigationHistoryEntry) GetState() (core.Ref, error) {
+	return o.Ref.CallRef(n_getState)
+}
+
+// NavigationTransition is documented at https://developer.mozilla.org/docs/Web/API/NavigationTransition.
+type NavigationTransition struct{ object }
+
+func (*NavigationTransition) ctor() *core.Name { return n_NavigationTransition }
+
+// NavigationType: readonly attribute NavigationType navigationType
+func (o NavigationTransition) NavigationType() NavigationType {
+	return NavigationType(getString(o.Ref, n_navigationType))
+}
+
+// From: readonly attribute NavigationHistoryEntry from
+func (o NavigationTransition) From() (v NavigationHistoryEntry) {
+	v.Ref = getOwned(o.Ref, n_from)
+	return
+}
+
+// To: readonly attribute NavigationDestination to
+func (o NavigationTransition) To() (v NavigationDestination) {
+	v.Ref = getOwned(o.Ref, n_to)
+	return
+}
+
+// Committed: readonly attribute Promise<undefined> committed
+func (o NavigationTransition) Committed() Promise[struct{}] {
+	return Promise[struct{}]{getOwned(o.Ref, n_committed), toVoid}
+}
+
+// Finished: readonly attribute Promise<undefined> finished
+func (o NavigationTransition) Finished() Promise[struct{}] {
+	return Promise[struct{}]{getOwned(o.Ref, n_finished), toVoid}
+}
+
+// NavigationActivation is documented at https://developer.mozilla.org/docs/Web/API/NavigationActivation.
+type NavigationActivation struct{ object }
+
+func (*NavigationActivation) ctor() *core.Name { return n_NavigationActivation }
+
+// From: readonly attribute NavigationHistoryEntry? from
+func (o NavigationActivation) From() (v NavigationHistoryEntry) {
+	v.Ref = getOwned(o.Ref, n_from)
+	return
+}
+
+// Entry: readonly attribute NavigationHistoryEntry entry
+func (o NavigationActivation) Entry() (v NavigationHistoryEntry) {
+	v.Ref = getOwned(o.Ref, n_entry)
+	return
+}
+
+// NavigationType: readonly attribute NavigationType navigationType
+func (o NavigationActivation) NavigationType() NavigationType {
+	return NavigationType(getString(o.Ref, n_navigationType))
+}
+
+// NavigateEvent is documented at https://developer.mozilla.org/docs/Web/API/NavigateEvent.
+type NavigateEvent struct{ Event }
+
+func (*NavigateEvent) ctor() *core.Name { return n_NavigateEvent }
+
+// NavigationType: readonly attribute NavigationType navigationType
+func (o NavigateEvent) NavigationType() NavigationType {
+	return NavigationType(getString(o.Ref, n_navigationType))
+}
+
+// Destination: readonly attribute NavigationDestination destination
+func (o NavigateEvent) Destination() (v NavigationDestination) {
+	v.Ref = getOwned(o.Ref, n_destination)
+	return
+}
+
+// CanIntercept: readonly attribute boolean canIntercept
+func (o NavigateEvent) CanIntercept() bool { return getBool(o.Ref, n_canIntercept) }
+
+// UserInitiated: readonly attribute boolean userInitiated
+func (o NavigateEvent) UserInitiated() bool { return getBool(o.Ref, n_userInitiated) }
+
+// HashChange: readonly attribute boolean hashChange
+func (o NavigateEvent) HashChange() bool { return getBool(o.Ref, n_hashChange) }
+
+// Signal: readonly attribute AbortSignal signal
+func (o NavigateEvent) Signal() (v AbortSignal) {
+	v.Ref = getOwned(o.Ref, n_signal)
+	return
+}
+
+// FormData: readonly attribute FormData? formData
+func (o NavigateEvent) FormData() (v FormData) {
+	v.Ref = getOwned(o.Ref, n_formData)
+	return
+}
+
+// DownloadRequest: readonly attribute DOMString? downloadRequest
+func (o NavigateEvent) DownloadRequest() (string, bool) { return getStringOK(o.Ref, n_downloadRequest) }
+
+// Info: readonly attribute any info
+func (o NavigateEvent) Info() core.Ref { return getOwned(o.Ref, n_info) }
+
+// HasUAVisualTransition: readonly attribute boolean hasUAVisualTransition
+func (o NavigateEvent) HasUAVisualTransition() bool { return getBool(o.Ref, n_hasUAVisualTransition) }
+
+// SourceElement: readonly attribute Element? sourceElement
+func (o NavigateEvent) SourceElement() (v Element) {
+	v.Ref = getOwned(o.Ref, n_sourceElement)
+	return
+}
+
+// NewNavigateEvent: constructor(DOMString type, NavigateEventInit eventInitDict)
+func NewNavigateEvent(type_ string, eventInitDict NavigateEventInit) (v NavigateEvent, err error) {
+	v.Ref, err = construct(n_NavigateEvent, core.String(type_), eventInitDict.arg())
+	return
+}
+
+// Intercept: undefined intercept(optional NavigationInterceptOptions options = {})
+func (o NavigateEvent) Intercept(options ...NavigationInterceptOptions) error {
+	fn := &funcs{owner: o.Ref}
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg(fn))
+	}
+	return o.Ref.Call(n_intercept, args...)
+}
+
+// Scroll: undefined scroll()
+func (o NavigateEvent) Scroll() error {
+	return o.Ref.Call(n_scroll)
+}
+
+// NavigationPrecommitController is documented at https://developer.mozilla.org/docs/Web/API/NavigationPrecommitController.
+type NavigationPrecommitController struct{ object }
+
+func (*NavigationPrecommitController) ctor() *core.Name { return n_NavigationPrecommitController }
+
+// Redirect: undefined redirect(USVString url, optional NavigationNavigateOptions options = {})
+func (o NavigationPrecommitController) Redirect(url string, options ...NavigationNavigateOptions) error {
+	args := []core.Arg{core.String(url)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	return o.Ref.Call(n_redirect, args...)
+}
+
+// AddHandler: undefined addHandler(NavigationInterceptHandler handler)
+func (o NavigationPrecommitController) AddHandler(handler func() core.Arg) error {
+	fn := &funcs{owner: o.Ref}
+	return o.Ref.Call(n_addHandler, fn.arg(handler == nil, func(a []core.Ref) core.Arg {
+		return handler()
+	}))
+}
+
+// NavigationDestination is documented at https://developer.mozilla.org/docs/Web/API/NavigationDestination.
+type NavigationDestination struct{ object }
+
+func (*NavigationDestination) ctor() *core.Name { return n_NavigationDestination }
+
+// URL: readonly attribute USVString url
+func (o NavigationDestination) URL() string { return getString(o.Ref, n_url) }
+
+// Key: readonly attribute DOMString key
+func (o NavigationDestination) Key() string { return getString(o.Ref, n_key) }
+
+// ID: readonly attribute DOMString id
+func (o NavigationDestination) ID() string { return getString(o.Ref, n_id) }
+
+// Index: readonly attribute long long index
+func (o NavigationDestination) Index() int64 { return int64(getFloat(o.Ref, n_index)) }
+
+// SameDocument: readonly attribute boolean sameDocument
+func (o NavigationDestination) SameDocument() bool { return getBool(o.Ref, n_sameDocument) }
+
+// GetState: any getState()
+func (o NavigationDestination) GetState() (core.Ref, error) {
+	return o.Ref.CallRef(n_getState)
+}
+
+// NavigationCurrentEntryChangeEvent is documented at https://developer.mozilla.org/docs/Web/API/NavigationCurrentEntryChangeEvent.
+type NavigationCurrentEntryChangeEvent struct{ Event }
+
+func (*NavigationCurrentEntryChangeEvent) ctor() *core.Name {
+	return n_NavigationCurrentEntryChangeEvent
+}
+
+// NavigationType: readonly attribute NavigationType? navigationType
+func (o NavigationCurrentEntryChangeEvent) NavigationType() (NavigationType, bool) {
+	v, ok := getStringOK(o.Ref, n_navigationType)
+	return NavigationType(v), ok
+}
+
+// From: readonly attribute NavigationHistoryEntry from
+func (o NavigationCurrentEntryChangeEvent) From() (v NavigationHistoryEntry) {
+	v.Ref = getOwned(o.Ref, n_from)
+	return
+}
+
+// NewNavigationCurrentEntryChangeEvent: constructor(DOMString type, NavigationCurrentEntryChangeEventInit eventInitDict)
+func NewNavigationCurrentEntryChangeEvent(type_ string, eventInitDict NavigationCurrentEntryChangeEventInit) (v NavigationCurrentEntryChangeEvent, err error) {
+	v.Ref, err = construct(n_NavigationCurrentEntryChangeEvent, core.String(type_), eventInitDict.arg())
+	return
+}
+
 // PopStateEvent is documented at https://developer.mozilla.org/docs/Web/API/PopStateEvent.
 type PopStateEvent struct{ Event }
 
@@ -5163,6 +7886,54 @@ func NewHashChangeEvent(type_ string, eventInitDict ...HashChangeEventInit) (v H
 		args = append(args, eventInitDict.arg())
 	}
 	v.Ref, err = construct(n_HashChangeEvent, args...)
+	return
+}
+
+// PageSwapEvent is documented at https://developer.mozilla.org/docs/Web/API/PageSwapEvent.
+type PageSwapEvent struct{ Event }
+
+func (*PageSwapEvent) ctor() *core.Name { return n_PageSwapEvent }
+
+// Activation: readonly attribute NavigationActivation? activation
+func (o PageSwapEvent) Activation() (v NavigationActivation) {
+	v.Ref = getOwned(o.Ref, n_activation)
+	return
+}
+
+// ViewTransition: readonly attribute ViewTransition? viewTransition
+func (o PageSwapEvent) ViewTransition() (v ViewTransition) {
+	v.Ref = getOwned(o.Ref, n_viewTransition)
+	return
+}
+
+// NewPageSwapEvent: constructor(DOMString type, optional PageSwapEventInit eventInitDict = {})
+func NewPageSwapEvent(type_ string, eventInitDict ...PageSwapEventInit) (v PageSwapEvent, err error) {
+	args := []core.Arg{core.String(type_)}
+	for _, eventInitDict := range eventInitDict[:min(1, len(eventInitDict))] {
+		args = append(args, eventInitDict.arg())
+	}
+	v.Ref, err = construct(n_PageSwapEvent, args...)
+	return
+}
+
+// PageRevealEvent is documented at https://developer.mozilla.org/docs/Web/API/PageRevealEvent.
+type PageRevealEvent struct{ Event }
+
+func (*PageRevealEvent) ctor() *core.Name { return n_PageRevealEvent }
+
+// ViewTransition: readonly attribute ViewTransition? viewTransition
+func (o PageRevealEvent) ViewTransition() (v ViewTransition) {
+	v.Ref = getOwned(o.Ref, n_viewTransition)
+	return
+}
+
+// NewPageRevealEvent: constructor(DOMString type, optional PageRevealEventInit eventInitDict = {})
+func NewPageRevealEvent(type_ string, eventInitDict ...PageRevealEventInit) (v PageRevealEvent, err error) {
+	args := []core.Arg{core.String(type_)}
+	for _, eventInitDict := range eventInitDict[:min(1, len(eventInitDict))] {
+		args = append(args, eventInitDict.arg())
+	}
+	v.Ref, err = construct(n_PageRevealEvent, args...)
 	return
 }
 
@@ -5242,6 +8013,301 @@ func NewPromiseRejectionEvent(type_ string, eventInitDict PromiseRejectionEventI
 	return
 }
 
+// DOMParser is documented at https://developer.mozilla.org/docs/Web/API/DOMParser.
+type DOMParser struct{ object }
+
+func (*DOMParser) ctor() *core.Name { return n_DOMParser }
+
+// NewDOMParser: constructor()
+func NewDOMParser() (v DOMParser, err error) {
+	v.Ref, err = construct(n_DOMParser)
+	return
+}
+
+// ParseFromString: Document parseFromString((TrustedHTML or DOMString) string, DOMParserSupportedType type)
+func (o DOMParser) ParseFromString(string_ string, type_ DOMParserSupportedType) (v Document, err error) {
+	v.Ref, err = o.Ref.CallRef(n_parseFromString, core.String(string_), enumArg(type_))
+	return
+}
+
+// XMLSerializer is documented at https://developer.mozilla.org/docs/Web/API/XMLSerializer.
+type XMLSerializer struct{ object }
+
+func (*XMLSerializer) ctor() *core.Name { return n_XMLSerializer }
+
+// NewXMLSerializer: constructor()
+func NewXMLSerializer() (v XMLSerializer, err error) {
+	v.Ref, err = construct(n_XMLSerializer)
+	return
+}
+
+// SerializeToString: DOMString serializeToString(Node root)
+func (o XMLSerializer) SerializeToString(root AnyNode) (string, error) {
+	return o.Ref.CallString(n_serializeToString, argOf(root))
+}
+
+// Navigator is documented at https://developer.mozilla.org/docs/Web/API/Navigator.
+type Navigator struct{ object }
+
+func (*Navigator) ctor() *core.Name { return n_Navigator }
+
+// UserActivation: readonly attribute UserActivation userActivation
+func (o Navigator) UserActivation() (v UserActivation) {
+	v.Ref = getOwned(o.Ref, n_userActivation)
+	return
+}
+
+// MaxTouchPoints: readonly attribute long maxTouchPoints
+func (o Navigator) MaxTouchPoints() int { return int(getFloat(o.Ref, n_maxTouchPoints)) }
+
+// Clipboard: readonly attribute Clipboard clipboard
+func (o Navigator) Clipboard() (v Clipboard) {
+	v.Ref = getOwned(o.Ref, n_clipboard)
+	return
+}
+
+// ServiceWorker: readonly attribute ServiceWorkerContainer serviceWorker
+func (o Navigator) ServiceWorker() (v ServiceWorkerContainer) {
+	v.Ref = getOwned(o.Ref, n_serviceWorker)
+	return
+}
+
+// Permissions: readonly attribute Permissions permissions
+func (o Navigator) Permissions() (v Permissions) {
+	v.Ref = getOwned(o.Ref, n_permissions)
+	return
+}
+
+// Geolocation: readonly attribute Geolocation geolocation
+func (o Navigator) Geolocation() (v Geolocation) {
+	v.Ref = getOwned(o.Ref, n_geolocation)
+	return
+}
+
+// WakeLock: readonly attribute WakeLock wakeLock
+func (o Navigator) WakeLock() (v WakeLock) {
+	v.Ref = getOwned(o.Ref, n_wakeLock)
+	return
+}
+
+// MediaCapabilities: readonly attribute MediaCapabilities mediaCapabilities
+func (o Navigator) MediaCapabilities() (v MediaCapabilities) {
+	v.Ref = getOwned(o.Ref, n_mediaCapabilities)
+	return
+}
+
+// MediaDevices: readonly attribute MediaDevices mediaDevices
+func (o Navigator) MediaDevices() (v MediaDevices) {
+	v.Ref = getOwned(o.Ref, n_mediaDevices)
+	return
+}
+
+// MediaSession: readonly attribute MediaSession mediaSession
+func (o Navigator) MediaSession() (v MediaSession) {
+	v.Ref = getOwned(o.Ref, n_mediaSession)
+	return
+}
+
+// Credentials: readonly attribute CredentialsContainer credentials
+func (o Navigator) Credentials() (v CredentialsContainer) {
+	v.Ref = getOwned(o.Ref, n_credentials)
+	return
+}
+
+// AppCodeName: readonly attribute DOMString appCodeName
+func (o Navigator) AppCodeName() string { return getString(o.Ref, n_appCodeName) }
+
+// AppName: readonly attribute DOMString appName
+func (o Navigator) AppName() string { return getString(o.Ref, n_appName) }
+
+// AppVersion: readonly attribute DOMString appVersion
+func (o Navigator) AppVersion() string { return getString(o.Ref, n_appVersion) }
+
+// Platform: readonly attribute DOMString platform
+func (o Navigator) Platform() string { return getString(o.Ref, n_platform) }
+
+// Product: readonly attribute DOMString product
+func (o Navigator) Product() string { return getString(o.Ref, n_product) }
+
+// ProductSub: readonly attribute DOMString productSub
+func (o Navigator) ProductSub() string { return getString(o.Ref, n_productSub) }
+
+// UserAgent: readonly attribute DOMString userAgent
+func (o Navigator) UserAgent() string { return getString(o.Ref, n_userAgent) }
+
+// Vendor: readonly attribute DOMString vendor
+func (o Navigator) Vendor() string { return getString(o.Ref, n_vendor) }
+
+// VendorSub: readonly attribute DOMString vendorSub
+func (o Navigator) VendorSub() string { return getString(o.Ref, n_vendorSub) }
+
+// Oscpu: readonly attribute DOMString oscpu
+func (o Navigator) Oscpu() string { return getString(o.Ref, n_oscpu) }
+
+// Language: readonly attribute DOMString language
+func (o Navigator) Language() string { return getString(o.Ref, n_language) }
+
+// Languages: readonly attribute FrozenArray<DOMString> languages
+func (o Navigator) Languages() []string { return getList(o.Ref, n_languages, toString) }
+
+// OnLine: readonly attribute boolean onLine
+func (o Navigator) OnLine() bool { return getBool(o.Ref, n_onLine) }
+
+// CookieEnabled: readonly attribute boolean cookieEnabled
+func (o Navigator) CookieEnabled() bool { return getBool(o.Ref, n_cookieEnabled) }
+
+// PdfViewerEnabled: readonly attribute boolean pdfViewerEnabled
+func (o Navigator) PdfViewerEnabled() bool { return getBool(o.Ref, n_pdfViewerEnabled) }
+
+// HardwareConcurrency: readonly attribute unsigned long long hardwareConcurrency
+func (o Navigator) HardwareConcurrency() int64 { return int64(getFloat(o.Ref, n_hardwareConcurrency)) }
+
+// Storage: readonly attribute StorageManager storage
+func (o Navigator) Storage() (v StorageManager) {
+	v.Ref = getOwned(o.Ref, n_storage)
+	return
+}
+
+// Locks: readonly attribute LockManager locks
+func (o Navigator) Locks() (v LockManager) {
+	v.Ref = getOwned(o.Ref, n_locks)
+	return
+}
+
+// Gpu: readonly attribute GPU gpu
+func (o Navigator) Gpu() (v GPU) {
+	v.Ref = getOwned(o.Ref, n_gpu)
+	return
+}
+
+// GetGamepads: sequence<Gamepad?> getGamepads()
+func (o Navigator) GetGamepads() ([]Gamepad, error) {
+	r, err := o.Ref.CallRef(n_getGamepads)
+	return list(r, err, to[Gamepad])
+}
+
+// Vibrate: boolean vibrate(VibratePattern pattern)
+func (o Navigator) Vibrate(pattern core.Arg) (bool, error) {
+	return o.Ref.CallBool(n_vibrate, pattern)
+}
+
+// SendBeacon: boolean sendBeacon(USVString url, optional BodyInit? data = null)
+func (o Navigator) SendBeacon(url string, data ...core.Arg) (bool, error) {
+	args := []core.Arg{core.String(url)}
+	for _, data := range data[:min(1, len(data))] {
+		args = append(args, data)
+	}
+	return o.Ref.CallBool(n_sendBeacon, args...)
+}
+
+// Share: Promise<undefined> share(optional ShareData data = {})
+func (o Navigator) Share(data ...ShareData) (Promise[struct{}], error) {
+	args := []core.Arg{}
+	for _, data := range data[:min(1, len(data))] {
+		args = append(args, data.arg())
+	}
+	r, err := o.Ref.CallRef(n_share, args...)
+	return Promise[struct{}]{r, toVoid}, err
+}
+
+// CanShare: boolean canShare(optional ShareData data = {})
+func (o Navigator) CanShare(data ...ShareData) (bool, error) {
+	args := []core.Arg{}
+	for _, data := range data[:min(1, len(data))] {
+		args = append(args, data.arg())
+	}
+	return o.Ref.CallBool(n_canShare, args...)
+}
+
+// RequestMediaKeySystemAccess: Promise<MediaKeySystemAccess> requestMediaKeySystemAccess(DOMString keySystem, sequence<MediaKeySystemConfiguration> supportedConfigurations)
+func (o Navigator) RequestMediaKeySystemAccess(keySystem string, supportedConfigurations []MediaKeySystemConfiguration) (Promise[MediaKeySystemAccess], error) {
+	r, err := o.Ref.CallRef(n_requestMediaKeySystemAccess, core.String(keySystem), listArg(supportedConfigurations, func(v MediaKeySystemConfiguration) core.Arg { return v.arg() }))
+	return Promise[MediaKeySystemAccess]{r, to[MediaKeySystemAccess]}, err
+}
+
+// TaintEnabled: boolean taintEnabled()
+func (o Navigator) TaintEnabled() (bool, error) {
+	return o.Ref.CallBool(n_taintEnabled)
+}
+
+// RegisterProtocolHandler: undefined registerProtocolHandler(DOMString scheme, USVString url)
+func (o Navigator) RegisterProtocolHandler(scheme string, url string) error {
+	return o.Ref.Call(n_registerProtocolHandler, core.String(scheme), core.String(url))
+}
+
+// UnregisterProtocolHandler: undefined unregisterProtocolHandler(DOMString scheme, USVString url)
+func (o Navigator) UnregisterProtocolHandler(scheme string, url string) error {
+	return o.Ref.Call(n_unregisterProtocolHandler, core.String(scheme), core.String(url))
+}
+
+// JavaEnabled: boolean javaEnabled()
+func (o Navigator) JavaEnabled() (bool, error) {
+	return o.Ref.CallBool(n_javaEnabled)
+}
+
+// SetAppBadge: Promise<undefined> setAppBadge(optional unsigned long long contents)
+func (o Navigator) SetAppBadge(contents ...int64) (Promise[struct{}], error) {
+	args := []core.Arg{}
+	for _, contents := range contents[:min(1, len(contents))] {
+		args = append(args, core.Float(float64(contents)))
+	}
+	r, err := o.Ref.CallRef(n_setAppBadge, args...)
+	return Promise[struct{}]{r, toVoid}, err
+}
+
+// ClearAppBadge: Promise<undefined> clearAppBadge()
+func (o Navigator) ClearAppBadge() (Promise[struct{}], error) {
+	r, err := o.Ref.CallRef(n_clearAppBadge)
+	return Promise[struct{}]{r, toVoid}, err
+}
+
+// ImageData is documented at https://developer.mozilla.org/docs/Web/API/ImageData.
+type ImageData struct{ object }
+
+func (*ImageData) ctor() *core.Name { return n_ImageData }
+
+// Width: readonly attribute unsigned long width
+func (o ImageData) Width() int { return int(getFloat(o.Ref, n_width)) }
+
+// Height: readonly attribute unsigned long height
+func (o ImageData) Height() int { return int(getFloat(o.Ref, n_height)) }
+
+// PixelFormat: readonly attribute ImageDataPixelFormat pixelFormat
+func (o ImageData) PixelFormat() ImageDataPixelFormat {
+	return ImageDataPixelFormat(getString(o.Ref, n_pixelFormat))
+}
+
+// ColorSpace: readonly attribute PredefinedColorSpace colorSpace
+func (o ImageData) ColorSpace() PredefinedColorSpace {
+	return PredefinedColorSpace(getString(o.Ref, n_colorSpace))
+}
+
+// NewImageData: constructor(unsigned long sw, unsigned long sh, optional ImageDataSettings settings = {})
+func NewImageData(sw int, sh int, settings ...ImageDataSettings) (v ImageData, err error) {
+	args := []core.Arg{core.Int(sw), core.Int(sh)}
+	for _, settings := range settings[:min(1, len(settings))] {
+		args = append(args, settings.arg())
+	}
+	v.Ref, err = construct(n_ImageData, args...)
+	return
+}
+
+// ImageBitmap is documented at https://developer.mozilla.org/docs/Web/API/ImageBitmap.
+type ImageBitmap struct{ object }
+
+func (*ImageBitmap) ctor() *core.Name { return n_ImageBitmap }
+
+// Width: readonly attribute unsigned long width
+func (o ImageBitmap) Width() int { return int(getFloat(o.Ref, n_width)) }
+
+// Height: readonly attribute unsigned long height
+func (o ImageBitmap) Height() int { return int(getFloat(o.Ref, n_height)) }
+
+// Close: undefined close()
+func (o ImageBitmap) Close() error {
+	return o.Ref.Call(n_close)
+}
+
 // MessageEvent is documented at https://developer.mozilla.org/docs/Web/API/MessageEvent.
 type MessageEvent struct{ Event }
 
@@ -5256,6 +8322,12 @@ func (o MessageEvent) Origin() string { return getString(o.Ref, n_origin) }
 // LastEventID: readonly attribute DOMString lastEventId
 func (o MessageEvent) LastEventID() string { return getString(o.Ref, n_lastEventId) }
 
+// Source: readonly attribute MessageEventSource? source
+func (o MessageEvent) Source() core.Ref { return getOwned(o.Ref, n_source) }
+
+// Ports: readonly attribute FrozenArray<MessagePort> ports
+func (o MessageEvent) Ports() []MessagePort { return getList(o.Ref, n_ports, to[MessagePort]) }
+
 // NewMessageEvent: constructor(DOMString type, optional MessageEventInit eventInitDict = {})
 func NewMessageEvent(type_ string, eventInitDict ...MessageEventInit) (v MessageEvent, err error) {
 	args := []core.Arg{core.String(type_)}
@@ -5264,6 +8336,294 @@ func NewMessageEvent(type_ string, eventInitDict ...MessageEventInit) (v Message
 	}
 	v.Ref, err = construct(n_MessageEvent, args...)
 	return
+}
+
+// EventSource is documented at https://developer.mozilla.org/docs/Web/API/EventSource.
+type EventSource struct{ EventTarget }
+
+func (*EventSource) ctor() *core.Name { return n_EventSource }
+
+// URL: readonly attribute USVString url
+func (o EventSource) URL() string { return getString(o.Ref, n_url) }
+
+// WithCredentials: readonly attribute boolean withCredentials
+func (o EventSource) WithCredentials() bool { return getBool(o.Ref, n_withCredentials) }
+
+// ReadyState: readonly attribute unsigned short readyState
+func (o EventSource) ReadyState() int { return int(getFloat(o.Ref, n_readyState)) }
+
+// OnOpen listens to "open". The event is only valid during the call.
+func (o EventSource) OnOpen(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_open, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnMessage listens to "message". The event is only valid during the call.
+func (o EventSource) OnMessage(f func(MessageEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_message, opts, func(r core.Ref) {
+		var e MessageEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnError listens to "error". The event is only valid during the call.
+func (o EventSource) OnError(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_error, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// NewEventSource: constructor(USVString url, optional EventSourceInit eventSourceInitDict = {})
+func NewEventSource(url string, eventSourceInitDict ...EventSourceInit) (v EventSource, err error) {
+	args := []core.Arg{core.String(url)}
+	for _, eventSourceInitDict := range eventSourceInitDict[:min(1, len(eventSourceInitDict))] {
+		args = append(args, eventSourceInitDict.arg())
+	}
+	v.Ref, err = construct(n_EventSource, args...)
+	return
+}
+
+// Close: undefined close()
+func (o EventSource) Close() error {
+	return o.Ref.Call(n_close)
+}
+
+const (
+	EventSourceCONNECTING = 0
+	EventSourceOPEN       = 1
+	EventSourceCLOSED     = 2
+)
+
+// MessageChannel is documented at https://developer.mozilla.org/docs/Web/API/MessageChannel.
+type MessageChannel struct{ object }
+
+func (*MessageChannel) ctor() *core.Name { return n_MessageChannel }
+
+// Port1: readonly attribute MessagePort port1
+func (o MessageChannel) Port1() (v MessagePort) {
+	v.Ref = getOwned(o.Ref, n_port1)
+	return
+}
+
+// Port2: readonly attribute MessagePort port2
+func (o MessageChannel) Port2() (v MessagePort) {
+	v.Ref = getOwned(o.Ref, n_port2)
+	return
+}
+
+// NewMessageChannel: constructor()
+func NewMessageChannel() (v MessageChannel, err error) {
+	v.Ref, err = construct(n_MessageChannel)
+	return
+}
+
+// MessagePort is documented at https://developer.mozilla.org/docs/Web/API/MessagePort.
+type MessagePort struct{ EventTarget }
+
+func (*MessagePort) ctor() *core.Name { return n_MessagePort }
+
+// OnMessage listens to "message". The event is only valid during the call.
+func (o MessagePort) OnMessage(f func(MessageEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_message, opts, func(r core.Ref) {
+		var e MessageEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnMessageError listens to "messageerror". The event is only valid during the call.
+func (o MessagePort) OnMessageError(f func(MessageEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_messageerror, opts, func(r core.Ref) {
+		var e MessageEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// PostMessage: undefined postMessage(any message, sequence<object> transfer)
+func (o MessagePort) PostMessage(message core.Arg, transfer []core.Arg) error {
+	return o.Ref.Call(n_postMessage, message, listArg(transfer, func(v core.Arg) core.Arg { return v }))
+}
+
+// PostMessageMessage: undefined postMessage(any message, optional StructuredSerializeOptions options = {})
+func (o MessagePort) PostMessageMessage(message core.Arg, options ...StructuredSerializeOptions) error {
+	args := []core.Arg{message}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	return o.Ref.Call(n_postMessage, args...)
+}
+
+// Start: undefined start()
+func (o MessagePort) Start() error {
+	return o.Ref.Call(n_start)
+}
+
+// Close: undefined close()
+func (o MessagePort) Close() error {
+	return o.Ref.Call(n_close)
+}
+
+// BroadcastChannel is documented at https://developer.mozilla.org/docs/Web/API/BroadcastChannel.
+type BroadcastChannel struct{ EventTarget }
+
+func (*BroadcastChannel) ctor() *core.Name { return n_BroadcastChannel }
+
+// Name: readonly attribute DOMString name
+func (o BroadcastChannel) Name() string { return getString(o.Ref, n_name) }
+
+// OnMessage listens to "message". The event is only valid during the call.
+func (o BroadcastChannel) OnMessage(f func(MessageEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_message, opts, func(r core.Ref) {
+		var e MessageEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnMessageError listens to "messageerror". The event is only valid during the call.
+func (o BroadcastChannel) OnMessageError(f func(MessageEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_messageerror, opts, func(r core.Ref) {
+		var e MessageEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// NewBroadcastChannel: constructor(DOMString name)
+func NewBroadcastChannel(name string) (v BroadcastChannel, err error) {
+	v.Ref, err = construct(n_BroadcastChannel, core.String(name))
+	return
+}
+
+// PostMessage: undefined postMessage(any message)
+func (o BroadcastChannel) PostMessage(message core.Arg) error {
+	return o.Ref.Call(n_postMessage, message)
+}
+
+// Close: undefined close()
+func (o BroadcastChannel) Close() error {
+	return o.Ref.Call(n_close)
+}
+
+// Worker is documented at https://developer.mozilla.org/docs/Web/API/Worker.
+type Worker struct{ EventTarget }
+
+func (*Worker) ctor() *core.Name { return n_Worker }
+
+// OnError listens to "error". The event is only valid during the call.
+func (o Worker) OnError(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_error, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnMessage listens to "message". The event is only valid during the call.
+func (o Worker) OnMessage(f func(MessageEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_message, opts, func(r core.Ref) {
+		var e MessageEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnMessageError listens to "messageerror". The event is only valid during the call.
+func (o Worker) OnMessageError(f func(MessageEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_messageerror, opts, func(r core.Ref) {
+		var e MessageEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// NewWorker: constructor((TrustedScriptURL or USVString) scriptURL, optional WorkerOptions options = {})
+func NewWorker(scriptURL string, options ...WorkerOptions) (v Worker, err error) {
+	args := []core.Arg{core.String(scriptURL)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = construct(n_Worker, args...)
+	return
+}
+
+// Terminate: undefined terminate()
+func (o Worker) Terminate() error {
+	return o.Ref.Call(n_terminate)
+}
+
+// PostMessage: undefined postMessage(any message, sequence<object> transfer)
+func (o Worker) PostMessage(message core.Arg, transfer []core.Arg) error {
+	return o.Ref.Call(n_postMessage, message, listArg(transfer, func(v core.Arg) core.Arg { return v }))
+}
+
+// PostMessageMessage: undefined postMessage(any message, optional StructuredSerializeOptions options = {})
+func (o Worker) PostMessageMessage(message core.Arg, options ...StructuredSerializeOptions) error {
+	args := []core.Arg{message}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	return o.Ref.Call(n_postMessage, args...)
+}
+
+// SharedWorker is documented at https://developer.mozilla.org/docs/Web/API/SharedWorker.
+type SharedWorker struct{ EventTarget }
+
+func (*SharedWorker) ctor() *core.Name { return n_SharedWorker }
+
+// Port: readonly attribute MessagePort port
+func (o SharedWorker) Port() (v MessagePort) {
+	v.Ref = getOwned(o.Ref, n_port)
+	return
+}
+
+// OnError listens to "error". The event is only valid during the call.
+func (o SharedWorker) OnError(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_error, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// NewSharedWorker: constructor((TrustedScriptURL or USVString) scriptURL, optional (DOMString or SharedWorkerOptions) options = {})
+func NewSharedWorker(scriptURL string, options ...SharedWorkerOptions) (v SharedWorker, err error) {
+	args := []core.Arg{core.String(scriptURL)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = construct(n_SharedWorker, args...)
+	return
+}
+
+// Worklet is documented at https://developer.mozilla.org/docs/Web/API/Worklet.
+type Worklet struct{ object }
+
+func (*Worklet) ctor() *core.Name { return n_Worklet }
+
+// AnyWorklet is a Worklet, or a type derived from it.
+type AnyWorklet interface {
+	Object
+	isWorklet()
+}
+
+func (Worklet) isWorklet() {}
+
+// AddModule: Promise<undefined> addModule(USVString moduleURL, optional WorkletOptions options = {})
+func (o Worklet) AddModule(moduleURL string, options ...WorkletOptions) (Promise[struct{}], error) {
+	args := []core.Arg{core.String(moduleURL)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_addModule, args...)
+	return Promise[struct{}]{r, toVoid}, err
 }
 
 // Storage is documented at https://developer.mozilla.org/docs/Web/API/Storage.

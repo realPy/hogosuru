@@ -16,6 +16,9 @@ var (
 	nBody        = core.N("body")
 	nSignal      = core.N("signal")
 	nCredentials = core.N("credentials")
+	nAbortSignal = core.N("AbortSignal")
+	nTimeout     = core.N("timeout")
+	nAny         = core.N("any")
 	nStatus      = core.N("status")
 	nOK          = core.N("ok")
 	nURL         = core.N("url")
@@ -35,6 +38,9 @@ type Request struct {
 	Credentials string
 	// Signal is an AbortSignal, to cancel the request.
 	Signal core.Ref
+	// Timeout is the longest duration to wait for the answer, in milliseconds;
+	// 0 for no limit. Then the Name of the *core.Error is "TimeoutError".
+	Timeout int
 }
 
 // Response is the answer of a server.
@@ -65,8 +71,17 @@ func Do(url string, r Request) (*Response, error) {
 	if r.Credentials != "" {
 		o.Add(nCredentials, core.String(r.Credentials))
 	}
-	if !r.Signal.IsNull() {
-		o.Add(nSignal, r.Signal.Arg())
+	signal := r.Signal
+	if r.Timeout > 0 {
+		var s core.Scope
+		defer s.Close()
+		var err error
+		if signal, err = withTimeout(&s, r); err != nil {
+			return nil, err
+		}
+	}
+	if !signal.IsNull() {
+		o.Add(nSignal, signal.Arg())
 	}
 	ref, err := await(core.Global.CallRef(nFetch, core.String(url), o.Arg()))
 	if err != nil {
@@ -83,6 +98,23 @@ func Do(url string, r Request) (*Response, error) {
 		return nil, err
 	}
 	return resp, nil
+}
+
+func withTimeout(s *core.Scope, r Request) (core.Ref, error) {
+	class, err := core.Global.GetOwned(nAbortSignal)
+	if err != nil {
+		return core.Null, err
+	}
+	signal, err := class.CallRef(nTimeout, core.Int(r.Timeout))
+	if err != nil {
+		return core.Null, err
+	}
+	s.Own(signal)
+	if r.Signal.IsNull() {
+		return signal, nil
+	}
+	both, err := class.CallRef(nAny, core.Array(signal.Arg(), r.Signal.Arg()))
+	return s.Own(both), err
 }
 
 func await(promise core.Ref, err error) (core.Ref, error) {

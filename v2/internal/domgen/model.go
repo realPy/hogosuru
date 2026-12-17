@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -14,18 +15,20 @@ import (
 type iface struct {
 	name, parent, spec string
 	members            []webidl.Member
+	namespace          bool
 }
 
 type event struct{ typ, iface string }
 
 type model struct {
-	ifaces   map[string]*iface
-	order    []string // selected interfaces, in order of definition
-	dicts    map[string]*iface
-	enums    map[string][]string
-	typedefs map[string]webidl.Type
-	tags     []tag
-	events   map[string][]eventSource
+	ifaces    map[string]*iface
+	order     []string // selected interfaces, in order of definition
+	dicts     map[string]*iface
+	enums     map[string][]string
+	typedefs  map[string]webidl.Type
+	callbacks map[string]webidl.Member
+	tags      []tag
+	events    map[string][]eventSource
 }
 
 type tag struct{ name, iface string }
@@ -47,11 +50,21 @@ func load(dir string) (*model, error) {
 	m := &model{
 		ifaces: map[string]*iface{}, dicts: map[string]*iface{}, enums: map[string][]string{},
 		typedefs: map[string]webidl.Type{}, events: map[string][]eventSource{},
+		callbacks: map[string]webidl.Member{},
 	}
 	for k, v := range aliases {
 		m.typedefs[k] = webidl.Type{Name: v}
 	}
 
+	baseline, err := os.ReadFile(filepath.Join(dir, "baseline.txt"))
+	if err != nil {
+		return nil, err
+	}
+	for _, name := range strings.Fields(string(baseline)) {
+		if !excluded.MatchString(name) {
+			selected[name] = true
+		}
+	}
 	var elements struct {
 		Elements []struct {
 			Name, Interface string
@@ -84,6 +97,7 @@ func load(dir string) (*model, error) {
 
 	mixins := map[string][]webidl.Member{}
 	var partials, includes []webidl.Def
+	var all []string
 	for _, spec := range specs {
 		src, err := os.ReadFile(filepath.Join(dir, spec+".idl"))
 		if err != nil {
@@ -95,7 +109,7 @@ func load(dir string) (*model, error) {
 		}
 		for _, d := range defs {
 			switch d.Kind {
-			case "interface", "dictionary":
+			case "interface", "dictionary", "namespace":
 				// The partial interfaces of elements in the HTML standard itself
 				// hold their obsolete members.
 				if d.Partial {
@@ -104,19 +118,31 @@ func load(dir string) (*model, error) {
 					}
 					continue
 				}
-				i := &iface{d.Name, d.Inherits, spec, d.Members}
+				i := &iface{name: d.Name, parent: d.Inherits, spec: spec, members: d.Members}
+				if d.Kind == "namespace" {
+					for n := range i.members {
+						i.members[n].Static = i.members[n].Kind != webidl.Const
+					}
+					i.namespace = true
+				}
 				if d.Kind == "dictionary" {
 					m.dicts[d.Name] = i
 				} else {
 					m.ifaces[d.Name] = i
-					if selected[d.Name] {
-						m.order = append(m.order, d.Name)
-					}
+					all = append(all, d.Name)
 				}
 			case "mixin":
 				mixins[d.Name] = append(mixins[d.Name], d.Members...)
 			case "includes":
 				includes = append(includes, d)
+			case "callback":
+				m.callbacks[d.Name] = d.Members[0]
+			case "callback interface":
+				for _, f := range d.Members {
+					if f.Kind == webidl.Operation {
+						m.callbacks[d.Name] = f
+					}
+				}
 			case "enum":
 				m.enums[d.Name] = d.Values
 			case "typedef":
@@ -125,7 +151,12 @@ func load(dir string) (*model, error) {
 		}
 	}
 	for _, d := range partials {
-		if i := m.ifaces[d.Name]; i != nil && d.Kind == "interface" {
+		if d.Kind == "namespace" {
+			for n := range d.Members {
+				d.Members[n].Static = d.Members[n].Kind != webidl.Const
+			}
+		}
+		if i := m.ifaces[d.Name]; i != nil && d.Kind != "dictionary" {
 			i.members = append(i.members, d.Members...)
 		}
 		if i := m.dicts[d.Name]; i != nil && d.Kind == "dictionary" {
@@ -139,17 +170,31 @@ func load(dir string) (*model, error) {
 		if d.Inherits == "GlobalEventHandlers" && name == "HTMLElement" {
 			name = "Element"
 		}
+		if d.Inherits == "GlobalEventHandlers" && name != "Element" && m.isA(name, "Element") {
+			continue // inherited
+		}
 		if i := m.ifaces[name]; i != nil {
 			i.members = append(i.members, mixins[d.Inherits]...)
 		}
 	}
-	for name := range selected {
+	for _, name := range all {
+		if m.ifaces[name].namespace {
+			selected[name] = true
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(selected)) {
 		i := m.ifaces[name]
 		if i == nil {
 			return nil, fmt.Errorf("interface %s not found", name)
 		}
-		if i.parent != "" && !selected[i.parent] {
-			return nil, fmt.Errorf("%s: parent %s is not selected", name, i.parent)
+		for i.parent != "" && !selected[i.parent] {
+			selected[i.parent] = true
+			i = m.ifaces[i.parent]
+		}
+	}
+	for _, name := range all {
+		if selected[name] {
+			m.order = append(m.order, name)
 		}
 	}
 	return m, nil

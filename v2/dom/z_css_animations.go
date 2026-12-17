@@ -4,6 +4,7 @@
 
 package dom
 
+import "iter"
 import "github.com/realPy/hogosuru/v2/core"
 
 // AnimationEvent is documented at https://developer.mozilla.org/docs/Web/API/AnimationEvent.
@@ -20,6 +21,12 @@ func (o AnimationEvent) ElapsedTime() float64 { return getFloat(o.Ref, n_elapsed
 // PseudoElement: readonly attribute CSSOMString pseudoElement
 func (o AnimationEvent) PseudoElement() string { return getString(o.Ref, n_pseudoElement) }
 
+// Animation: readonly attribute CSSAnimation? animation
+func (o AnimationEvent) Animation() (v CSSAnimation) {
+	v.Ref = getOwned(o.Ref, n_animation)
+	return
+}
+
 // NewAnimationEvent: constructor(CSSOMString type, optional AnimationEventInit animationEventInitDict = {})
 func NewAnimationEvent(type_ string, animationEventInitDict ...AnimationEventInit) (v AnimationEvent, err error) {
 	args := []core.Arg{core.String(type_)}
@@ -28,4 +35,63 @@ func NewAnimationEvent(type_ string, animationEventInitDict ...AnimationEventIni
 	}
 	v.Ref, err = construct(n_AnimationEvent, args...)
 	return
+}
+
+// CSSKeyframeRule is documented at https://developer.mozilla.org/docs/Web/API/CSSKeyframeRule.
+type CSSKeyframeRule struct{ CSSRule }
+
+func (*CSSKeyframeRule) ctor() *core.Name { return n_CSSKeyframeRule }
+
+// KeyText: attribute CSSOMString keyText
+func (o CSSKeyframeRule) KeyText() string { return getString(o.Ref, n_keyText) }
+
+// SetKeyText sets keyText.
+func (o CSSKeyframeRule) SetKeyText(v string) error { return o.Ref.SetString(n_keyText, v) }
+
+// Style: readonly attribute CSSStyleProperties style
+func (o CSSKeyframeRule) Style() (v CSSStyleProperties) {
+	v.Ref = getOwned(o.Ref, n_style)
+	return
+}
+
+// CSSKeyframesRule is documented at https://developer.mozilla.org/docs/Web/API/CSSKeyframesRule.
+type CSSKeyframesRule struct{ CSSRule }
+
+func (*CSSKeyframesRule) ctor() *core.Name { return n_CSSKeyframesRule }
+
+// Name: attribute CSSOMString name
+func (o CSSKeyframesRule) Name() string { return getString(o.Ref, n_name) }
+
+// SetName sets name.
+func (o CSSKeyframesRule) SetName(v string) error { return o.Ref.SetString(n_name, v) }
+
+// CSSRules: readonly attribute CSSRuleList cssRules
+func (o CSSKeyframesRule) CSSRules() (v CSSRuleList) {
+	v.Ref = getOwned(o.Ref, n_cssRules)
+	return
+}
+
+// Length: readonly attribute unsigned long length
+func (o CSSKeyframesRule) Length() int { return int(getFloat(o.Ref, n_length)) }
+
+// AppendRule: undefined appendRule(CSSOMString rule)
+func (o CSSKeyframesRule) AppendRule(rule string) error {
+	return o.Ref.Call(n_appendRule, core.String(rule))
+}
+
+// DeleteRule: undefined deleteRule(CSSOMString select)
+func (o CSSKeyframesRule) DeleteRule(select_ string) error {
+	return o.Ref.Call(n_deleteRule, core.String(select_))
+}
+
+// FindRule: CSSKeyframeRule? findRule(CSSOMString select)
+func (o CSSKeyframesRule) FindRule(select_ string) (v CSSKeyframeRule, err error) {
+	v.Ref, err = o.Ref.CallRef(n_findRule, core.String(select_))
+	return
+}
+
+// All iterates over the items. The items belong to it,
+// and are released with it.
+func (o CSSKeyframesRule) All() iter.Seq2[int, CSSKeyframeRule] {
+	return all(o.Ref, to[CSSKeyframeRule])
 }

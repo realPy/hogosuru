@@ -94,6 +94,14 @@ func jsListen(r, name, cb, flags uint32)
 //go:wasmimport hogosuru func
 func jsFunc(out, cb uint32)
 
+//go:wasmimport hogosuru result
+//go:noescape
+func jsResult(arg unsafe.Pointer)
+
+//go:wasmimport hogosuru define
+//go:noescape
+func jsDefine(name string, attrs unsafe.Pointer, cb uint32)
+
 //go:wasmimport hogosuru then
 func jsThen(r, cb uint32)
 

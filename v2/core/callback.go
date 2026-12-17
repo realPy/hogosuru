@@ -2,6 +2,8 @@
 
 package core
 
+import "unsafe"
+
 type callback func(arg Ref, rejected bool)
 
 var (
@@ -70,10 +72,114 @@ type Func struct {
 // NewFunc returns a JavaScript function calling f with its first argument, only
 // valid during the call. It returns undefined to JavaScript.
 func NewFunc(f func(arg Ref)) Func {
-	id := register(func(a Ref, _ bool) { f(a) })
+	return NewCallback(func(args []Ref) Arg {
+		if len(args) == 0 {
+			f(Null)
+		} else {
+			f(args[0])
+		}
+		return Arg{}
+	})
+}
+
+var nLength = N("length")
+
+// NewCallback returns a JavaScript function calling f with all its arguments,
+// only valid during the call, and returning its result.
+func NewCallback(f func(args []Ref) Arg) Func {
+	id := register(func(list Ref, _ bool) {
+		v := f(arguments(list))
+		if v.kind != 0 {
+			jsResult(unsafe.Pointer(&v))
+		}
+	})
 	out := alloc()
 	jsFunc(uint32(out), id)
 	return Func{out, id}
+}
+
+// arguments returns the items of an array, belonging to it.
+func arguments(list Ref) []Ref {
+	n, _ := list.GetInt(nLength)
+	args := make([]Ref, n)
+	for i := range args {
+		args[i], _ = list.AtOwned(i)
+	}
+	return args
+}
+
+// NewPromise returns a JavaScript promise, settled with the result of f, which
+// runs in a goroutine and may wait. The scope is closed after that: it may own
+// the result.
+func NewPromise(f func(s *Scope) (Arg, error)) (Ref, error) {
+	ctor, err := Global.GetOwned(nPromise)
+	if err != nil {
+		return Null, err
+	}
+	var resolve, reject Ref
+	fn := NewCallback(func(args []Ref) Arg {
+		resolve, _ = args[0].Dup()
+		reject, _ = args[1].Dup()
+		return Arg{}
+	})
+	defer fn.Release()
+	p, err := ctor.New(fn.Ref.Arg())
+	if err != nil {
+		return Null, err
+	}
+	go func() {
+		var s Scope
+		defer s.Close()
+		v, err := f(&s)
+		settle := resolve
+		if err != nil {
+			settle = reject
+			e, _ := newError(err.Error())
+			defer e.Release()
+			v = e.Arg()
+		}
+		r, _ := settle.Invoke(v)
+		r.Release()
+		resolve.Release()
+		reject.Release()
+	}()
+	return p, nil
+}
+
+var (
+	nPromise = N("Promise")
+	nError   = N("Error")
+)
+
+func newError(message string) (Ref, error) {
+	ctor, err := Global.GetOwned(nError)
+	if err != nil {
+		return Null, err
+	}
+	return ctor.New(String(message))
+}
+
+// DefineElement declares a custom element. f receives its events: "connected",
+// "disconnected" and "attribute", the last one with the name and the new value
+// of one of attrs. The element is only valid during the call. It is for ever:
+// browsers do not allow to undefine an element. See package ui.
+func DefineElement(name string, attrs []string, f func(event string, element, attr, value Ref)) error {
+	list := make([]Arg, len(attrs))
+	for i, a := range attrs {
+		list[i] = String(a)
+	}
+	id := register(func(v Ref, _ bool) {
+		args := append(arguments(v), Null, Null)
+		event, _ := args[0].Text()
+		f(event, args[1], args[2], args[3])
+	})
+	arg := Array(list...)
+	jsDefine(name, unsafe.Pointer(&arg), id)
+	if err := check(); err != nil {
+		delete(callbacks, id)
+		return err
+	}
+	return nil
 }
 
 // Release frees the function. JavaScript may still call it, without effect.

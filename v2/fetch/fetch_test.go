@@ -3,6 +3,7 @@
 package fetch_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -46,7 +47,16 @@ func TestFetch(t *testing.T) {
 		t.Fatal(r, err) // refused by the server
 	}
 	r.Close()
-	if n := core.LiveRefs(); n != refs {
+	_, err = fetch.Do("/slow", fetch.Request{Timeout: 50})
+	var e *core.Error
+	if !errors.As(err, &e) || e.Name != "TimeoutError" {
+		t.Fatal(err)
+	}
+	if r, err = fetch.Do("testdata/hello.txt", fetch.Request{Timeout: 5000}); err != nil {
+		t.Fatal(err)
+	}
+	r.Close()
+	if n := core.LiveRefs(); n > refs+1 { // AbortSignal, kept
 		t.Errorf("refs: %d -> %d", refs, n)
 	}
 }

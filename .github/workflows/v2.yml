@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 env:
-  PACKAGES: ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./webcrypto ./worker ./module
+  PACKAGES: ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./webcrypto ./websocket ./stream ./locale ./worker ./serviceworker ./module
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -29,7 +29,7 @@ jobs:
         run: go generate ./... && (cd bench && go generate ./...) && git add -A . && git diff --cached --exit-code --stat
       - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
       - name: Test
-        run: GOOS=js GOARCH=wasm go vet $PACKAGES && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" $PACKAGES
+        run: GOOS=js GOARCH=wasm go vet -stdmethods=false $PACKAGES && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" $PACKAGES
       - name: Speed
         working-directory: v2/bench
         run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4 && GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun" ./list

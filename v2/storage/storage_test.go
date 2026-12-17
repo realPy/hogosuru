@@ -98,6 +98,28 @@ func TestStorage(t *testing.T) {
 			t.Errorf("%s: %d records", index, len(list))
 		}
 	}
+	for want, f := range map[int]func() (storage.Range, error){
+		2: func() (storage.Range, error) { return storage.AtLeast(core.Int(2)) },
+		1: func() (storage.Range, error) { return storage.AtMost(core.Int(1)) },
+		3: func() (storage.Range, error) { return storage.Between(core.Int(1), core.Int(3)) },
+	} {
+		r, err := f()
+		ok(t, err)
+		list, err := table.Range(r)
+		ok(t, err)
+		r.Release()
+		if len(list) != want {
+			t.Errorf("range: %d records, want %d", len(list), want)
+		}
+	}
+	prefix, err := storage.Prefix("b")
+	ok(t, err)
+	blue, err := table.Where("bycolor", prefix.Arg())
+	ok(t, err)
+	prefix.Release()
+	if len(blue) != 1 || blue[0].Color != "blue" {
+		t.Errorf("prefix: %+v", blue)
+	}
 	q.Size = 9
 	ok(t, table.Put(q))
 	ok(t, table.Delete(core.Int(1)))
@@ -120,7 +142,7 @@ func TestStorage(t *testing.T) {
 	}
 	ok(t, users.Clear())
 	db.Close()
-	if n := core.LiveRefs(); n > refs {
+	if n := core.LiveRefs(); n > refs+1 { // IDBKeyRange, kept
 		t.Errorf("leak: %d refs -> %d", refs, n)
 	}
 	ok(t, storage.Delete("test"))

@@ -33,6 +33,15 @@ var (
 type child struct {
 	n *Name
 	r Ref
+	f func() // instead of r
+}
+
+func (c child) release() {
+	if c.f != nil {
+		c.f()
+		return
+	}
+	c.r.Release()
 }
 
 func alloc() Ref {
@@ -89,7 +98,7 @@ func (r Ref) Release() {
 	if recycle(r) {
 		jsRelease(uint32(r))
 		for _, c := range disown(r) {
-			c.r.Release()
+			c.release()
 		}
 	}
 }
@@ -116,7 +125,7 @@ func (r Ref) GetOwned(n *Name) (Ref, error) {
 	out := alloc()
 	switch jsGetOwned(uint32(out), uint32(r), n.get(), uint32(prev)) {
 	case 1:
-		children[r] = append(list, child{n, out})
+		children[r] = append(list, child{n, out, nil})
 		return out, nil
 	case 2:
 		recycle(out)
@@ -126,11 +135,14 @@ func (r Ref) GetOwned(n *Name) (Ref, error) {
 	return Null, check()
 }
 
+// OnRelease calls f when r is released.
+func (r Ref) OnRelease(f func()) { children[r] = append(children[r], child{f: f}) }
+
 // AtOwned is At, except that the result belongs to r: it is released with it.
 func (r Ref) AtOwned(i int) (Ref, error) {
 	v, err := r.At(i)
 	if v != Null {
-		children[r] = append(children[r], child{nil, v})
+		children[r] = append(children[r], child{nil, v, nil})
 	}
 	return v, err
 }
@@ -186,6 +198,7 @@ const (
 	kindArray
 	kindName
 	kindObject
+	kindFloats
 )
 
 // Arg converts r to an argument.
@@ -213,6 +226,11 @@ func String(s string) Arg {
 // Bytes returns a Uint8Array argument holding a copy of b.
 func Bytes(b []byte) Arg {
 	return Arg{kind: kindBytes, n: uint32(len(b)), ptr: unsafe.Pointer(unsafe.SliceData(b))}
+}
+
+// Float32s returns a Float32Array argument holding a copy of f.
+func Float32s(f []float32) Arg {
+	return Arg{kind: kindFloats, n: uint32(len(f)), ptr: unsafe.Pointer(unsafe.SliceData(f))}
 }
 
 // Array returns an array argument.

@@ -6,14 +6,89 @@ package dom
 
 import "github.com/realPy/hogosuru/v2/core"
 
-// EventInit is a set of options. A zero field takes the default value.
-type EventInit struct {
-	Bubbles    bool // boolean = false
-	Cancelable bool // boolean = false
-	Composed   bool // boolean = false
+// AlignSetting is an enumeration.
+type AlignSetting string
+
+const (
+	AlignSettingStart  AlignSetting = "start"
+	AlignSettingCenter AlignSetting = "center"
+	AlignSettingEnd    AlignSetting = "end"
+	AlignSettingLeft   AlignSetting = "left"
+	AlignSettingRight  AlignSetting = "right"
+)
+
+// AllAcceptedCredentialsOptions is a set of options. A zero field takes the default value.
+type AllAcceptedCredentialsOptions struct {
+	RpID                     string   // required DOMString
+	UserID                   string   // required Base64URLString
+	AllAcceptedCredentialIDs []string // required sequence<Base64URLString>
 }
 
-func (d EventInit) arg() core.Arg {
+func (d AllAcceptedCredentialsOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_rpId, core.String(d.RpID))
+	f.Add(n_userId, core.String(d.UserID))
+	f.Add(n_allAcceptedCredentialIds, listArg(d.AllAcceptedCredentialIDs, func(v string) core.Arg { return core.String(v) }))
+	return f.Arg()
+}
+
+// AlphaOption is an enumeration.
+type AlphaOption string
+
+const (
+	AlphaOptionKeep    AlphaOption = "keep"
+	AlphaOptionDiscard AlphaOption = "discard"
+)
+
+// AnalyserOptions is a set of options. A zero field takes the default value.
+type AnalyserOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	FftSize               *int                  // unsigned long = 2048
+	MaxDecibels           *float64              // double = -30
+	MinDecibels           *float64              // double = -100
+	SmoothingTimeConstant *float64              // double = 0.8
+}
+
+func (d AnalyserOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.FftSize != nil {
+		f.Add(n_fftSize, core.Int(*d.FftSize))
+	}
+	if d.MaxDecibels != nil {
+		f.Add(n_maxDecibels, core.Float(*d.MaxDecibels))
+	}
+	if d.MinDecibels != nil {
+		f.Add(n_minDecibels, core.Float(*d.MinDecibels))
+	}
+	if d.SmoothingTimeConstant != nil {
+		f.Add(n_smoothingTimeConstant, core.Float(*d.SmoothingTimeConstant))
+	}
+	return f.Arg()
+}
+
+// AnimationEventInit is a set of options. A zero field takes the default value.
+type AnimationEventInit struct {
+	Bubbles       bool         // boolean = false
+	Cancelable    bool         // boolean = false
+	Composed      bool         // boolean = false
+	AnimationName string       // CSSOMString = ""
+	ElapsedTime   float64      // double = 0.0
+	PseudoElement string       // CSSOMString = ""
+	Animation     CSSAnimation // CSSAnimation? = null
+}
+
+func (d AnimationEventInit) arg() core.Arg {
 	var f core.Fields
 	if d.Bubbles {
 		f.Add(n_bubbles, core.Bool(d.Bubbles))
@@ -24,18 +99,1029 @@ func (d EventInit) arg() core.Arg {
 	if d.Composed {
 		f.Add(n_composed, core.Bool(d.Composed))
 	}
+	if d.AnimationName != "" {
+		f.Add(n_animationName, core.String(d.AnimationName))
+	}
+	if d.ElapsedTime != 0 {
+		f.Add(n_elapsedTime, core.Float(d.ElapsedTime))
+	}
+	if d.PseudoElement != "" {
+		f.Add(n_pseudoElement, core.String(d.PseudoElement))
+	}
+	if !d.Animation.IsNull() {
+		f.Add(n_animation, argOf(d.Animation))
+	}
 	return f.Arg()
 }
 
-// CustomEventInit is a set of options. A zero field takes the default value.
-type CustomEventInit struct {
+// AnimationPlayState is an enumeration.
+type AnimationPlayState string
+
+const (
+	AnimationPlayStateIdle     AnimationPlayState = "idle"
+	AnimationPlayStateRunning  AnimationPlayState = "running"
+	AnimationPlayStatePaused   AnimationPlayState = "paused"
+	AnimationPlayStateFinished AnimationPlayState = "finished"
+)
+
+// AnimationPlaybackEventInit is a set of options. A zero field takes the default value.
+type AnimationPlaybackEventInit struct {
+	Bubbles      bool     // boolean = false
+	Cancelable   bool     // boolean = false
+	Composed     bool     // boolean = false
+	CurrentTime  core.Arg // CSSNumberish? = null
+	TimelineTime core.Arg // CSSNumberish? = null
+}
+
+func (d AnimationPlaybackEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.CurrentTime != (core.Arg{}) {
+		f.Add(n_currentTime, d.CurrentTime)
+	}
+	if d.TimelineTime != (core.Arg{}) {
+		f.Add(n_timelineTime, d.TimelineTime)
+	}
+	return f.Arg()
+}
+
+// AnimationReplaceState is an enumeration.
+type AnimationReplaceState string
+
+const (
+	AnimationReplaceStateActive    AnimationReplaceState = "active"
+	AnimationReplaceStateRemoved   AnimationReplaceState = "removed"
+	AnimationReplaceStatePersisted AnimationReplaceState = "persisted"
+)
+
+// AppendMode is an enumeration.
+type AppendMode string
+
+const (
+	AppendModeSegments AppendMode = "segments"
+	AppendModeSequence AppendMode = "sequence"
+)
+
+// AssignedNodesOptions is a set of options. A zero field takes the default value.
+type AssignedNodesOptions struct {
+	Flatten bool // boolean = false
+}
+
+func (d AssignedNodesOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Flatten {
+		f.Add(n_flatten, core.Bool(d.Flatten))
+	}
+	return f.Arg()
+}
+
+// AudioBufferOptions is a set of options. A zero field takes the default value.
+type AudioBufferOptions struct {
+	NumberOfChannels *int    // unsigned long = 1
+	Length           int     // required unsigned long
+	SampleRate       float64 // required float
+}
+
+func (d AudioBufferOptions) arg() core.Arg {
+	var f core.Fields
+	if d.NumberOfChannels != nil {
+		f.Add(n_numberOfChannels, core.Int(*d.NumberOfChannels))
+	}
+	f.Add(n_length, core.Int(d.Length))
+	f.Add(n_sampleRate, core.Float(d.SampleRate))
+	return f.Arg()
+}
+
+// AudioBufferSourceOptions is a set of options. A zero field takes the default value.
+type AudioBufferSourceOptions struct {
+	Buffer       AudioBuffer // AudioBuffer?
+	Detune       float64     // float = 0
+	Loop         bool        // boolean = false
+	LoopEnd      float64     // double = 0
+	LoopStart    float64     // double = 0
+	PlaybackRate *float64    // float = 1
+}
+
+func (d AudioBufferSourceOptions) arg() core.Arg {
+	var f core.Fields
+	if !d.Buffer.IsNull() {
+		f.Add(n_buffer, argOf(d.Buffer))
+	}
+	if d.Detune != 0 {
+		f.Add(n_detune, core.Float(d.Detune))
+	}
+	if d.Loop {
+		f.Add(n_loop, core.Bool(d.Loop))
+	}
+	if d.LoopEnd != 0 {
+		f.Add(n_loopEnd, core.Float(d.LoopEnd))
+	}
+	if d.LoopStart != 0 {
+		f.Add(n_loopStart, core.Float(d.LoopStart))
+	}
+	if d.PlaybackRate != nil {
+		f.Add(n_playbackRate, core.Float(*d.PlaybackRate))
+	}
+	return f.Arg()
+}
+
+// AudioConfiguration is a set of options. A zero field takes the default value.
+type AudioConfiguration struct {
+	ContentType      string // required DOMString
+	Channels         string // DOMString
+	Bitrate          *int64 // unsigned long long
+	Samplerate       *int   // unsigned long
+	SpatialRendering *bool  // boolean
+}
+
+func (d AudioConfiguration) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_contentType, core.String(d.ContentType))
+	if d.Channels != "" {
+		f.Add(n_channels, core.String(d.Channels))
+	}
+	if d.Bitrate != nil {
+		f.Add(n_bitrate, core.Float(float64(*d.Bitrate)))
+	}
+	if d.Samplerate != nil {
+		f.Add(n_samplerate, core.Int(*d.Samplerate))
+	}
+	if d.SpatialRendering != nil {
+		f.Add(n_spatialRendering, core.Bool(*d.SpatialRendering))
+	}
+	return f.Arg()
+}
+
+func (d *AudioConfiguration) decode(r core.Ref) (err error) {
+	if d.ContentType, err = read(r, n_contentType, toString); err != nil {
+		return err
+	}
+	if d.Channels, err = read(r, n_channels, toString); err != nil {
+		return err
+	}
+	if d.Bitrate, err = readPointer(r, n_bitrate, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.Samplerate, err = readPointer(r, n_samplerate, toNumber[int]); err != nil {
+		return err
+	}
+	if d.SpatialRendering, err = readPointer(r, n_spatialRendering, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AudioContextOptions is a set of options. A zero field takes the default value.
+type AudioContextOptions struct {
+	LatencyHint    core.Arg          // (AudioContextLatencyCategory or double) = "interactive"
+	SampleRate     *float64          // float
+	SinkID         *AudioSinkOptions // (DOMString or AudioSinkOptions)
+	RenderSizeHint core.Arg          // (AudioContextRenderSizeCategory or unsigned long) = "default"
+}
+
+func (d AudioContextOptions) arg() core.Arg {
+	var f core.Fields
+	if d.LatencyHint != (core.Arg{}) {
+		f.Add(n_latencyHint, d.LatencyHint)
+	}
+	if d.SampleRate != nil {
+		f.Add(n_sampleRate, core.Float(*d.SampleRate))
+	}
+	if d.SinkID != nil {
+		f.Add(n_sinkId, d.SinkID.arg())
+	}
+	if d.RenderSizeHint != (core.Arg{}) {
+		f.Add(n_renderSizeHint, d.RenderSizeHint)
+	}
+	return f.Arg()
+}
+
+// AudioContextState is an enumeration.
+type AudioContextState string
+
+const (
+	AudioContextStateSuspended   AudioContextState = "suspended"
+	AudioContextStateRunning     AudioContextState = "running"
+	AudioContextStateClosed      AudioContextState = "closed"
+	AudioContextStateInterrupted AudioContextState = "interrupted"
+)
+
+// AudioDataCopyToOptions is a set of options. A zero field takes the default value.
+type AudioDataCopyToOptions struct {
+	PlaneIndex  int               // required unsigned long
+	FrameOffset int               // unsigned long = 0
+	FrameCount  *int              // unsigned long
+	Format      AudioSampleFormat // AudioSampleFormat
+}
+
+func (d AudioDataCopyToOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_planeIndex, core.Int(d.PlaneIndex))
+	if d.FrameOffset != 0 {
+		f.Add(n_frameOffset, core.Int(d.FrameOffset))
+	}
+	if d.FrameCount != nil {
+		f.Add(n_frameCount, core.Int(*d.FrameCount))
+	}
+	if d.Format != "" {
+		f.Add(n_format, enumArg(d.Format))
+	}
+	return f.Arg()
+}
+
+// AudioDataInit is a set of options. A zero field takes the default value.
+type AudioDataInit struct {
+	Format           AudioSampleFormat // required AudioSampleFormat
+	SampleRate       float64           // required float
+	NumberOfFrames   int               // required unsigned long
+	NumberOfChannels int               // required unsigned long
+	Timestamp        int64             // required long long
+	Data             []byte            // required AllowSharedBufferSource
+	Transfer         [][]byte          // sequence<ArrayBuffer> = []
+}
+
+func (d AudioDataInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_format, enumArg(d.Format))
+	f.Add(n_sampleRate, core.Float(d.SampleRate))
+	f.Add(n_numberOfFrames, core.Int(d.NumberOfFrames))
+	f.Add(n_numberOfChannels, core.Int(d.NumberOfChannels))
+	f.Add(n_timestamp, core.Float(float64(d.Timestamp)))
+	f.Add(n_data, core.Bytes(d.Data))
+	if d.Transfer != nil {
+		f.Add(n_transfer, listArg(d.Transfer, func(v []byte) core.Arg { return core.Bytes(v) }))
+	}
+	return f.Arg()
+}
+
+// AudioDecoderConfig is a set of options. A zero field takes the default value.
+type AudioDecoderConfig struct {
+	Codec            string // required DOMString
+	SampleRate       int    // required unsigned long
+	NumberOfChannels int    // required unsigned long
+	Description      []byte // AllowSharedBufferSource
+}
+
+func (d AudioDecoderConfig) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_codec, core.String(d.Codec))
+	f.Add(n_sampleRate, core.Int(d.SampleRate))
+	f.Add(n_numberOfChannels, core.Int(d.NumberOfChannels))
+	if d.Description != nil {
+		f.Add(n_description, core.Bytes(d.Description))
+	}
+	return f.Arg()
+}
+
+func (d *AudioDecoderConfig) decode(r core.Ref) (err error) {
+	if d.Codec, err = read(r, n_codec, toString); err != nil {
+		return err
+	}
+	if d.SampleRate, err = read(r, n_sampleRate, toNumber[int]); err != nil {
+		return err
+	}
+	if d.NumberOfChannels, err = read(r, n_numberOfChannels, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Description, err = read(r, n_description, toBytes); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AudioDecoderInit is a set of options. A zero field takes the default value.
+type AudioDecoderInit struct {
+	Output func(output AudioData)   // required AudioDataOutputCallback
+	Error  func(error DOMException) // required WebCodecsErrorCallback
+}
+
+func (d AudioDecoderInit) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	f.Add(n_output, fn.arg(d.Output == nil, func(a []core.Ref) core.Arg {
+		d.Output(argAt(a, 0, to[AudioData]))
+		return core.Arg{}
+	}))
+	f.Add(n_error, fn.arg(d.Error == nil, func(a []core.Ref) core.Arg {
+		d.Error(argAt(a, 0, to[DOMException]))
+		return core.Arg{}
+	}))
+	return f.Arg()
+}
+
+// AudioDecoderSupport is a set of options. A zero field takes the default value.
+type AudioDecoderSupport struct {
+	Supported *bool               // boolean
+	Config    *AudioDecoderConfig // AudioDecoderConfig
+}
+
+func (d AudioDecoderSupport) arg() core.Arg {
+	var f core.Fields
+	if d.Supported != nil {
+		f.Add(n_supported, core.Bool(*d.Supported))
+	}
+	if d.Config != nil {
+		f.Add(n_config, d.Config.arg())
+	}
+	return f.Arg()
+}
+
+func (d *AudioDecoderSupport) decode(r core.Ref) (err error) {
+	if d.Supported, err = readPointer(r, n_supported, toBool); err != nil {
+		return err
+	}
+	if d.Config, err = readPointer(r, n_config, toDict[AudioDecoderConfig]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AudioEncoderConfig is a set of options. A zero field takes the default value.
+type AudioEncoderConfig struct {
+	Codec            string      // required DOMString
+	SampleRate       int         // required unsigned long
+	NumberOfChannels int         // required unsigned long
+	Bitrate          *int64      // unsigned long long
+	BitrateMode      BitrateMode // BitrateMode = "variable"
+}
+
+func (d AudioEncoderConfig) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_codec, core.String(d.Codec))
+	f.Add(n_sampleRate, core.Int(d.SampleRate))
+	f.Add(n_numberOfChannels, core.Int(d.NumberOfChannels))
+	if d.Bitrate != nil {
+		f.Add(n_bitrate, core.Float(float64(*d.Bitrate)))
+	}
+	if d.BitrateMode != "" {
+		f.Add(n_bitrateMode, enumArg(d.BitrateMode))
+	}
+	return f.Arg()
+}
+
+func (d *AudioEncoderConfig) decode(r core.Ref) (err error) {
+	if d.Codec, err = read(r, n_codec, toString); err != nil {
+		return err
+	}
+	if d.SampleRate, err = read(r, n_sampleRate, toNumber[int]); err != nil {
+		return err
+	}
+	if d.NumberOfChannels, err = read(r, n_numberOfChannels, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Bitrate, err = readPointer(r, n_bitrate, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BitrateMode, err = read(r, n_bitrateMode, toEnum[BitrateMode]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AudioEncoderInit is a set of options. A zero field takes the default value.
+type AudioEncoderInit struct {
+	Output func(output EncodedAudioChunk, metadata EncodedAudioChunkMetadata) // required EncodedAudioChunkOutputCallback
+	Error  func(error DOMException)                                           // required WebCodecsErrorCallback
+}
+
+func (d AudioEncoderInit) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	f.Add(n_output, fn.arg(d.Output == nil, func(a []core.Ref) core.Arg {
+		d.Output(argAt(a, 0, to[EncodedAudioChunk]), argAt(a, 1, toDict[EncodedAudioChunkMetadata]))
+		return core.Arg{}
+	}))
+	f.Add(n_error, fn.arg(d.Error == nil, func(a []core.Ref) core.Arg {
+		d.Error(argAt(a, 0, to[DOMException]))
+		return core.Arg{}
+	}))
+	return f.Arg()
+}
+
+// AudioEncoderSupport is a set of options. A zero field takes the default value.
+type AudioEncoderSupport struct {
+	Supported *bool               // boolean
+	Config    *AudioEncoderConfig // AudioEncoderConfig
+}
+
+func (d AudioEncoderSupport) arg() core.Arg {
+	var f core.Fields
+	if d.Supported != nil {
+		f.Add(n_supported, core.Bool(*d.Supported))
+	}
+	if d.Config != nil {
+		f.Add(n_config, d.Config.arg())
+	}
+	return f.Arg()
+}
+
+func (d *AudioEncoderSupport) decode(r core.Ref) (err error) {
+	if d.Supported, err = readPointer(r, n_supported, toBool); err != nil {
+		return err
+	}
+	if d.Config, err = readPointer(r, n_config, toDict[AudioEncoderConfig]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AudioNodeOptions is a set of options. A zero field takes the default value.
+type AudioNodeOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+}
+
+func (d AudioNodeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	return f.Arg()
+}
+
+// AudioSampleFormat is an enumeration.
+type AudioSampleFormat string
+
+const (
+	AudioSampleFormatU8        AudioSampleFormat = "u8"
+	AudioSampleFormatS16       AudioSampleFormat = "s16"
+	AudioSampleFormatS32       AudioSampleFormat = "s32"
+	AudioSampleFormatF32       AudioSampleFormat = "f32"
+	AudioSampleFormatU8Planar  AudioSampleFormat = "u8-planar"
+	AudioSampleFormatS16Planar AudioSampleFormat = "s16-planar"
+	AudioSampleFormatS32Planar AudioSampleFormat = "s32-planar"
+	AudioSampleFormatF32Planar AudioSampleFormat = "f32-planar"
+)
+
+// AudioSinkOptions is a set of options. A zero field takes the default value.
+type AudioSinkOptions struct {
+	Type AudioSinkType // required AudioSinkType
+}
+
+func (d AudioSinkOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_type, enumArg(d.Type))
+	return f.Arg()
+}
+
+// AudioSinkType is an enumeration.
+type AudioSinkType string
+
+const (
+	AudioSinkTypeNone AudioSinkType = "none"
+)
+
+// AudioTimestamp is a set of options. A zero field takes the default value.
+type AudioTimestamp struct {
+	ContextTime     *float64 // double
+	PerformanceTime *float64 // DOMHighResTimeStamp
+}
+
+func (d AudioTimestamp) arg() core.Arg {
+	var f core.Fields
+	if d.ContextTime != nil {
+		f.Add(n_contextTime, core.Float(*d.ContextTime))
+	}
+	if d.PerformanceTime != nil {
+		f.Add(n_performanceTime, core.Float(*d.PerformanceTime))
+	}
+	return f.Arg()
+}
+
+func (d *AudioTimestamp) decode(r core.Ref) (err error) {
+	if d.ContextTime, err = readPointer(r, n_contextTime, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.PerformanceTime, err = readPointer(r, n_performanceTime, toNumber[float64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AudioWorkletNodeOptions is a set of options. A zero field takes the default value.
+type AudioWorkletNodeOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	NumberOfInputs        *int                  // unsigned long = 1
+	NumberOfOutputs       *int                  // unsigned long = 1
+	OutputChannelCount    []int                 // sequence<unsigned long>
+	ParameterData         map[string]float64    // record<DOMString, double>
+	ProcessorOptions      core.Arg              // object
+}
+
+func (d AudioWorkletNodeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.NumberOfInputs != nil {
+		f.Add(n_numberOfInputs, core.Int(*d.NumberOfInputs))
+	}
+	if d.NumberOfOutputs != nil {
+		f.Add(n_numberOfOutputs, core.Int(*d.NumberOfOutputs))
+	}
+	if d.OutputChannelCount != nil {
+		f.Add(n_outputChannelCount, listArg(d.OutputChannelCount, func(v int) core.Arg { return core.Int(v) }))
+	}
+	if d.ParameterData != nil {
+		f.Add(n_parameterData, recordArg(d.ParameterData, func(v float64) core.Arg { return core.Float(v) }))
+	}
+	if d.ProcessorOptions != (core.Arg{}) {
+		f.Add(n_processorOptions, d.ProcessorOptions)
+	}
+	return f.Arg()
+}
+
+// AuthenticationExtensionsClientInputs is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsClientInputs struct {
+	Appid                string                                   // DOMString
+	AppidExclude         string                                   // DOMString
+	CredProps            *bool                                    // boolean
+	Prf                  *AuthenticationExtensionsPRFInputs       // AuthenticationExtensionsPRFInputs
+	LargeBlob            *AuthenticationExtensionsLargeBlobInputs // AuthenticationExtensionsLargeBlobInputs
+	RemoteClientDataJSON string                                   // DOMString
+}
+
+func (d AuthenticationExtensionsClientInputs) arg() core.Arg {
+	var f core.Fields
+	if d.Appid != "" {
+		f.Add(n_appid, core.String(d.Appid))
+	}
+	if d.AppidExclude != "" {
+		f.Add(n_appidExclude, core.String(d.AppidExclude))
+	}
+	if d.CredProps != nil {
+		f.Add(n_credProps, core.Bool(*d.CredProps))
+	}
+	if d.Prf != nil {
+		f.Add(n_prf, d.Prf.arg())
+	}
+	if d.LargeBlob != nil {
+		f.Add(n_largeBlob, d.LargeBlob.arg())
+	}
+	if d.RemoteClientDataJSON != "" {
+		f.Add(n_remoteClientDataJSON, core.String(d.RemoteClientDataJSON))
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticationExtensionsClientInputs) decode(r core.Ref) (err error) {
+	if d.Appid, err = read(r, n_appid, toString); err != nil {
+		return err
+	}
+	if d.AppidExclude, err = read(r, n_appidExclude, toString); err != nil {
+		return err
+	}
+	if d.CredProps, err = readPointer(r, n_credProps, toBool); err != nil {
+		return err
+	}
+	if d.Prf, err = readPointer(r, n_prf, toDict[AuthenticationExtensionsPRFInputs]); err != nil {
+		return err
+	}
+	if d.LargeBlob, err = readPointer(r, n_largeBlob, toDict[AuthenticationExtensionsLargeBlobInputs]); err != nil {
+		return err
+	}
+	if d.RemoteClientDataJSON, err = read(r, n_remoteClientDataJSON, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AuthenticationExtensionsClientInputsJSON is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsClientInputsJSON struct {
+	Appid                string                                       // DOMString
+	AppidExclude         string                                       // DOMString
+	CredProps            *bool                                        // boolean
+	Prf                  *AuthenticationExtensionsPRFInputsJSON       // AuthenticationExtensionsPRFInputsJSON
+	LargeBlob            *AuthenticationExtensionsLargeBlobInputsJSON // AuthenticationExtensionsLargeBlobInputsJSON
+	RemoteClientDataJSON string                                       // DOMString
+}
+
+func (d AuthenticationExtensionsClientInputsJSON) arg() core.Arg {
+	var f core.Fields
+	if d.Appid != "" {
+		f.Add(n_appid, core.String(d.Appid))
+	}
+	if d.AppidExclude != "" {
+		f.Add(n_appidExclude, core.String(d.AppidExclude))
+	}
+	if d.CredProps != nil {
+		f.Add(n_credProps, core.Bool(*d.CredProps))
+	}
+	if d.Prf != nil {
+		f.Add(n_prf, d.Prf.arg())
+	}
+	if d.LargeBlob != nil {
+		f.Add(n_largeBlob, d.LargeBlob.arg())
+	}
+	if d.RemoteClientDataJSON != "" {
+		f.Add(n_remoteClientDataJSON, core.String(d.RemoteClientDataJSON))
+	}
+	return f.Arg()
+}
+
+// AuthenticationExtensionsClientOutputs is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsClientOutputs struct {
+	Appid                *bool                                     // boolean
+	AppidExclude         *bool                                     // boolean
+	CredProps            *CredentialPropertiesOutput               // CredentialPropertiesOutput
+	Prf                  *AuthenticationExtensionsPRFOutputs       // AuthenticationExtensionsPRFOutputs
+	LargeBlob            *AuthenticationExtensionsLargeBlobOutputs // AuthenticationExtensionsLargeBlobOutputs
+	RemoteClientDataJSON *bool                                     // boolean
+}
+
+func (d AuthenticationExtensionsClientOutputs) arg() core.Arg {
+	var f core.Fields
+	if d.Appid != nil {
+		f.Add(n_appid, core.Bool(*d.Appid))
+	}
+	if d.AppidExclude != nil {
+		f.Add(n_appidExclude, core.Bool(*d.AppidExclude))
+	}
+	if d.CredProps != nil {
+		f.Add(n_credProps, d.CredProps.arg())
+	}
+	if d.Prf != nil {
+		f.Add(n_prf, d.Prf.arg())
+	}
+	if d.LargeBlob != nil {
+		f.Add(n_largeBlob, d.LargeBlob.arg())
+	}
+	if d.RemoteClientDataJSON != nil {
+		f.Add(n_remoteClientDataJSON, core.Bool(*d.RemoteClientDataJSON))
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticationExtensionsClientOutputs) decode(r core.Ref) (err error) {
+	if d.Appid, err = readPointer(r, n_appid, toBool); err != nil {
+		return err
+	}
+	if d.AppidExclude, err = readPointer(r, n_appidExclude, toBool); err != nil {
+		return err
+	}
+	if d.CredProps, err = readPointer(r, n_credProps, toDict[CredentialPropertiesOutput]); err != nil {
+		return err
+	}
+	if d.Prf, err = readPointer(r, n_prf, toDict[AuthenticationExtensionsPRFOutputs]); err != nil {
+		return err
+	}
+	if d.LargeBlob, err = readPointer(r, n_largeBlob, toDict[AuthenticationExtensionsLargeBlobOutputs]); err != nil {
+		return err
+	}
+	if d.RemoteClientDataJSON, err = readPointer(r, n_remoteClientDataJSON, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AuthenticationExtensionsLargeBlobInputs is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsLargeBlobInputs struct {
+	Support string // DOMString
+	Read    *bool  // boolean
+	Write   []byte // BufferSource
+}
+
+func (d AuthenticationExtensionsLargeBlobInputs) arg() core.Arg {
+	var f core.Fields
+	if d.Support != "" {
+		f.Add(n_support, core.String(d.Support))
+	}
+	if d.Read != nil {
+		f.Add(n_read, core.Bool(*d.Read))
+	}
+	if d.Write != nil {
+		f.Add(n_write, core.Bytes(d.Write))
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticationExtensionsLargeBlobInputs) decode(r core.Ref) (err error) {
+	if d.Support, err = read(r, n_support, toString); err != nil {
+		return err
+	}
+	if d.Read, err = readPointer(r, n_read, toBool); err != nil {
+		return err
+	}
+	if d.Write, err = read(r, n_write, toBytes); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AuthenticationExtensionsLargeBlobInputsJSON is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsLargeBlobInputsJSON struct {
+	Support string // DOMString
+	Read    *bool  // boolean
+	Write   string // Base64URLString
+}
+
+func (d AuthenticationExtensionsLargeBlobInputsJSON) arg() core.Arg {
+	var f core.Fields
+	if d.Support != "" {
+		f.Add(n_support, core.String(d.Support))
+	}
+	if d.Read != nil {
+		f.Add(n_read, core.Bool(*d.Read))
+	}
+	if d.Write != "" {
+		f.Add(n_write, core.String(d.Write))
+	}
+	return f.Arg()
+}
+
+// AuthenticationExtensionsLargeBlobOutputs is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsLargeBlobOutputs struct {
+	Supported *bool  // boolean
+	Blob      []byte // ArrayBuffer
+	Written   *bool  // boolean
+}
+
+func (d AuthenticationExtensionsLargeBlobOutputs) arg() core.Arg {
+	var f core.Fields
+	if d.Supported != nil {
+		f.Add(n_supported, core.Bool(*d.Supported))
+	}
+	if d.Blob != nil {
+		f.Add(n_blob, core.Bytes(d.Blob))
+	}
+	if d.Written != nil {
+		f.Add(n_written, core.Bool(*d.Written))
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticationExtensionsLargeBlobOutputs) decode(r core.Ref) (err error) {
+	if d.Supported, err = readPointer(r, n_supported, toBool); err != nil {
+		return err
+	}
+	if d.Blob, err = read(r, n_blob, toBytes); err != nil {
+		return err
+	}
+	if d.Written, err = readPointer(r, n_written, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AuthenticationExtensionsPRFInputs is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsPRFInputs struct {
+	Eval             *AuthenticationExtensionsPRFValues           // AuthenticationExtensionsPRFValues
+	EvalByCredential map[string]AuthenticationExtensionsPRFValues // record<DOMString, AuthenticationExtensionsPRFValues>
+}
+
+func (d AuthenticationExtensionsPRFInputs) arg() core.Arg {
+	var f core.Fields
+	if d.Eval != nil {
+		f.Add(n_eval, d.Eval.arg())
+	}
+	if d.EvalByCredential != nil {
+		f.Add(n_evalByCredential, recordArg(d.EvalByCredential, func(v AuthenticationExtensionsPRFValues) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticationExtensionsPRFInputs) decode(r core.Ref) (err error) {
+	if d.Eval, err = readPointer(r, n_eval, toDict[AuthenticationExtensionsPRFValues]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AuthenticationExtensionsPRFInputsJSON is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsPRFInputsJSON struct {
+	Eval             *AuthenticationExtensionsPRFValuesJSON           // AuthenticationExtensionsPRFValuesJSON
+	EvalByCredential map[string]AuthenticationExtensionsPRFValuesJSON // record<DOMString, AuthenticationExtensionsPRFValuesJSON>
+}
+
+func (d AuthenticationExtensionsPRFInputsJSON) arg() core.Arg {
+	var f core.Fields
+	if d.Eval != nil {
+		f.Add(n_eval, d.Eval.arg())
+	}
+	if d.EvalByCredential != nil {
+		f.Add(n_evalByCredential, recordArg(d.EvalByCredential, func(v AuthenticationExtensionsPRFValuesJSON) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+// AuthenticationExtensionsPRFOutputs is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsPRFOutputs struct {
+	Enabled *bool                              // boolean
+	Results *AuthenticationExtensionsPRFValues // AuthenticationExtensionsPRFValues
+}
+
+func (d AuthenticationExtensionsPRFOutputs) arg() core.Arg {
+	var f core.Fields
+	if d.Enabled != nil {
+		f.Add(n_enabled, core.Bool(*d.Enabled))
+	}
+	if d.Results != nil {
+		f.Add(n_results, d.Results.arg())
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticationExtensionsPRFOutputs) decode(r core.Ref) (err error) {
+	if d.Enabled, err = readPointer(r, n_enabled, toBool); err != nil {
+		return err
+	}
+	if d.Results, err = readPointer(r, n_results, toDict[AuthenticationExtensionsPRFValues]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AuthenticationExtensionsPRFValues is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsPRFValues struct {
+	First  []byte // required BufferSource
+	Second []byte // BufferSource
+}
+
+func (d AuthenticationExtensionsPRFValues) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_first, core.Bytes(d.First))
+	if d.Second != nil {
+		f.Add(n_second, core.Bytes(d.Second))
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticationExtensionsPRFValues) decode(r core.Ref) (err error) {
+	if d.First, err = read(r, n_first, toBytes); err != nil {
+		return err
+	}
+	if d.Second, err = read(r, n_second, toBytes); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AuthenticationExtensionsPRFValuesJSON is a set of options. A zero field takes the default value.
+type AuthenticationExtensionsPRFValuesJSON struct {
+	First  string // required Base64URLString
+	Second string // Base64URLString
+}
+
+func (d AuthenticationExtensionsPRFValuesJSON) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_first, core.String(d.First))
+	if d.Second != "" {
+		f.Add(n_second, core.String(d.Second))
+	}
+	return f.Arg()
+}
+
+// AuthenticatorSelectionCriteria is a set of options. A zero field takes the default value.
+type AuthenticatorSelectionCriteria struct {
+	AuthenticatorAttachment string // DOMString
+	ResidentKey             string // DOMString
+	RequireResidentKey      bool   // boolean = false
+	UserVerification        string // DOMString = "preferred"
+}
+
+func (d AuthenticatorSelectionCriteria) arg() core.Arg {
+	var f core.Fields
+	if d.AuthenticatorAttachment != "" {
+		f.Add(n_authenticatorAttachment, core.String(d.AuthenticatorAttachment))
+	}
+	if d.ResidentKey != "" {
+		f.Add(n_residentKey, core.String(d.ResidentKey))
+	}
+	if d.RequireResidentKey {
+		f.Add(n_requireResidentKey, core.Bool(d.RequireResidentKey))
+	}
+	if d.UserVerification != "" {
+		f.Add(n_userVerification, core.String(d.UserVerification))
+	}
+	return f.Arg()
+}
+
+func (d *AuthenticatorSelectionCriteria) decode(r core.Ref) (err error) {
+	if d.AuthenticatorAttachment, err = read(r, n_authenticatorAttachment, toString); err != nil {
+		return err
+	}
+	if d.ResidentKey, err = read(r, n_residentKey, toString); err != nil {
+		return err
+	}
+	if d.RequireResidentKey, err = read(r, n_requireResidentKey, toBool); err != nil {
+		return err
+	}
+	if d.UserVerification, err = read(r, n_userVerification, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// AutomationRate is an enumeration.
+type AutomationRate string
+
+const (
+	AutomationRateARate AutomationRate = "a-rate"
+	AutomationRateKRate AutomationRate = "k-rate"
+)
+
+// BinaryType is an enumeration.
+type BinaryType string
+
+const (
+	BinaryTypeBlob        BinaryType = "blob"
+	BinaryTypeArraybuffer BinaryType = "arraybuffer"
+)
+
+// BiquadFilterOptions is a set of options. A zero field takes the default value.
+type BiquadFilterOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Type                  BiquadFilterType      // BiquadFilterType = "lowpass"
+	Q                     *float64              // float = 1
+	Detune                float64               // float = 0
+	Frequency             *float64              // float = 350
+	Gain                  float64               // float = 0
+}
+
+func (d BiquadFilterOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
+	}
+	if d.Q != nil {
+		f.Add(n_Q, core.Float(*d.Q))
+	}
+	if d.Detune != 0 {
+		f.Add(n_detune, core.Float(d.Detune))
+	}
+	if d.Frequency != nil {
+		f.Add(n_frequency, core.Float(*d.Frequency))
+	}
+	if d.Gain != 0 {
+		f.Add(n_gain, core.Float(d.Gain))
+	}
+	return f.Arg()
+}
+
+// BiquadFilterType is an enumeration.
+type BiquadFilterType string
+
+const (
+	BiquadFilterTypeLowpass   BiquadFilterType = "lowpass"
+	BiquadFilterTypeHighpass  BiquadFilterType = "highpass"
+	BiquadFilterTypeBandpass  BiquadFilterType = "bandpass"
+	BiquadFilterTypeLowshelf  BiquadFilterType = "lowshelf"
+	BiquadFilterTypeHighshelf BiquadFilterType = "highshelf"
+	BiquadFilterTypePeaking   BiquadFilterType = "peaking"
+	BiquadFilterTypeNotch     BiquadFilterType = "notch"
+	BiquadFilterTypeAllpass   BiquadFilterType = "allpass"
+)
+
+// BitrateMode is an enumeration.
+type BitrateMode string
+
+const (
+	BitrateModeConstant BitrateMode = "constant"
+	BitrateModeVariable BitrateMode = "variable"
+)
+
+// BlobEventInit is a set of options. A zero field takes the default value.
+type BlobEventInit struct {
 	Bubbles    bool     // boolean = false
 	Cancelable bool     // boolean = false
 	Composed   bool     // boolean = false
-	Detail     core.Arg // any = null
+	Data       AnyBlob  // required Blob
+	Timecode   *float64 // DOMHighResTimeStamp
 }
 
-func (d CustomEventInit) arg() core.Arg {
+func (d BlobEventInit) arg() core.Arg {
 	var f core.Fields
 	if d.Bubbles {
 		f.Add(n_bubbles, core.Bool(d.Bubbles))
@@ -46,150 +1132,527 @@ func (d CustomEventInit) arg() core.Arg {
 	if d.Composed {
 		f.Add(n_composed, core.Bool(d.Composed))
 	}
-	if d.Detail != (core.Arg{}) {
-		f.Add(n_detail, d.Detail)
+	f.Add(n_data, argOf(d.Data))
+	if d.Timecode != nil {
+		f.Add(n_timecode, core.Float(*d.Timecode))
 	}
 	return f.Arg()
 }
 
-// GetRootNodeOptions is a set of options. A zero field takes the default value.
-type GetRootNodeOptions struct {
-	Composed bool // boolean = false
+// BlobPropertyBag is a set of options. A zero field takes the default value.
+type BlobPropertyBag struct {
+	Type    string     // DOMString = ""
+	Endings EndingType // EndingType = "transparent"
 }
 
-func (d GetRootNodeOptions) arg() core.Arg {
+func (d BlobPropertyBag) arg() core.Arg {
 	var f core.Fields
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
+	if d.Type != "" {
+		f.Add(n_type, core.String(d.Type))
+	}
+	if d.Endings != "" {
+		f.Add(n_endings, enumArg(d.Endings))
 	}
 	return f.Arg()
 }
 
-// DocumentReadyState is an enumeration.
-type DocumentReadyState string
+// BoxQuadOptions is a set of options. A zero field takes the default value.
+type BoxQuadOptions struct {
+	Box CSSBoxType // CSSBoxType = "border"
+}
+
+func (d BoxQuadOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Box != "" {
+		f.Add(n_box, enumArg(d.Box))
+	}
+	return f.Arg()
+}
+
+// CSSBoxType is an enumeration.
+type CSSBoxType string
 
 const (
-	DocumentReadyStateLoading     DocumentReadyState = "loading"
-	DocumentReadyStateInteractive DocumentReadyState = "interactive"
-	DocumentReadyStateComplete    DocumentReadyState = "complete"
+	CSSBoxTypeMargin  CSSBoxType = "margin"
+	CSSBoxTypeBorder  CSSBoxType = "border"
+	CSSBoxTypePadding CSSBoxType = "padding"
+	CSSBoxTypeContent CSSBoxType = "content"
 )
 
-// DocumentVisibilityState is an enumeration.
-type DocumentVisibilityState string
+// CSSContainerCondition is a set of options. A zero field takes the default value.
+type CSSContainerCondition struct {
+	Name  string // required CSSOMString
+	Query string // required CSSOMString
+}
+
+func (d CSSContainerCondition) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	f.Add(n_query, core.String(d.Query))
+	return f.Arg()
+}
+
+func (d *CSSContainerCondition) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.Query, err = read(r, n_query, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// CSSMathOperator is an enumeration.
+type CSSMathOperator string
 
 const (
-	DocumentVisibilityStateVisible DocumentVisibilityState = "visible"
-	DocumentVisibilityStateHidden  DocumentVisibilityState = "hidden"
+	CSSMathOperatorSum     CSSMathOperator = "sum"
+	CSSMathOperatorProduct CSSMathOperator = "product"
+	CSSMathOperatorNegate  CSSMathOperator = "negate"
+	CSSMathOperatorInvert  CSSMathOperator = "invert"
+	CSSMathOperatorMin     CSSMathOperator = "min"
+	CSSMathOperatorMax     CSSMathOperator = "max"
+	CSSMathOperatorClamp   CSSMathOperator = "clamp"
 )
 
-// ElementCreationOptions is a set of options. A zero field takes the default value.
-type ElementCreationOptions struct {
-	Is string // DOMString
+// CSSMatrixComponentOptions is a set of options. A zero field takes the default value.
+type CSSMatrixComponentOptions struct {
+	Is2D *bool // boolean
 }
 
-func (d ElementCreationOptions) arg() core.Arg {
+func (d CSSMatrixComponentOptions) arg() core.Arg {
 	var f core.Fields
-	if d.Is != "" {
-		f.Add(n_is, core.String(d.Is))
+	if d.Is2D != nil {
+		f.Add(n_is2D, core.Bool(*d.Is2D))
 	}
 	return f.Arg()
 }
 
-// ImportNodeOptions is a set of options. A zero field takes the default value.
-type ImportNodeOptions struct {
-	SelfOnly bool // boolean = false
-}
-
-func (d ImportNodeOptions) arg() core.Arg {
-	var f core.Fields
-	if d.SelfOnly {
-		f.Add(n_selfOnly, core.Bool(d.SelfOnly))
-	}
-	return f.Arg()
-}
-
-// ShadowRootMode is an enumeration.
-type ShadowRootMode string
+// CSSNumericBaseType is an enumeration.
+type CSSNumericBaseType string
 
 const (
-	ShadowRootModeOpen   ShadowRootMode = "open"
-	ShadowRootModeClosed ShadowRootMode = "closed"
+	CSSNumericBaseTypeLength     CSSNumericBaseType = "length"
+	CSSNumericBaseTypeAngle      CSSNumericBaseType = "angle"
+	CSSNumericBaseTypeTime       CSSNumericBaseType = "time"
+	CSSNumericBaseTypeFrequency  CSSNumericBaseType = "frequency"
+	CSSNumericBaseTypeResolution CSSNumericBaseType = "resolution"
+	CSSNumericBaseTypeFlex       CSSNumericBaseType = "flex"
+	CSSNumericBaseTypePercent    CSSNumericBaseType = "percent"
 )
 
-// SlotAssignmentMode is an enumeration.
-type SlotAssignmentMode string
+// CSSNumericType is a set of options. A zero field takes the default value.
+type CSSNumericType struct {
+	Length      *int               // long
+	Angle       *int               // long
+	Time        *int               // long
+	Frequency   *int               // long
+	Resolution  *int               // long
+	Flex        *int               // long
+	Percent     *int               // long
+	PercentHint CSSNumericBaseType // CSSNumericBaseType
+}
+
+func (d CSSNumericType) arg() core.Arg {
+	var f core.Fields
+	if d.Length != nil {
+		f.Add(n_length, core.Int(*d.Length))
+	}
+	if d.Angle != nil {
+		f.Add(n_angle, core.Int(*d.Angle))
+	}
+	if d.Time != nil {
+		f.Add(n_time, core.Int(*d.Time))
+	}
+	if d.Frequency != nil {
+		f.Add(n_frequency, core.Int(*d.Frequency))
+	}
+	if d.Resolution != nil {
+		f.Add(n_resolution, core.Int(*d.Resolution))
+	}
+	if d.Flex != nil {
+		f.Add(n_flex, core.Int(*d.Flex))
+	}
+	if d.Percent != nil {
+		f.Add(n_percent, core.Int(*d.Percent))
+	}
+	if d.PercentHint != "" {
+		f.Add(n_percentHint, enumArg(d.PercentHint))
+	}
+	return f.Arg()
+}
+
+func (d *CSSNumericType) decode(r core.Ref) (err error) {
+	if d.Length, err = readPointer(r, n_length, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Angle, err = readPointer(r, n_angle, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Time, err = readPointer(r, n_time, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Frequency, err = readPointer(r, n_frequency, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Resolution, err = readPointer(r, n_resolution, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Flex, err = readPointer(r, n_flex, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Percent, err = readPointer(r, n_percent, toNumber[int]); err != nil {
+		return err
+	}
+	if d.PercentHint, err = read(r, n_percentHint, toEnum[CSSNumericBaseType]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// CSSStyleSheetInit is a set of options. A zero field takes the default value.
+type CSSStyleSheetInit struct {
+	BaseURL  string   // DOMString? = null
+	Media    core.Arg // (MediaList or DOMString) = ""
+	Disabled bool     // boolean = false
+}
+
+func (d CSSStyleSheetInit) arg() core.Arg {
+	var f core.Fields
+	if d.BaseURL != "" {
+		f.Add(n_baseURL, core.String(d.BaseURL))
+	}
+	if d.Media != (core.Arg{}) {
+		f.Add(n_media, d.Media)
+	}
+	if d.Disabled {
+		f.Add(n_disabled, core.Bool(d.Disabled))
+	}
+	return f.Arg()
+}
+
+// CacheQueryOptions is a set of options. A zero field takes the default value.
+type CacheQueryOptions struct {
+	IgnoreSearch bool // boolean = false
+	IgnoreMethod bool // boolean = false
+	IgnoreVary   bool // boolean = false
+}
+
+func (d CacheQueryOptions) arg() core.Arg {
+	var f core.Fields
+	if d.IgnoreSearch {
+		f.Add(n_ignoreSearch, core.Bool(d.IgnoreSearch))
+	}
+	if d.IgnoreMethod {
+		f.Add(n_ignoreMethod, core.Bool(d.IgnoreMethod))
+	}
+	if d.IgnoreVary {
+		f.Add(n_ignoreVary, core.Bool(d.IgnoreVary))
+	}
+	return f.Arg()
+}
+
+// CanPlayTypeResult is an enumeration.
+type CanPlayTypeResult string
 
 const (
-	SlotAssignmentModeManual SlotAssignmentMode = "manual"
-	SlotAssignmentModeNamed  SlotAssignmentMode = "named"
+	CanPlayTypeResultMaybe    CanPlayTypeResult = "maybe"
+	CanPlayTypeResultProbably CanPlayTypeResult = "probably"
 )
 
-// SetHTMLOptions is a set of options. A zero field takes the default value.
-type SetHTMLOptions struct {
-	Sanitizer SanitizerConfig // (Sanitizer or SanitizerConfig or SanitizerPresets) = "default"
+// CanvasColorType is an enumeration.
+type CanvasColorType string
+
+const (
+	CanvasColorTypeUnorm8  CanvasColorType = "unorm8"
+	CanvasColorTypeFloat16 CanvasColorType = "float16"
+)
+
+// CanvasDirection is an enumeration.
+type CanvasDirection string
+
+const (
+	CanvasDirectionLtr     CanvasDirection = "ltr"
+	CanvasDirectionRtl     CanvasDirection = "rtl"
+	CanvasDirectionInherit CanvasDirection = "inherit"
+)
+
+// CanvasFillRule is an enumeration.
+type CanvasFillRule string
+
+const (
+	CanvasFillRuleNonzero CanvasFillRule = "nonzero"
+	CanvasFillRuleEvenodd CanvasFillRule = "evenodd"
+)
+
+// CanvasFontKerning is an enumeration.
+type CanvasFontKerning string
+
+const (
+	CanvasFontKerningAuto   CanvasFontKerning = "auto"
+	CanvasFontKerningNormal CanvasFontKerning = "normal"
+	CanvasFontKerningNone   CanvasFontKerning = "none"
+)
+
+// CanvasFontStretch is an enumeration.
+type CanvasFontStretch string
+
+const (
+	CanvasFontStretchUltraCondensed CanvasFontStretch = "ultra-condensed"
+	CanvasFontStretchExtraCondensed CanvasFontStretch = "extra-condensed"
+	CanvasFontStretchCondensed      CanvasFontStretch = "condensed"
+	CanvasFontStretchSemiCondensed  CanvasFontStretch = "semi-condensed"
+	CanvasFontStretchNormal         CanvasFontStretch = "normal"
+	CanvasFontStretchSemiExpanded   CanvasFontStretch = "semi-expanded"
+	CanvasFontStretchExpanded       CanvasFontStretch = "expanded"
+	CanvasFontStretchExtraExpanded  CanvasFontStretch = "extra-expanded"
+	CanvasFontStretchUltraExpanded  CanvasFontStretch = "ultra-expanded"
+)
+
+// CanvasFontVariantCaps is an enumeration.
+type CanvasFontVariantCaps string
+
+const (
+	CanvasFontVariantCapsNormal        CanvasFontVariantCaps = "normal"
+	CanvasFontVariantCapsSmallCaps     CanvasFontVariantCaps = "small-caps"
+	CanvasFontVariantCapsAllSmallCaps  CanvasFontVariantCaps = "all-small-caps"
+	CanvasFontVariantCapsPetiteCaps    CanvasFontVariantCaps = "petite-caps"
+	CanvasFontVariantCapsAllPetiteCaps CanvasFontVariantCaps = "all-petite-caps"
+	CanvasFontVariantCapsUnicase       CanvasFontVariantCaps = "unicase"
+	CanvasFontVariantCapsTitlingCaps   CanvasFontVariantCaps = "titling-caps"
+)
+
+// CanvasLineCap is an enumeration.
+type CanvasLineCap string
+
+const (
+	CanvasLineCapButt   CanvasLineCap = "butt"
+	CanvasLineCapRound  CanvasLineCap = "round"
+	CanvasLineCapSquare CanvasLineCap = "square"
+)
+
+// CanvasLineJoin is an enumeration.
+type CanvasLineJoin string
+
+const (
+	CanvasLineJoinRound CanvasLineJoin = "round"
+	CanvasLineJoinBevel CanvasLineJoin = "bevel"
+	CanvasLineJoinMiter CanvasLineJoin = "miter"
+)
+
+// CanvasRenderingContext2DSettings is a set of options. A zero field takes the default value.
+type CanvasRenderingContext2DSettings struct {
+	Alpha              *bool                // boolean = true
+	Desynchronized     bool                 // boolean = false
+	ColorSpace         PredefinedColorSpace // PredefinedColorSpace = "srgb"
+	ToneMapping        *CanvasToneMapping   // CanvasToneMapping = {}
+	ColorType          CanvasColorType      // CanvasColorType = "unorm8"
+	WillReadFrequently bool                 // boolean = false
 }
 
-func (d SetHTMLOptions) arg() core.Arg {
+func (d CanvasRenderingContext2DSettings) arg() core.Arg {
 	var f core.Fields
-	f.Add(n_sanitizer, d.Sanitizer.arg())
-	return f.Arg()
-}
-
-// SetHTMLUnsafeOptions is a set of options. A zero field takes the default value.
-type SetHTMLUnsafeOptions struct {
-	Sanitizer  SanitizerConfig // (Sanitizer or SanitizerConfig or SanitizerPresets)
-	RunScripts bool            // boolean = false
-}
-
-func (d SetHTMLUnsafeOptions) arg() core.Arg {
-	var f core.Fields
-	f.Add(n_sanitizer, d.Sanitizer.arg())
-	if d.RunScripts {
-		f.Add(n_runScripts, core.Bool(d.RunScripts))
+	if d.Alpha != nil {
+		f.Add(n_alpha, core.Bool(*d.Alpha))
+	}
+	if d.Desynchronized {
+		f.Add(n_desynchronized, core.Bool(d.Desynchronized))
+	}
+	if d.ColorSpace != "" {
+		f.Add(n_colorSpace, enumArg(d.ColorSpace))
+	}
+	if d.ToneMapping != nil {
+		f.Add(n_toneMapping, d.ToneMapping.arg())
+	}
+	if d.ColorType != "" {
+		f.Add(n_colorType, enumArg(d.ColorType))
+	}
+	if d.WillReadFrequently {
+		f.Add(n_willReadFrequently, core.Bool(d.WillReadFrequently))
 	}
 	return f.Arg()
 }
 
-// GetHTMLOptions is a set of options. A zero field takes the default value.
-type GetHTMLOptions struct {
-	SerializableShadowRoots bool         // boolean = false
-	ShadowRoots             []ShadowRoot // sequence<ShadowRoot> = []
+func (d *CanvasRenderingContext2DSettings) decode(r core.Ref) (err error) {
+	if d.Alpha, err = readPointer(r, n_alpha, toBool); err != nil {
+		return err
+	}
+	if d.Desynchronized, err = read(r, n_desynchronized, toBool); err != nil {
+		return err
+	}
+	if d.ColorSpace, err = read(r, n_colorSpace, toEnum[PredefinedColorSpace]); err != nil {
+		return err
+	}
+	if d.ToneMapping, err = readPointer(r, n_toneMapping, toDict[CanvasToneMapping]); err != nil {
+		return err
+	}
+	if d.ColorType, err = read(r, n_colorType, toEnum[CanvasColorType]); err != nil {
+		return err
+	}
+	if d.WillReadFrequently, err = read(r, n_willReadFrequently, toBool); err != nil {
+		return err
+	}
+	return nil
 }
 
-func (d GetHTMLOptions) arg() core.Arg {
+// CanvasTextAlign is an enumeration.
+type CanvasTextAlign string
+
+const (
+	CanvasTextAlignStart  CanvasTextAlign = "start"
+	CanvasTextAlignEnd    CanvasTextAlign = "end"
+	CanvasTextAlignLeft   CanvasTextAlign = "left"
+	CanvasTextAlignRight  CanvasTextAlign = "right"
+	CanvasTextAlignCenter CanvasTextAlign = "center"
+)
+
+// CanvasTextBaseline is an enumeration.
+type CanvasTextBaseline string
+
+const (
+	CanvasTextBaselineTop         CanvasTextBaseline = "top"
+	CanvasTextBaselineHanging     CanvasTextBaseline = "hanging"
+	CanvasTextBaselineMiddle      CanvasTextBaseline = "middle"
+	CanvasTextBaselineAlphabetic  CanvasTextBaseline = "alphabetic"
+	CanvasTextBaselineIdeographic CanvasTextBaseline = "ideographic"
+	CanvasTextBaselineBottom      CanvasTextBaseline = "bottom"
+)
+
+// CanvasTextRendering is an enumeration.
+type CanvasTextRendering string
+
+const (
+	CanvasTextRenderingAuto               CanvasTextRendering = "auto"
+	CanvasTextRenderingOptimizeSpeed      CanvasTextRendering = "optimizeSpeed"
+	CanvasTextRenderingOptimizeLegibility CanvasTextRendering = "optimizeLegibility"
+	CanvasTextRenderingGeometricPrecision CanvasTextRendering = "geometricPrecision"
+)
+
+// CanvasToneMapping is a set of options. A zero field takes the default value.
+type CanvasToneMapping struct {
+	Mode CanvasToneMappingMode // CanvasToneMappingMode = "standard"
+}
+
+func (d CanvasToneMapping) arg() core.Arg {
 	var f core.Fields
-	if d.SerializableShadowRoots {
-		f.Add(n_serializableShadowRoots, core.Bool(d.SerializableShadowRoots))
+	if d.Mode != "" {
+		f.Add(n_mode, enumArg(d.Mode))
 	}
+	return f.Arg()
+}
+
+func (d *CanvasToneMapping) decode(r core.Ref) (err error) {
+	if d.Mode, err = read(r, n_mode, toEnum[CanvasToneMappingMode]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// CanvasToneMappingMode is an enumeration.
+type CanvasToneMappingMode string
+
+const (
+	CanvasToneMappingModeStandard CanvasToneMappingMode = "standard"
+	CanvasToneMappingModeExtended CanvasToneMappingMode = "extended"
+)
+
+// CaretPositionFromPointOptions is a set of options. A zero field takes the default value.
+type CaretPositionFromPointOptions struct {
+	ShadowRoots []ShadowRoot // sequence<ShadowRoot> = []
+}
+
+func (d CaretPositionFromPointOptions) arg() core.Arg {
+	var f core.Fields
 	if d.ShadowRoots != nil {
 		f.Add(n_shadowRoots, listArg(d.ShadowRoots, func(v ShadowRoot) core.Arg { return argOf(v) }))
 	}
 	return f.Arg()
 }
 
-// ShadowRootInit is a set of options. A zero field takes the default value.
-type ShadowRootInit struct {
-	Mode           ShadowRootMode     // required ShadowRootMode
-	DelegatesFocus bool               // boolean = false
-	Serializable   bool               // boolean = false
-	SlotAssignment SlotAssignmentMode // SlotAssignmentMode = "named"
-	Clonable       bool               // boolean = false
+// ChannelCountMode is an enumeration.
+type ChannelCountMode string
+
+const (
+	ChannelCountModeMax        ChannelCountMode = "max"
+	ChannelCountModeClampedMax ChannelCountMode = "clamped-max"
+	ChannelCountModeExplicit   ChannelCountMode = "explicit"
+)
+
+// ChannelInterpretation is an enumeration.
+type ChannelInterpretation string
+
+const (
+	ChannelInterpretationSpeakers ChannelInterpretation = "speakers"
+	ChannelInterpretationDiscrete ChannelInterpretation = "discrete"
+)
+
+// ChannelMergerOptions is a set of options. A zero field takes the default value.
+type ChannelMergerOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	NumberOfInputs        *int                  // unsigned long = 6
 }
 
-func (d ShadowRootInit) arg() core.Arg {
+func (d ChannelMergerOptions) arg() core.Arg {
 	var f core.Fields
-	f.Add(n_mode, enumArg(d.Mode))
-	if d.DelegatesFocus {
-		f.Add(n_delegatesFocus, core.Bool(d.DelegatesFocus))
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
 	}
-	if d.Serializable {
-		f.Add(n_serializable, core.Bool(d.Serializable))
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
 	}
-	if d.SlotAssignment != "" {
-		f.Add(n_slotAssignment, enumArg(d.SlotAssignment))
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
 	}
-	if d.Clonable {
-		f.Add(n_clonable, core.Bool(d.Clonable))
+	if d.NumberOfInputs != nil {
+		f.Add(n_numberOfInputs, core.Int(*d.NumberOfInputs))
+	}
+	return f.Arg()
+}
+
+// ChannelSplitterOptions is a set of options. A zero field takes the default value.
+type ChannelSplitterOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	NumberOfOutputs       *int                  // unsigned long = 6
+}
+
+func (d ChannelSplitterOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.NumberOfOutputs != nil {
+		f.Add(n_numberOfOutputs, core.Int(*d.NumberOfOutputs))
+	}
+	return f.Arg()
+}
+
+// ChapterInformationInit is a set of options. A zero field takes the default value.
+type ChapterInformationInit struct {
+	Title     string       // DOMString = ""
+	StartTime float64      // double = 0
+	Artwork   []MediaImage // sequence<MediaImage> = []
+}
+
+func (d ChapterInformationInit) arg() core.Arg {
+	var f core.Fields
+	if d.Title != "" {
+		f.Add(n_title, core.String(d.Title))
+	}
+	if d.StartTime != 0 {
+		f.Add(n_startTime, core.Float(d.StartTime))
+	}
+	if d.Artwork != nil {
+		f.Add(n_artwork, listArg(d.Artwork, func(v MediaImage) core.Arg { return v.arg() }))
 	}
 	return f.Arg()
 }
@@ -223,227 +1686,155 @@ func (d CheckVisibilityOptions) arg() core.Arg {
 	return f.Arg()
 }
 
-// ScrollIntoViewOptions is a set of options. A zero field takes the default value.
-type ScrollIntoViewOptions struct {
-	Behavior  ScrollBehavior          // ScrollBehavior = "auto"
-	Block     ScrollLogicalPosition   // ScrollLogicalPosition = "start"
-	Inline    ScrollLogicalPosition   // ScrollLogicalPosition = "nearest"
-	Container ScrollIntoViewContainer // ScrollIntoViewContainer = "all"
+// ClientQueryOptions is a set of options. A zero field takes the default value.
+type ClientQueryOptions struct {
+	IncludeUncontrolled bool       // boolean = false
+	Type                ClientType // ClientType = "window"
 }
 
-func (d ScrollIntoViewOptions) arg() core.Arg {
+func (d ClientQueryOptions) arg() core.Arg {
 	var f core.Fields
-	if d.Behavior != "" {
-		f.Add(n_behavior, enumArg(d.Behavior))
+	if d.IncludeUncontrolled {
+		f.Add(n_includeUncontrolled, core.Bool(d.IncludeUncontrolled))
 	}
-	if d.Block != "" {
-		f.Add(n_block, enumArg(d.Block))
-	}
-	if d.Inline != "" {
-		f.Add(n_inline, enumArg(d.Inline))
-	}
-	if d.Container != "" {
-		f.Add(n_container, enumArg(d.Container))
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
 	}
 	return f.Arg()
 }
 
-// ScrollToOptions is a set of options. A zero field takes the default value.
-type ScrollToOptions struct {
-	Behavior ScrollBehavior // ScrollBehavior = "auto"
-	Left     *float64       // unrestricted double
-	Top      *float64       // unrestricted double
-}
-
-func (d ScrollToOptions) arg() core.Arg {
-	var f core.Fields
-	if d.Behavior != "" {
-		f.Add(n_behavior, enumArg(d.Behavior))
-	}
-	if d.Left != nil {
-		f.Add(n_left, core.Float(*d.Left))
-	}
-	if d.Top != nil {
-		f.Add(n_top, core.Float(*d.Top))
-	}
-	return f.Arg()
-}
-
-// FullscreenOptions is a set of options. A zero field takes the default value.
-type FullscreenOptions struct {
-	KeyboardLock FullscreenKeyboardLock // FullscreenKeyboardLock = "none"
-	NavigationUI FullscreenNavigationUI // FullscreenNavigationUI = "auto"
-}
-
-func (d FullscreenOptions) arg() core.Arg {
-	var f core.Fields
-	if d.KeyboardLock != "" {
-		f.Add(n_keyboardLock, enumArg(d.KeyboardLock))
-	}
-	if d.NavigationUI != "" {
-		f.Add(n_navigationUI, enumArg(d.NavigationUI))
-	}
-	return f.Arg()
-}
-
-// ShowPopoverOptions is a set of options. A zero field takes the default value.
-type ShowPopoverOptions struct {
-	Source AnyHTMLElement // HTMLElement
-}
-
-func (d ShowPopoverOptions) arg() core.Arg {
-	var f core.Fields
-	if d.Source != nil {
-		f.Add(n_source, argOf(d.Source))
-	}
-	return f.Arg()
-}
-
-// TogglePopoverOptions is a set of options. A zero field takes the default value.
-type TogglePopoverOptions struct {
-	Source AnyHTMLElement // HTMLElement
-	Force  *bool          // boolean
-}
-
-func (d TogglePopoverOptions) arg() core.Arg {
-	var f core.Fields
-	if d.Source != nil {
-		f.Add(n_source, argOf(d.Source))
-	}
-	if d.Force != nil {
-		f.Add(n_force, core.Bool(*d.Force))
-	}
-	return f.Arg()
-}
-
-// FocusOptions is a set of options. A zero field takes the default value.
-type FocusOptions struct {
-	PreventScroll bool  // boolean = false
-	FocusVisible  *bool // boolean
-}
-
-func (d FocusOptions) arg() core.Arg {
-	var f core.Fields
-	if d.PreventScroll {
-		f.Add(n_preventScroll, core.Bool(d.PreventScroll))
-	}
-	if d.FocusVisible != nil {
-		f.Add(n_focusVisible, core.Bool(*d.FocusVisible))
-	}
-	return f.Arg()
-}
-
-// CanPlayTypeResult is an enumeration.
-type CanPlayTypeResult string
+// ClientType is an enumeration.
+type ClientType string
 
 const (
-	CanPlayTypeResultMaybe    CanPlayTypeResult = "maybe"
-	CanPlayTypeResultProbably CanPlayTypeResult = "probably"
+	ClientTypeWindow       ClientType = "window"
+	ClientTypeWorker       ClientType = "worker"
+	ClientTypeSharedworker ClientType = "sharedworker"
+	ClientTypeAll          ClientType = "all"
 )
 
-// SelectionMode is an enumeration.
-type SelectionMode string
+// ClipboardEventInit is a set of options. A zero field takes the default value.
+type ClipboardEventInit struct {
+	Bubbles       bool         // boolean = false
+	Cancelable    bool         // boolean = false
+	Composed      bool         // boolean = false
+	ClipboardData DataTransfer // DataTransfer? = null
+}
+
+func (d ClipboardEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.ClipboardData.IsNull() {
+		f.Add(n_clipboardData, argOf(d.ClipboardData))
+	}
+	return f.Arg()
+}
+
+// ClipboardItemOptions is a set of options. A zero field takes the default value.
+type ClipboardItemOptions struct {
+	PresentationStyle PresentationStyle // PresentationStyle = "unspecified"
+}
+
+func (d ClipboardItemOptions) arg() core.Arg {
+	var f core.Fields
+	if d.PresentationStyle != "" {
+		f.Add(n_presentationStyle, enumArg(d.PresentationStyle))
+	}
+	return f.Arg()
+}
+
+// ClipboardUnsanitizedFormats is a set of options. A zero field takes the default value.
+type ClipboardUnsanitizedFormats struct {
+	Unsanitized []string // sequence<DOMString>
+}
+
+func (d ClipboardUnsanitizedFormats) arg() core.Arg {
+	var f core.Fields
+	if d.Unsanitized != nil {
+		f.Add(n_unsanitized, listArg(d.Unsanitized, func(v string) core.Arg { return core.String(v) }))
+	}
+	return f.Arg()
+}
+
+// CloseEventInit is a set of options. A zero field takes the default value.
+type CloseEventInit struct {
+	Bubbles    bool   // boolean = false
+	Cancelable bool   // boolean = false
+	Composed   bool   // boolean = false
+	WasClean   bool   // boolean = false
+	Code       int    // unsigned short = 0
+	Reason     string // USVString = ""
+}
+
+func (d CloseEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.WasClean {
+		f.Add(n_wasClean, core.Bool(d.WasClean))
+	}
+	if d.Code != 0 {
+		f.Add(n_code, core.Int(d.Code))
+	}
+	if d.Reason != "" {
+		f.Add(n_reason, core.String(d.Reason))
+	}
+	return f.Arg()
+}
+
+// CloseWatcherOptions is a set of options. A zero field takes the default value.
+type CloseWatcherOptions struct {
+	Signal AbortSignal // AbortSignal
+}
+
+func (d CloseWatcherOptions) arg() core.Arg {
+	var f core.Fields
+	if !d.Signal.IsNull() {
+		f.Add(n_signal, argOf(d.Signal))
+	}
+	return f.Arg()
+}
+
+// CodecState is an enumeration.
+type CodecState string
 
 const (
-	SelectionModeSelect   SelectionMode = "select"
-	SelectionModeStart    SelectionMode = "start"
-	SelectionModeEnd      SelectionMode = "end"
-	SelectionModePreserve SelectionMode = "preserve"
+	CodecStateUnconfigured CodecState = "unconfigured"
+	CodecStateConfigured   CodecState = "configured"
+	CodecStateClosed       CodecState = "closed"
 )
 
-// SubmitEventInit is a set of options. A zero field takes the default value.
-type SubmitEventInit struct {
-	Bubbles    bool           // boolean = false
-	Cancelable bool           // boolean = false
-	Composed   bool           // boolean = false
-	Submitter  AnyHTMLElement // HTMLElement? = null
-}
+// ColorGamut is an enumeration.
+type ColorGamut string
 
-func (d SubmitEventInit) arg() core.Arg {
-	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
-	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.Submitter != nil {
-		f.Add(n_submitter, argOf(d.Submitter))
-	}
-	return f.Arg()
-}
+const (
+	ColorGamutSrgb    ColorGamut = "srgb"
+	ColorGamutP3      ColorGamut = "p3"
+	ColorGamutRec2020 ColorGamut = "rec2020"
+)
 
-// FormDataEventInit is a set of options. A zero field takes the default value.
-type FormDataEventInit struct {
-	Bubbles    bool     // boolean = false
-	Cancelable bool     // boolean = false
-	Composed   bool     // boolean = false
-	FormData   FormData // required FormData
-}
+// ColorSpaceConversion is an enumeration.
+type ColorSpaceConversion string
 
-func (d FormDataEventInit) arg() core.Arg {
-	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
-	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	f.Add(n_formData, argOf(d.FormData))
-	return f.Arg()
-}
-
-// AssignedNodesOptions is a set of options. A zero field takes the default value.
-type AssignedNodesOptions struct {
-	Flatten bool // boolean = false
-}
-
-func (d AssignedNodesOptions) arg() core.Arg {
-	var f core.Fields
-	if d.Flatten {
-		f.Add(n_flatten, core.Bool(d.Flatten))
-	}
-	return f.Arg()
-}
-
-// ToggleEventInit is a set of options. A zero field takes the default value.
-type ToggleEventInit struct {
-	Bubbles    bool       // boolean = false
-	Cancelable bool       // boolean = false
-	Composed   bool       // boolean = false
-	OldState   string     // DOMString = ""
-	NewState   string     // DOMString = ""
-	Source     AnyElement // Element? = null
-}
-
-func (d ToggleEventInit) arg() core.Arg {
-	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
-	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.OldState != "" {
-		f.Add(n_oldState, core.String(d.OldState))
-	}
-	if d.NewState != "" {
-		f.Add(n_newState, core.String(d.NewState))
-	}
-	if d.Source != nil {
-		f.Add(n_source, argOf(d.Source))
-	}
-	return f.Arg()
-}
+const (
+	ColorSpaceConversionNone    ColorSpaceConversion = "none"
+	ColorSpaceConversionDefault ColorSpaceConversion = "default"
+)
 
 // CommandEventInit is a set of options. A zero field takes the default value.
 type CommandEventInit struct {
@@ -472,6 +1863,1147 @@ func (d CommandEventInit) arg() core.Arg {
 		f.Add(n_command, core.String(d.Command))
 	}
 	return f.Arg()
+}
+
+// CompositeOperation is an enumeration.
+type CompositeOperation string
+
+const (
+	CompositeOperationReplace    CompositeOperation = "replace"
+	CompositeOperationAdd        CompositeOperation = "add"
+	CompositeOperationAccumulate CompositeOperation = "accumulate"
+)
+
+// CompositionEventInit is a set of options. A zero field takes the default value.
+type CompositionEventInit struct {
+	Bubbles    bool   // boolean = false
+	Cancelable bool   // boolean = false
+	Composed   bool   // boolean = false
+	View       Window // Window? = null
+	Detail     int    // long = 0
+	Which      int    // unsigned long = 0
+	Data       string // DOMString = ""
+}
+
+func (d CompositionEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.View.IsNull() {
+		f.Add(n_view, argOf(d.View))
+	}
+	if d.Detail != 0 {
+		f.Add(n_detail, core.Int(d.Detail))
+	}
+	if d.Which != 0 {
+		f.Add(n_which, core.Int(d.Which))
+	}
+	if d.Data != "" {
+		f.Add(n_data, core.String(d.Data))
+	}
+	return f.Arg()
+}
+
+// CompressionFormat is an enumeration.
+type CompressionFormat string
+
+const (
+	CompressionFormatBrotli     CompressionFormat = "brotli"
+	CompressionFormatDeflate    CompressionFormat = "deflate"
+	CompressionFormatDeflateRaw CompressionFormat = "deflate-raw"
+	CompressionFormatGzip       CompressionFormat = "gzip"
+)
+
+// ComputedEffectTiming is a set of options. A zero field takes the default value.
+type ComputedEffectTiming struct {
+	Fill             FillMode          // FillMode = "auto"
+	IterationStart   float64           // double = 0.0
+	Iterations       *float64          // unrestricted double = 1.0
+	Direction        PlaybackDirection // PlaybackDirection = "normal"
+	Easing           string            // DOMString = "linear"
+	Delay            *float64          // double
+	EndDelay         *float64          // double
+	PlaybackRate     *float64          // double = 1.0
+	Duration         core.Arg          // (unrestricted double or CSSNumericValue or DOMString) = "auto"
+	Progress         *float64          // double?
+	CurrentIteration *float64          // unrestricted double?
+	StartTime        core.Arg          // CSSNumberish
+	EndTime          core.Arg          // CSSNumberish
+	ActiveDuration   core.Arg          // CSSNumberish
+	LocalTime        core.Arg          // CSSNumberish?
+}
+
+func (d ComputedEffectTiming) arg() core.Arg {
+	var f core.Fields
+	if d.Fill != "" {
+		f.Add(n_fill, enumArg(d.Fill))
+	}
+	if d.IterationStart != 0 {
+		f.Add(n_iterationStart, core.Float(d.IterationStart))
+	}
+	if d.Iterations != nil {
+		f.Add(n_iterations, core.Float(*d.Iterations))
+	}
+	if d.Direction != "" {
+		f.Add(n_direction, enumArg(d.Direction))
+	}
+	if d.Easing != "" {
+		f.Add(n_easing, core.String(d.Easing))
+	}
+	if d.Delay != nil {
+		f.Add(n_delay, core.Float(*d.Delay))
+	}
+	if d.EndDelay != nil {
+		f.Add(n_endDelay, core.Float(*d.EndDelay))
+	}
+	if d.PlaybackRate != nil {
+		f.Add(n_playbackRate, core.Float(*d.PlaybackRate))
+	}
+	if d.Duration != (core.Arg{}) {
+		f.Add(n_duration, d.Duration)
+	}
+	if d.Progress != nil {
+		f.Add(n_progress, core.Float(*d.Progress))
+	}
+	if d.CurrentIteration != nil {
+		f.Add(n_currentIteration, core.Float(*d.CurrentIteration))
+	}
+	if d.StartTime != (core.Arg{}) {
+		f.Add(n_startTime, d.StartTime)
+	}
+	if d.EndTime != (core.Arg{}) {
+		f.Add(n_endTime, d.EndTime)
+	}
+	if d.ActiveDuration != (core.Arg{}) {
+		f.Add(n_activeDuration, d.ActiveDuration)
+	}
+	if d.LocalTime != (core.Arg{}) {
+		f.Add(n_localTime, d.LocalTime)
+	}
+	return f.Arg()
+}
+
+func (d *ComputedEffectTiming) decode(r core.Ref) (err error) {
+	if d.Fill, err = read(r, n_fill, toEnum[FillMode]); err != nil {
+		return err
+	}
+	if d.IterationStart, err = read(r, n_iterationStart, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Iterations, err = readPointer(r, n_iterations, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Direction, err = read(r, n_direction, toEnum[PlaybackDirection]); err != nil {
+		return err
+	}
+	if d.Easing, err = read(r, n_easing, toString); err != nil {
+		return err
+	}
+	if d.Delay, err = readPointer(r, n_delay, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.EndDelay, err = readPointer(r, n_endDelay, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.PlaybackRate, err = readPointer(r, n_playbackRate, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Progress, err = readPointer(r, n_progress, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.CurrentIteration, err = readPointer(r, n_currentIteration, toNumber[float64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ConstantSourceOptions is a set of options. A zero field takes the default value.
+type ConstantSourceOptions struct {
+	Offset *float64 // float = 1
+}
+
+func (d ConstantSourceOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Offset != nil {
+		f.Add(n_offset, core.Float(*d.Offset))
+	}
+	return f.Arg()
+}
+
+// ConstrainBooleanOrDOMStringParameters is a set of options. A zero field takes the default value.
+type ConstrainBooleanOrDOMStringParameters struct {
+	Exact core.Arg // (boolean or DOMString)
+	Ideal core.Arg // (boolean or DOMString)
+}
+
+func (d ConstrainBooleanOrDOMStringParameters) arg() core.Arg {
+	var f core.Fields
+	if d.Exact != (core.Arg{}) {
+		f.Add(n_exact, d.Exact)
+	}
+	if d.Ideal != (core.Arg{}) {
+		f.Add(n_ideal, d.Ideal)
+	}
+	return f.Arg()
+}
+
+func (d *ConstrainBooleanOrDOMStringParameters) decode(r core.Ref) (err error) {
+	return nil
+}
+
+// ConstrainBooleanParameters is a set of options. A zero field takes the default value.
+type ConstrainBooleanParameters struct {
+	Exact *bool // boolean
+	Ideal *bool // boolean
+}
+
+func (d ConstrainBooleanParameters) arg() core.Arg {
+	var f core.Fields
+	if d.Exact != nil {
+		f.Add(n_exact, core.Bool(*d.Exact))
+	}
+	if d.Ideal != nil {
+		f.Add(n_ideal, core.Bool(*d.Ideal))
+	}
+	return f.Arg()
+}
+
+func (d *ConstrainBooleanParameters) decode(r core.Ref) (err error) {
+	if d.Exact, err = readPointer(r, n_exact, toBool); err != nil {
+		return err
+	}
+	if d.Ideal, err = readPointer(r, n_ideal, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ConstrainDOMStringParameters is a set of options. A zero field takes the default value.
+type ConstrainDOMStringParameters struct {
+	Exact core.Arg // (DOMString or sequence<DOMString>)
+	Ideal core.Arg // (DOMString or sequence<DOMString>)
+}
+
+func (d ConstrainDOMStringParameters) arg() core.Arg {
+	var f core.Fields
+	if d.Exact != (core.Arg{}) {
+		f.Add(n_exact, d.Exact)
+	}
+	if d.Ideal != (core.Arg{}) {
+		f.Add(n_ideal, d.Ideal)
+	}
+	return f.Arg()
+}
+
+func (d *ConstrainDOMStringParameters) decode(r core.Ref) (err error) {
+	return nil
+}
+
+// ConstrainDoubleRange is a set of options. A zero field takes the default value.
+type ConstrainDoubleRange struct {
+	Max   *float64 // double
+	Min   *float64 // double
+	Exact *float64 // double
+	Ideal *float64 // double
+}
+
+func (d ConstrainDoubleRange) arg() core.Arg {
+	var f core.Fields
+	if d.Max != nil {
+		f.Add(n_max, core.Float(*d.Max))
+	}
+	if d.Min != nil {
+		f.Add(n_min, core.Float(*d.Min))
+	}
+	if d.Exact != nil {
+		f.Add(n_exact, core.Float(*d.Exact))
+	}
+	if d.Ideal != nil {
+		f.Add(n_ideal, core.Float(*d.Ideal))
+	}
+	return f.Arg()
+}
+
+func (d *ConstrainDoubleRange) decode(r core.Ref) (err error) {
+	if d.Max, err = readPointer(r, n_max, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Min, err = readPointer(r, n_min, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Exact, err = readPointer(r, n_exact, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Ideal, err = readPointer(r, n_ideal, toNumber[float64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ConstrainULongRange is a set of options. A zero field takes the default value.
+type ConstrainULongRange struct {
+	Max   *int // unsigned long
+	Min   *int // unsigned long
+	Exact *int // unsigned long
+	Ideal *int // unsigned long
+}
+
+func (d ConstrainULongRange) arg() core.Arg {
+	var f core.Fields
+	if d.Max != nil {
+		f.Add(n_max, core.Int(*d.Max))
+	}
+	if d.Min != nil {
+		f.Add(n_min, core.Int(*d.Min))
+	}
+	if d.Exact != nil {
+		f.Add(n_exact, core.Int(*d.Exact))
+	}
+	if d.Ideal != nil {
+		f.Add(n_ideal, core.Int(*d.Ideal))
+	}
+	return f.Arg()
+}
+
+func (d *ConstrainULongRange) decode(r core.Ref) (err error) {
+	if d.Max, err = readPointer(r, n_max, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Min, err = readPointer(r, n_min, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Exact, err = readPointer(r, n_exact, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Ideal, err = readPointer(r, n_ideal, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ContentVisibilityAutoStateChangeEventInit is a set of options. A zero field takes the default value.
+type ContentVisibilityAutoStateChangeEventInit struct {
+	Bubbles    bool // boolean = false
+	Cancelable bool // boolean = false
+	Composed   bool // boolean = false
+	Skipped    bool // boolean = false
+}
+
+func (d ContentVisibilityAutoStateChangeEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Skipped {
+		f.Add(n_skipped, core.Bool(d.Skipped))
+	}
+	return f.Arg()
+}
+
+// ConvolverOptions is a set of options. A zero field takes the default value.
+type ConvolverOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Buffer                AudioBuffer           // AudioBuffer?
+	DisableNormalization  bool                  // boolean = false
+}
+
+func (d ConvolverOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if !d.Buffer.IsNull() {
+		f.Add(n_buffer, argOf(d.Buffer))
+	}
+	if d.DisableNormalization {
+		f.Add(n_disableNormalization, core.Bool(d.DisableNormalization))
+	}
+	return f.Arg()
+}
+
+// CookieChangeEventInit is a set of options. A zero field takes the default value.
+type CookieChangeEventInit struct {
+	Bubbles    bool             // boolean = false
+	Cancelable bool             // boolean = false
+	Composed   bool             // boolean = false
+	Changed    []CookieListItem // CookieList
+	Deleted    []CookieListItem // CookieList
+}
+
+func (d CookieChangeEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Changed != nil {
+		f.Add(n_changed, listArg(d.Changed, func(v CookieListItem) core.Arg { return v.arg() }))
+	}
+	if d.Deleted != nil {
+		f.Add(n_deleted, listArg(d.Deleted, func(v CookieListItem) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+// CookieInit is a set of options. A zero field takes the default value.
+type CookieInit struct {
+	Name        string         // required USVString
+	Value       string         // required USVString
+	Expires     *float64       // DOMHighResTimeStamp? = null
+	Domain      string         // USVString? = null
+	Path        string         // USVString = "/"
+	SameSite    CookieSameSite // CookieSameSite = "strict"
+	Partitioned bool           // boolean = false
+	MaxAge      *int64         // long long? = null
+}
+
+func (d CookieInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	f.Add(n_value, core.String(d.Value))
+	if d.Expires != nil {
+		f.Add(n_expires, core.Float(*d.Expires))
+	}
+	if d.Domain != "" {
+		f.Add(n_domain, core.String(d.Domain))
+	}
+	if d.Path != "" {
+		f.Add(n_path, core.String(d.Path))
+	}
+	if d.SameSite != "" {
+		f.Add(n_sameSite, enumArg(d.SameSite))
+	}
+	if d.Partitioned {
+		f.Add(n_partitioned, core.Bool(d.Partitioned))
+	}
+	if d.MaxAge != nil {
+		f.Add(n_maxAge, core.Float(float64(*d.MaxAge)))
+	}
+	return f.Arg()
+}
+
+// CookieListItem is a set of options. A zero field takes the default value.
+type CookieListItem struct {
+	Name  string // USVString
+	Value string // USVString
+}
+
+func (d CookieListItem) arg() core.Arg {
+	var f core.Fields
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	if d.Value != "" {
+		f.Add(n_value, core.String(d.Value))
+	}
+	return f.Arg()
+}
+
+func (d *CookieListItem) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.Value, err = read(r, n_value, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// CookieSameSite is an enumeration.
+type CookieSameSite string
+
+const (
+	CookieSameSiteStrict CookieSameSite = "strict"
+	CookieSameSiteLax    CookieSameSite = "lax"
+	CookieSameSiteNone   CookieSameSite = "none"
+)
+
+// CookieStoreDeleteOptions is a set of options. A zero field takes the default value.
+type CookieStoreDeleteOptions struct {
+	Name        string // required USVString
+	Domain      string // USVString? = null
+	Path        string // USVString = "/"
+	Partitioned bool   // boolean = false
+}
+
+func (d CookieStoreDeleteOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	if d.Domain != "" {
+		f.Add(n_domain, core.String(d.Domain))
+	}
+	if d.Path != "" {
+		f.Add(n_path, core.String(d.Path))
+	}
+	if d.Partitioned {
+		f.Add(n_partitioned, core.Bool(d.Partitioned))
+	}
+	return f.Arg()
+}
+
+// CookieStoreGetOptions is a set of options. A zero field takes the default value.
+type CookieStoreGetOptions struct {
+	Name string // USVString
+	URL  string // USVString
+}
+
+func (d CookieStoreGetOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	if d.URL != "" {
+		f.Add(n_url, core.String(d.URL))
+	}
+	return f.Arg()
+}
+
+// CredentialCreationOptions is a set of options. A zero field takes the default value.
+type CredentialCreationOptions struct {
+	Mediation CredentialMediationRequirement      // CredentialMediationRequirement = "optional"
+	Signal    AbortSignal                         // AbortSignal
+	PublicKey *PublicKeyCredentialCreationOptions // PublicKeyCredentialCreationOptions
+	Password  *PasswordCredentialData             // PasswordCredentialInit
+	Federated *FederatedCredentialInit            // FederatedCredentialInit
+}
+
+func (d CredentialCreationOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Mediation != "" {
+		f.Add(n_mediation, enumArg(d.Mediation))
+	}
+	if !d.Signal.IsNull() {
+		f.Add(n_signal, argOf(d.Signal))
+	}
+	if d.PublicKey != nil {
+		f.Add(n_publicKey, d.PublicKey.arg())
+	}
+	if d.Password != nil {
+		f.Add(n_password, d.Password.arg())
+	}
+	if d.Federated != nil {
+		f.Add(n_federated, d.Federated.arg())
+	}
+	return f.Arg()
+}
+
+// CredentialMediationRequirement is an enumeration.
+type CredentialMediationRequirement string
+
+const (
+	CredentialMediationRequirementSilent      CredentialMediationRequirement = "silent"
+	CredentialMediationRequirementOptional    CredentialMediationRequirement = "optional"
+	CredentialMediationRequirementConditional CredentialMediationRequirement = "conditional"
+	CredentialMediationRequirementRequired    CredentialMediationRequirement = "required"
+)
+
+// CredentialPropertiesOutput is a set of options. A zero field takes the default value.
+type CredentialPropertiesOutput struct {
+	Rk *bool // boolean
+}
+
+func (d CredentialPropertiesOutput) arg() core.Arg {
+	var f core.Fields
+	if d.Rk != nil {
+		f.Add(n_rk, core.Bool(*d.Rk))
+	}
+	return f.Arg()
+}
+
+func (d *CredentialPropertiesOutput) decode(r core.Ref) (err error) {
+	if d.Rk, err = readPointer(r, n_rk, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// CredentialRequestOptions is a set of options. A zero field takes the default value.
+type CredentialRequestOptions struct {
+	Mediation CredentialMediationRequirement     // CredentialMediationRequirement = "optional"
+	UiMode    string                             // DOMString
+	Signal    AbortSignal                        // AbortSignal
+	PublicKey *PublicKeyCredentialRequestOptions // PublicKeyCredentialRequestOptions
+	Password  bool                               // boolean = false
+	Federated *FederatedCredentialRequestOptions // FederatedCredentialRequestOptions
+}
+
+func (d CredentialRequestOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Mediation != "" {
+		f.Add(n_mediation, enumArg(d.Mediation))
+	}
+	if d.UiMode != "" {
+		f.Add(n_uiMode, core.String(d.UiMode))
+	}
+	if !d.Signal.IsNull() {
+		f.Add(n_signal, argOf(d.Signal))
+	}
+	if d.PublicKey != nil {
+		f.Add(n_publicKey, d.PublicKey.arg())
+	}
+	if d.Password {
+		f.Add(n_password, core.Bool(d.Password))
+	}
+	if d.Federated != nil {
+		f.Add(n_federated, d.Federated.arg())
+	}
+	return f.Arg()
+}
+
+// CurrentUserDetailsOptions is a set of options. A zero field takes the default value.
+type CurrentUserDetailsOptions struct {
+	RpID        string // required DOMString
+	UserID      string // required Base64URLString
+	Name        string // required DOMString
+	DisplayName string // required DOMString
+}
+
+func (d CurrentUserDetailsOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_rpId, core.String(d.RpID))
+	f.Add(n_userId, core.String(d.UserID))
+	f.Add(n_name, core.String(d.Name))
+	f.Add(n_displayName, core.String(d.DisplayName))
+	return f.Arg()
+}
+
+// CustomEventInit is a set of options. A zero field takes the default value.
+type CustomEventInit struct {
+	Bubbles    bool     // boolean = false
+	Cancelable bool     // boolean = false
+	Composed   bool     // boolean = false
+	Detail     core.Arg // any = null
+}
+
+func (d CustomEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Detail != (core.Arg{}) {
+		f.Add(n_detail, d.Detail)
+	}
+	return f.Arg()
+}
+
+// DOMMatrix2DInit is a set of options. A zero field takes the default value.
+type DOMMatrix2DInit struct {
+	A   *float64 // unrestricted double
+	B   *float64 // unrestricted double
+	C   *float64 // unrestricted double
+	D   *float64 // unrestricted double
+	E   *float64 // unrestricted double
+	F   *float64 // unrestricted double
+	M11 *float64 // unrestricted double
+	M12 *float64 // unrestricted double
+	M21 *float64 // unrestricted double
+	M22 *float64 // unrestricted double
+	M41 *float64 // unrestricted double
+	M42 *float64 // unrestricted double
+}
+
+func (d DOMMatrix2DInit) arg() core.Arg {
+	var f core.Fields
+	if d.A != nil {
+		f.Add(n_a, core.Float(*d.A))
+	}
+	if d.B != nil {
+		f.Add(n_b, core.Float(*d.B))
+	}
+	if d.C != nil {
+		f.Add(n_c, core.Float(*d.C))
+	}
+	if d.D != nil {
+		f.Add(n_d, core.Float(*d.D))
+	}
+	if d.E != nil {
+		f.Add(n_e, core.Float(*d.E))
+	}
+	if d.F != nil {
+		f.Add(n_f, core.Float(*d.F))
+	}
+	if d.M11 != nil {
+		f.Add(n_m11, core.Float(*d.M11))
+	}
+	if d.M12 != nil {
+		f.Add(n_m12, core.Float(*d.M12))
+	}
+	if d.M21 != nil {
+		f.Add(n_m21, core.Float(*d.M21))
+	}
+	if d.M22 != nil {
+		f.Add(n_m22, core.Float(*d.M22))
+	}
+	if d.M41 != nil {
+		f.Add(n_m41, core.Float(*d.M41))
+	}
+	if d.M42 != nil {
+		f.Add(n_m42, core.Float(*d.M42))
+	}
+	return f.Arg()
+}
+
+// DOMMatrixInit is a set of options. A zero field takes the default value.
+type DOMMatrixInit struct {
+	A    *float64 // unrestricted double
+	B    *float64 // unrestricted double
+	C    *float64 // unrestricted double
+	D    *float64 // unrestricted double
+	E    *float64 // unrestricted double
+	F    *float64 // unrestricted double
+	M11  *float64 // unrestricted double
+	M12  *float64 // unrestricted double
+	M21  *float64 // unrestricted double
+	M22  *float64 // unrestricted double
+	M41  *float64 // unrestricted double
+	M42  *float64 // unrestricted double
+	M13  float64  // unrestricted double = 0
+	M14  float64  // unrestricted double = 0
+	M23  float64  // unrestricted double = 0
+	M24  float64  // unrestricted double = 0
+	M31  float64  // unrestricted double = 0
+	M32  float64  // unrestricted double = 0
+	M33  *float64 // unrestricted double = 1
+	M34  float64  // unrestricted double = 0
+	M43  float64  // unrestricted double = 0
+	M44  *float64 // unrestricted double = 1
+	Is2D *bool    // boolean
+}
+
+func (d DOMMatrixInit) arg() core.Arg {
+	var f core.Fields
+	if d.A != nil {
+		f.Add(n_a, core.Float(*d.A))
+	}
+	if d.B != nil {
+		f.Add(n_b, core.Float(*d.B))
+	}
+	if d.C != nil {
+		f.Add(n_c, core.Float(*d.C))
+	}
+	if d.D != nil {
+		f.Add(n_d, core.Float(*d.D))
+	}
+	if d.E != nil {
+		f.Add(n_e, core.Float(*d.E))
+	}
+	if d.F != nil {
+		f.Add(n_f, core.Float(*d.F))
+	}
+	if d.M11 != nil {
+		f.Add(n_m11, core.Float(*d.M11))
+	}
+	if d.M12 != nil {
+		f.Add(n_m12, core.Float(*d.M12))
+	}
+	if d.M21 != nil {
+		f.Add(n_m21, core.Float(*d.M21))
+	}
+	if d.M22 != nil {
+		f.Add(n_m22, core.Float(*d.M22))
+	}
+	if d.M41 != nil {
+		f.Add(n_m41, core.Float(*d.M41))
+	}
+	if d.M42 != nil {
+		f.Add(n_m42, core.Float(*d.M42))
+	}
+	if d.M13 != 0 {
+		f.Add(n_m13, core.Float(d.M13))
+	}
+	if d.M14 != 0 {
+		f.Add(n_m14, core.Float(d.M14))
+	}
+	if d.M23 != 0 {
+		f.Add(n_m23, core.Float(d.M23))
+	}
+	if d.M24 != 0 {
+		f.Add(n_m24, core.Float(d.M24))
+	}
+	if d.M31 != 0 {
+		f.Add(n_m31, core.Float(d.M31))
+	}
+	if d.M32 != 0 {
+		f.Add(n_m32, core.Float(d.M32))
+	}
+	if d.M33 != nil {
+		f.Add(n_m33, core.Float(*d.M33))
+	}
+	if d.M34 != 0 {
+		f.Add(n_m34, core.Float(d.M34))
+	}
+	if d.M43 != 0 {
+		f.Add(n_m43, core.Float(d.M43))
+	}
+	if d.M44 != nil {
+		f.Add(n_m44, core.Float(*d.M44))
+	}
+	if d.Is2D != nil {
+		f.Add(n_is2D, core.Bool(*d.Is2D))
+	}
+	return f.Arg()
+}
+
+// DOMParserSupportedType is an enumeration.
+type DOMParserSupportedType string
+
+const (
+	DOMParserSupportedTypeTextHTML            DOMParserSupportedType = "text/html"
+	DOMParserSupportedTypeTextXML             DOMParserSupportedType = "text/xml"
+	DOMParserSupportedTypeApplicationXML      DOMParserSupportedType = "application/xml"
+	DOMParserSupportedTypeApplicationXhtmlXML DOMParserSupportedType = "application/xhtml+xml"
+	DOMParserSupportedTypeImageSvgXML         DOMParserSupportedType = "image/svg+xml"
+)
+
+// DOMPointInit is a set of options. A zero field takes the default value.
+type DOMPointInit struct {
+	X float64  // unrestricted double = 0
+	Y float64  // unrestricted double = 0
+	Z float64  // unrestricted double = 0
+	W *float64 // unrestricted double = 1
+}
+
+func (d DOMPointInit) arg() core.Arg {
+	var f core.Fields
+	if d.X != 0 {
+		f.Add(n_x, core.Float(d.X))
+	}
+	if d.Y != 0 {
+		f.Add(n_y, core.Float(d.Y))
+	}
+	if d.Z != 0 {
+		f.Add(n_z, core.Float(d.Z))
+	}
+	if d.W != nil {
+		f.Add(n_w, core.Float(*d.W))
+	}
+	return f.Arg()
+}
+
+// DOMQuadInit is a set of options. A zero field takes the default value.
+type DOMQuadInit struct {
+	P1 *DOMPointInit // DOMPointInit
+	P2 *DOMPointInit // DOMPointInit
+	P3 *DOMPointInit // DOMPointInit
+	P4 *DOMPointInit // DOMPointInit
+}
+
+func (d DOMQuadInit) arg() core.Arg {
+	var f core.Fields
+	if d.P1 != nil {
+		f.Add(n_p1, d.P1.arg())
+	}
+	if d.P2 != nil {
+		f.Add(n_p2, d.P2.arg())
+	}
+	if d.P3 != nil {
+		f.Add(n_p3, d.P3.arg())
+	}
+	if d.P4 != nil {
+		f.Add(n_p4, d.P4.arg())
+	}
+	return f.Arg()
+}
+
+// DOMRectInit is a set of options. A zero field takes the default value.
+type DOMRectInit struct {
+	X      float64 // unrestricted double = 0
+	Y      float64 // unrestricted double = 0
+	Width  float64 // unrestricted double = 0
+	Height float64 // unrestricted double = 0
+}
+
+func (d DOMRectInit) arg() core.Arg {
+	var f core.Fields
+	if d.X != 0 {
+		f.Add(n_x, core.Float(d.X))
+	}
+	if d.Y != 0 {
+		f.Add(n_y, core.Float(d.Y))
+	}
+	if d.Width != 0 {
+		f.Add(n_width, core.Float(d.Width))
+	}
+	if d.Height != 0 {
+		f.Add(n_height, core.Float(d.Height))
+	}
+	return f.Arg()
+}
+
+// DelayOptions is a set of options. A zero field takes the default value.
+type DelayOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	MaxDelayTime          *float64              // double = 1
+	DelayTime             float64               // double = 0
+}
+
+func (d DelayOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.MaxDelayTime != nil {
+		f.Add(n_maxDelayTime, core.Float(*d.MaxDelayTime))
+	}
+	if d.DelayTime != 0 {
+		f.Add(n_delayTime, core.Float(d.DelayTime))
+	}
+	return f.Arg()
+}
+
+// DeviceChangeEventInit is a set of options. A zero field takes the default value.
+type DeviceChangeEventInit struct {
+	Bubbles    bool              // boolean = false
+	Cancelable bool              // boolean = false
+	Composed   bool              // boolean = false
+	Devices    []MediaDeviceInfo // sequence<MediaDeviceInfo> = []
+}
+
+func (d DeviceChangeEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Devices != nil {
+		f.Add(n_devices, listArg(d.Devices, func(v MediaDeviceInfo) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+// DeviceMotionEventAccelerationInit is a set of options. A zero field takes the default value.
+type DeviceMotionEventAccelerationInit struct {
+	X *float64 // double? = null
+	Y *float64 // double? = null
+	Z *float64 // double? = null
+}
+
+func (d DeviceMotionEventAccelerationInit) arg() core.Arg {
+	var f core.Fields
+	if d.X != nil {
+		f.Add(n_x, core.Float(*d.X))
+	}
+	if d.Y != nil {
+		f.Add(n_y, core.Float(*d.Y))
+	}
+	if d.Z != nil {
+		f.Add(n_z, core.Float(*d.Z))
+	}
+	return f.Arg()
+}
+
+// DeviceMotionEventInit is a set of options. A zero field takes the default value.
+type DeviceMotionEventInit struct {
+	Bubbles                      bool                               // boolean = false
+	Cancelable                   bool                               // boolean = false
+	Composed                     bool                               // boolean = false
+	Acceleration                 *DeviceMotionEventAccelerationInit // DeviceMotionEventAccelerationInit
+	AccelerationIncludingGravity *DeviceMotionEventAccelerationInit // DeviceMotionEventAccelerationInit
+	RotationRate                 *DeviceMotionEventRotationRateInit // DeviceMotionEventRotationRateInit
+	Interval                     float64                            // double = 0
+}
+
+func (d DeviceMotionEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Acceleration != nil {
+		f.Add(n_acceleration, d.Acceleration.arg())
+	}
+	if d.AccelerationIncludingGravity != nil {
+		f.Add(n_accelerationIncludingGravity, d.AccelerationIncludingGravity.arg())
+	}
+	if d.RotationRate != nil {
+		f.Add(n_rotationRate, d.RotationRate.arg())
+	}
+	if d.Interval != 0 {
+		f.Add(n_interval, core.Float(d.Interval))
+	}
+	return f.Arg()
+}
+
+// DeviceMotionEventRotationRateInit is a set of options. A zero field takes the default value.
+type DeviceMotionEventRotationRateInit struct {
+	Alpha *float64 // double? = null
+	Beta  *float64 // double? = null
+	Gamma *float64 // double? = null
+}
+
+func (d DeviceMotionEventRotationRateInit) arg() core.Arg {
+	var f core.Fields
+	if d.Alpha != nil {
+		f.Add(n_alpha, core.Float(*d.Alpha))
+	}
+	if d.Beta != nil {
+		f.Add(n_beta, core.Float(*d.Beta))
+	}
+	if d.Gamma != nil {
+		f.Add(n_gamma, core.Float(*d.Gamma))
+	}
+	return f.Arg()
+}
+
+// DeviceOrientationEventInit is a set of options. A zero field takes the default value.
+type DeviceOrientationEventInit struct {
+	Bubbles    bool     // boolean = false
+	Cancelable bool     // boolean = false
+	Composed   bool     // boolean = false
+	Alpha      *float64 // double? = null
+	Beta       *float64 // double? = null
+	Gamma      *float64 // double? = null
+	Absolute   bool     // boolean = false
+}
+
+func (d DeviceOrientationEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Alpha != nil {
+		f.Add(n_alpha, core.Float(*d.Alpha))
+	}
+	if d.Beta != nil {
+		f.Add(n_beta, core.Float(*d.Beta))
+	}
+	if d.Gamma != nil {
+		f.Add(n_gamma, core.Float(*d.Gamma))
+	}
+	if d.Absolute {
+		f.Add(n_absolute, core.Bool(d.Absolute))
+	}
+	return f.Arg()
+}
+
+// DirectionSetting is an enumeration.
+type DirectionSetting string
+
+const (
+	DirectionSettingRl DirectionSetting = "rl"
+	DirectionSettingLr DirectionSetting = "lr"
+)
+
+// DistanceModelType is an enumeration.
+type DistanceModelType string
+
+const (
+	DistanceModelTypeLinear      DistanceModelType = "linear"
+	DistanceModelTypeInverse     DistanceModelType = "inverse"
+	DistanceModelTypeExponential DistanceModelType = "exponential"
+)
+
+// DocumentReadyState is an enumeration.
+type DocumentReadyState string
+
+const (
+	DocumentReadyStateLoading     DocumentReadyState = "loading"
+	DocumentReadyStateInteractive DocumentReadyState = "interactive"
+	DocumentReadyStateComplete    DocumentReadyState = "complete"
+)
+
+// DocumentTimelineOptions is a set of options. A zero field takes the default value.
+type DocumentTimelineOptions struct {
+	OriginTime float64 // DOMHighResTimeStamp = 0
+}
+
+func (d DocumentTimelineOptions) arg() core.Arg {
+	var f core.Fields
+	if d.OriginTime != 0 {
+		f.Add(n_originTime, core.Float(d.OriginTime))
+	}
+	return f.Arg()
+}
+
+// DocumentVisibilityState is an enumeration.
+type DocumentVisibilityState string
+
+const (
+	DocumentVisibilityStateVisible DocumentVisibilityState = "visible"
+	DocumentVisibilityStateHidden  DocumentVisibilityState = "hidden"
+)
+
+// DoubleRange is a set of options. A zero field takes the default value.
+type DoubleRange struct {
+	Max *float64 // double
+	Min *float64 // double
+}
+
+func (d DoubleRange) arg() core.Arg {
+	var f core.Fields
+	if d.Max != nil {
+		f.Add(n_max, core.Float(*d.Max))
+	}
+	if d.Min != nil {
+		f.Add(n_min, core.Float(*d.Min))
+	}
+	return f.Arg()
+}
+
+func (d *DoubleRange) decode(r core.Ref) (err error) {
+	if d.Max, err = readPointer(r, n_max, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Min, err = readPointer(r, n_min, toNumber[float64]); err != nil {
+		return err
+	}
+	return nil
 }
 
 // DragEventInit is a set of options. A zero field takes the default value.
@@ -503,6 +3035,8 @@ type DragEventInit struct {
 	Button             int            // short = 0
 	Buttons            int            // unsigned short = 0
 	RelatedTarget      AnyEventTarget // EventTarget? = null
+	MovementX          float64        // double = 0
+	MovementY          float64        // double = 0
 	DataTransfer       DataTransfer   // DataTransfer? = null
 }
 
@@ -589,132 +3123,297 @@ func (d DragEventInit) arg() core.Arg {
 	if d.RelatedTarget != nil {
 		f.Add(n_relatedTarget, argOf(d.RelatedTarget))
 	}
+	if d.MovementX != 0 {
+		f.Add(n_movementX, core.Float(d.MovementX))
+	}
+	if d.MovementY != 0 {
+		f.Add(n_movementY, core.Float(d.MovementY))
+	}
 	if !d.DataTransfer.IsNull() {
 		f.Add(n_dataTransfer, argOf(d.DataTransfer))
 	}
 	return f.Arg()
 }
 
-// WindowPostMessageOptions is a set of options. A zero field takes the default value.
-type WindowPostMessageOptions struct {
-	Transfer     []core.Arg // sequence<object> = []
-	TargetOrigin string     // USVString = "/"
+// DynamicsCompressorOptions is a set of options. A zero field takes the default value.
+type DynamicsCompressorOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Attack                *float64              // float = 0.003
+	Knee                  *float64              // float = 30
+	MakeupGain            core.Arg              // (float or MakeupGainOptions) = "automatic"
+	Ratio                 *float64              // float = 12
+	Release               *float64              // float = 0.25
+	Threshold             *float64              // float = -24
 }
 
-func (d WindowPostMessageOptions) arg() core.Arg {
+func (d DynamicsCompressorOptions) arg() core.Arg {
 	var f core.Fields
-	if d.Transfer != nil {
-		f.Add(n_transfer, listArg(d.Transfer, func(v core.Arg) core.Arg { return v }))
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
 	}
-	if d.TargetOrigin != "" {
-		f.Add(n_targetOrigin, core.String(d.TargetOrigin))
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.Attack != nil {
+		f.Add(n_attack, core.Float(*d.Attack))
+	}
+	if d.Knee != nil {
+		f.Add(n_knee, core.Float(*d.Knee))
+	}
+	if d.MakeupGain != (core.Arg{}) {
+		f.Add(n_makeupGain, d.MakeupGain)
+	}
+	if d.Ratio != nil {
+		f.Add(n_ratio, core.Float(*d.Ratio))
+	}
+	if d.Release != nil {
+		f.Add(n_release, core.Float(*d.Release))
+	}
+	if d.Threshold != nil {
+		f.Add(n_threshold, core.Float(*d.Threshold))
 	}
 	return f.Arg()
 }
 
-// StructuredSerializeOptions is a set of options. A zero field takes the default value.
-type StructuredSerializeOptions struct {
-	Transfer []core.Arg // sequence<object> = []
+// EffectTiming is a set of options. A zero field takes the default value.
+type EffectTiming struct {
+	Fill           FillMode          // FillMode = "auto"
+	IterationStart float64           // double = 0.0
+	Iterations     *float64          // unrestricted double = 1.0
+	Direction      PlaybackDirection // PlaybackDirection = "normal"
+	Easing         string            // DOMString = "linear"
+	Delay          *float64          // double
+	EndDelay       *float64          // double
+	PlaybackRate   *float64          // double = 1.0
+	Duration       core.Arg          // (unrestricted double or CSSNumericValue or DOMString) = "auto"
 }
 
-func (d StructuredSerializeOptions) arg() core.Arg {
+func (d EffectTiming) arg() core.Arg {
 	var f core.Fields
-	if d.Transfer != nil {
-		f.Add(n_transfer, listArg(d.Transfer, func(v core.Arg) core.Arg { return v }))
+	if d.Fill != "" {
+		f.Add(n_fill, enumArg(d.Fill))
+	}
+	if d.IterationStart != 0 {
+		f.Add(n_iterationStart, core.Float(d.IterationStart))
+	}
+	if d.Iterations != nil {
+		f.Add(n_iterations, core.Float(*d.Iterations))
+	}
+	if d.Direction != "" {
+		f.Add(n_direction, enumArg(d.Direction))
+	}
+	if d.Easing != "" {
+		f.Add(n_easing, core.String(d.Easing))
+	}
+	if d.Delay != nil {
+		f.Add(n_delay, core.Float(*d.Delay))
+	}
+	if d.EndDelay != nil {
+		f.Add(n_endDelay, core.Float(*d.EndDelay))
+	}
+	if d.PlaybackRate != nil {
+		f.Add(n_playbackRate, core.Float(*d.PlaybackRate))
+	}
+	if d.Duration != (core.Arg{}) {
+		f.Add(n_duration, d.Duration)
 	}
 	return f.Arg()
 }
 
-// ScrollRestoration is an enumeration.
-type ScrollRestoration string
+func (d *EffectTiming) decode(r core.Ref) (err error) {
+	if d.Fill, err = read(r, n_fill, toEnum[FillMode]); err != nil {
+		return err
+	}
+	if d.IterationStart, err = read(r, n_iterationStart, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Iterations, err = readPointer(r, n_iterations, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Direction, err = read(r, n_direction, toEnum[PlaybackDirection]); err != nil {
+		return err
+	}
+	if d.Easing, err = read(r, n_easing, toString); err != nil {
+		return err
+	}
+	if d.Delay, err = readPointer(r, n_delay, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.EndDelay, err = readPointer(r, n_endDelay, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.PlaybackRate, err = readPointer(r, n_playbackRate, toNumber[float64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ElementCreationOptions is a set of options. A zero field takes the default value.
+type ElementCreationOptions struct {
+	CustomElementRegistry CustomElementRegistry // CustomElementRegistry?
+	Is                    string                // DOMString
+}
+
+func (d ElementCreationOptions) arg() core.Arg {
+	var f core.Fields
+	if !d.CustomElementRegistry.IsNull() {
+		f.Add(n_customElementRegistry, argOf(d.CustomElementRegistry))
+	}
+	if d.Is != "" {
+		f.Add(n_is, core.String(d.Is))
+	}
+	return f.Arg()
+}
+
+// ElementDefinitionOptions is a set of options. A zero field takes the default value.
+type ElementDefinitionOptions struct {
+	Extends string // DOMString
+}
+
+func (d ElementDefinitionOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Extends != "" {
+		f.Add(n_extends, core.String(d.Extends))
+	}
+	return f.Arg()
+}
+
+// EncodedAudioChunkInit is a set of options. A zero field takes the default value.
+type EncodedAudioChunkInit struct {
+	Type      EncodedAudioChunkType // required EncodedAudioChunkType
+	Timestamp int64                 // required long long
+	Duration  *int64                // unsigned long long
+	Data      []byte                // required AllowSharedBufferSource
+	Transfer  [][]byte              // sequence<ArrayBuffer> = []
+}
+
+func (d EncodedAudioChunkInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_type, enumArg(d.Type))
+	f.Add(n_timestamp, core.Float(float64(d.Timestamp)))
+	if d.Duration != nil {
+		f.Add(n_duration, core.Float(float64(*d.Duration)))
+	}
+	f.Add(n_data, core.Bytes(d.Data))
+	if d.Transfer != nil {
+		f.Add(n_transfer, listArg(d.Transfer, func(v []byte) core.Arg { return core.Bytes(v) }))
+	}
+	return f.Arg()
+}
+
+// EncodedAudioChunkMetadata is a set of options. A zero field takes the default value.
+type EncodedAudioChunkMetadata struct {
+	DecoderConfig *AudioDecoderConfig // AudioDecoderConfig
+}
+
+func (d EncodedAudioChunkMetadata) arg() core.Arg {
+	var f core.Fields
+	if d.DecoderConfig != nil {
+		f.Add(n_decoderConfig, d.DecoderConfig.arg())
+	}
+	return f.Arg()
+}
+
+func (d *EncodedAudioChunkMetadata) decode(r core.Ref) (err error) {
+	if d.DecoderConfig, err = readPointer(r, n_decoderConfig, toDict[AudioDecoderConfig]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// EncodedAudioChunkType is an enumeration.
+type EncodedAudioChunkType string
 
 const (
-	ScrollRestorationAuto   ScrollRestoration = "auto"
-	ScrollRestorationManual ScrollRestoration = "manual"
+	EncodedAudioChunkTypeKey   EncodedAudioChunkType = "key"
+	EncodedAudioChunkTypeDelta EncodedAudioChunkType = "delta"
 )
 
-// PopStateEventInit is a set of options. A zero field takes the default value.
-type PopStateEventInit struct {
-	Bubbles               bool     // boolean = false
-	Cancelable            bool     // boolean = false
-	Composed              bool     // boolean = false
-	State                 core.Arg // any = null
-	HasUAVisualTransition bool     // boolean = false
+// EncodedVideoChunkInit is a set of options. A zero field takes the default value.
+type EncodedVideoChunkInit struct {
+	Type      EncodedVideoChunkType // required EncodedVideoChunkType
+	Timestamp int64                 // required long long
+	Duration  *int64                // unsigned long long
+	Data      []byte                // required AllowSharedBufferSource
+	Transfer  [][]byte              // sequence<ArrayBuffer> = []
 }
 
-func (d PopStateEventInit) arg() core.Arg {
+func (d EncodedVideoChunkInit) arg() core.Arg {
 	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	f.Add(n_type, enumArg(d.Type))
+	f.Add(n_timestamp, core.Float(float64(d.Timestamp)))
+	if d.Duration != nil {
+		f.Add(n_duration, core.Float(float64(*d.Duration)))
 	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.State != (core.Arg{}) {
-		f.Add(n_state, d.State)
-	}
-	if d.HasUAVisualTransition {
-		f.Add(n_hasUAVisualTransition, core.Bool(d.HasUAVisualTransition))
+	f.Add(n_data, core.Bytes(d.Data))
+	if d.Transfer != nil {
+		f.Add(n_transfer, listArg(d.Transfer, func(v []byte) core.Arg { return core.Bytes(v) }))
 	}
 	return f.Arg()
 }
 
-// HashChangeEventInit is a set of options. A zero field takes the default value.
-type HashChangeEventInit struct {
-	Bubbles    bool   // boolean = false
-	Cancelable bool   // boolean = false
-	Composed   bool   // boolean = false
-	OldURL     string // USVString = ""
-	NewURL     string // USVString = ""
+// EncodedVideoChunkMetadata is a set of options. A zero field takes the default value.
+type EncodedVideoChunkMetadata struct {
+	DecoderConfig *VideoDecoderConfig // VideoDecoderConfig
+	Svc           *SvcOutputMetadata  // SvcOutputMetadata
+	AlphaSideData []byte              // BufferSource
 }
 
-func (d HashChangeEventInit) arg() core.Arg {
+func (d EncodedVideoChunkMetadata) arg() core.Arg {
 	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	if d.DecoderConfig != nil {
+		f.Add(n_decoderConfig, d.DecoderConfig.arg())
 	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	if d.Svc != nil {
+		f.Add(n_svc, d.Svc.arg())
 	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.OldURL != "" {
-		f.Add(n_oldURL, core.String(d.OldURL))
-	}
-	if d.NewURL != "" {
-		f.Add(n_newURL, core.String(d.NewURL))
+	if d.AlphaSideData != nil {
+		f.Add(n_alphaSideData, core.Bytes(d.AlphaSideData))
 	}
 	return f.Arg()
 }
 
-// PageTransitionEventInit is a set of options. A zero field takes the default value.
-type PageTransitionEventInit struct {
-	Bubbles    bool // boolean = false
-	Cancelable bool // boolean = false
-	Composed   bool // boolean = false
-	Persisted  bool // boolean = false
+func (d *EncodedVideoChunkMetadata) decode(r core.Ref) (err error) {
+	if d.DecoderConfig, err = readPointer(r, n_decoderConfig, toDict[VideoDecoderConfig]); err != nil {
+		return err
+	}
+	if d.Svc, err = readPointer(r, n_svc, toDict[SvcOutputMetadata]); err != nil {
+		return err
+	}
+	if d.AlphaSideData, err = read(r, n_alphaSideData, toBytes); err != nil {
+		return err
+	}
+	return nil
 }
 
-func (d PageTransitionEventInit) arg() core.Arg {
-	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
-	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.Persisted {
-		f.Add(n_persisted, core.Bool(d.Persisted))
-	}
-	return f.Arg()
-}
+// EncodedVideoChunkType is an enumeration.
+type EncodedVideoChunkType string
+
+const (
+	EncodedVideoChunkTypeKey   EncodedVideoChunkType = "key"
+	EncodedVideoChunkTypeDelta EncodedVideoChunkType = "delta"
+)
+
+// EndOfStreamError is an enumeration.
+type EndOfStreamError string
+
+const (
+	EndOfStreamErrorNetwork EndOfStreamError = "network"
+	EndOfStreamErrorDecode  EndOfStreamError = "decode"
+)
+
+// EndingType is an enumeration.
+type EndingType string
+
+const (
+	EndingTypeTransparent EndingType = "transparent"
+	EndingTypeNative      EndingType = "native"
+)
 
 // ErrorEventInit is a set of options. A zero field takes the default value.
 type ErrorEventInit struct {
@@ -757,16 +3456,14 @@ func (d ErrorEventInit) arg() core.Arg {
 	return f.Arg()
 }
 
-// PromiseRejectionEventInit is a set of options. A zero field takes the default value.
-type PromiseRejectionEventInit struct {
-	Bubbles    bool     // boolean = false
-	Cancelable bool     // boolean = false
-	Composed   bool     // boolean = false
-	Promise    core.Arg // required object
-	Reason     core.Arg // any
+// EventInit is a set of options. A zero field takes the default value.
+type EventInit struct {
+	Bubbles    bool // boolean = false
+	Cancelable bool // boolean = false
+	Composed   bool // boolean = false
 }
 
-func (d PromiseRejectionEventInit) arg() core.Arg {
+func (d EventInit) arg() core.Arg {
 	var f core.Fields
 	if d.Bubbles {
 		f.Add(n_bubbles, core.Bool(d.Bubbles))
@@ -777,24 +3474,56 @@ func (d PromiseRejectionEventInit) arg() core.Arg {
 	if d.Composed {
 		f.Add(n_composed, core.Bool(d.Composed))
 	}
-	f.Add(n_promise, d.Promise)
-	if d.Reason != (core.Arg{}) {
-		f.Add(n_reason, d.Reason)
+	return f.Arg()
+}
+
+// EventSourceInit is a set of options. A zero field takes the default value.
+type EventSourceInit struct {
+	WithCredentials bool // boolean = false
+}
+
+func (d EventSourceInit) arg() core.Arg {
+	var f core.Fields
+	if d.WithCredentials {
+		f.Add(n_withCredentials, core.Bool(d.WithCredentials))
 	}
 	return f.Arg()
 }
 
-// MessageEventInit is a set of options. A zero field takes the default value.
-type MessageEventInit struct {
-	Bubbles     bool     // boolean = false
-	Cancelable  bool     // boolean = false
-	Composed    bool     // boolean = false
-	Data        core.Arg // any = null
-	Origin      string   // USVString = ""
-	LastEventID string   // DOMString = ""
+// ExtendableEventInit is a set of options. A zero field takes the default value.
+type ExtendableEventInit struct {
+	Bubbles    bool // boolean = false
+	Cancelable bool // boolean = false
+	Composed   bool // boolean = false
 }
 
-func (d MessageEventInit) arg() core.Arg {
+func (d ExtendableEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	return f.Arg()
+}
+
+// ExtendableMessageEventInit is a set of options. A zero field takes the default value.
+type ExtendableMessageEventInit struct {
+	Bubbles     bool          // boolean = false
+	Cancelable  bool          // boolean = false
+	Composed    bool          // boolean = false
+	Data        core.Arg      // any = null
+	Origin      string        // USVString = ""
+	LastEventID string        // DOMString = ""
+	Source      core.Arg      // (Client or ServiceWorker or MessagePort)? = null
+	Ports       []MessagePort // sequence<MessagePort> = []
+}
+
+func (d ExtendableMessageEventInit) arg() core.Arg {
 	var f core.Fields
 	if d.Bubbles {
 		f.Add(n_bubbles, core.Bool(d.Bubbles))
@@ -814,22 +3543,73 @@ func (d MessageEventInit) arg() core.Arg {
 	if d.LastEventID != "" {
 		f.Add(n_lastEventId, core.String(d.LastEventID))
 	}
+	if d.Source != (core.Arg{}) {
+		f.Add(n_source, d.Source)
+	}
+	if d.Ports != nil {
+		f.Add(n_ports, listArg(d.Ports, func(v MessagePort) core.Arg { return argOf(v) }))
+	}
 	return f.Arg()
 }
 
-// StorageEventInit is a set of options. A zero field takes the default value.
-type StorageEventInit struct {
-	Bubbles     bool    // boolean = false
-	Cancelable  bool    // boolean = false
-	Composed    bool    // boolean = false
-	Key         string  // DOMString? = null
-	OldValue    string  // DOMString? = null
-	NewValue    string  // DOMString? = null
-	URL         string  // USVString = ""
-	StorageArea Storage // Storage? = null
+// FederatedCredentialInit is a set of options. A zero field takes the default value.
+type FederatedCredentialInit struct {
+	ID       string // required USVString
+	Name     string // USVString
+	IconURL  string // USVString
+	Origin   string // required USVString
+	Provider string // required USVString
+	Protocol string // DOMString
 }
 
-func (d StorageEventInit) arg() core.Arg {
+func (d FederatedCredentialInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_id, core.String(d.ID))
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	if d.IconURL != "" {
+		f.Add(n_iconURL, core.String(d.IconURL))
+	}
+	f.Add(n_origin, core.String(d.Origin))
+	f.Add(n_provider, core.String(d.Provider))
+	if d.Protocol != "" {
+		f.Add(n_protocol, core.String(d.Protocol))
+	}
+	return f.Arg()
+}
+
+// FederatedCredentialRequestOptions is a set of options. A zero field takes the default value.
+type FederatedCredentialRequestOptions struct {
+	Providers []string // sequence<USVString>
+	Protocols []string // sequence<DOMString>
+}
+
+func (d FederatedCredentialRequestOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Providers != nil {
+		f.Add(n_providers, listArg(d.Providers, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Protocols != nil {
+		f.Add(n_protocols, listArg(d.Protocols, func(v string) core.Arg { return core.String(v) }))
+	}
+	return f.Arg()
+}
+
+// FetchEventInit is a set of options. A zero field takes the default value.
+type FetchEventInit struct {
+	Bubbles           bool     // boolean = false
+	Cancelable        bool     // boolean = false
+	Composed          bool     // boolean = false
+	Request           Request  // required Request
+	PreloadResponse   core.Arg // Promise<any>
+	ClientID          string   // DOMString = ""
+	ResultingClientID string   // DOMString = ""
+	ReplacesClientID  string   // DOMString = ""
+	Handled           core.Arg // Promise<undefined>
+}
+
+func (d FetchEventInit) arg() core.Arg {
 	var f core.Fields
 	if d.Bubbles {
 		f.Add(n_bubbles, core.Bool(d.Bubbles))
@@ -840,56 +3620,133 @@ func (d StorageEventInit) arg() core.Arg {
 	if d.Composed {
 		f.Add(n_composed, core.Bool(d.Composed))
 	}
-	if d.Key != "" {
-		f.Add(n_key, core.String(d.Key))
+	f.Add(n_request, argOf(d.Request))
+	if d.PreloadResponse != (core.Arg{}) {
+		f.Add(n_preloadResponse, d.PreloadResponse)
 	}
-	if d.OldValue != "" {
-		f.Add(n_oldValue, core.String(d.OldValue))
+	if d.ClientID != "" {
+		f.Add(n_clientId, core.String(d.ClientID))
 	}
-	if d.NewValue != "" {
-		f.Add(n_newValue, core.String(d.NewValue))
+	if d.ResultingClientID != "" {
+		f.Add(n_resultingClientId, core.String(d.ResultingClientID))
 	}
-	if d.URL != "" {
-		f.Add(n_url, core.String(d.URL))
+	if d.ReplacesClientID != "" {
+		f.Add(n_replacesClientId, core.String(d.ReplacesClientID))
 	}
-	if !d.StorageArea.IsNull() {
-		f.Add(n_storageArea, argOf(d.StorageArea))
+	if d.Handled != (core.Arg{}) {
+		f.Add(n_handled, d.Handled)
 	}
 	return f.Arg()
 }
 
-// UIEventInit is a set of options. A zero field takes the default value.
-type UIEventInit struct {
-	Bubbles    bool   // boolean = false
-	Cancelable bool   // boolean = false
-	Composed   bool   // boolean = false
-	View       Window // Window? = null
-	Detail     int    // long = 0
-	Which      int    // unsigned long = 0
+// FilePropertyBag is a set of options. A zero field takes the default value.
+type FilePropertyBag struct {
+	Type         string     // DOMString = ""
+	Endings      EndingType // EndingType = "transparent"
+	LastModified *int64     // long long
 }
 
-func (d UIEventInit) arg() core.Arg {
+func (d FilePropertyBag) arg() core.Arg {
 	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	if d.Type != "" {
+		f.Add(n_type, core.String(d.Type))
 	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	if d.Endings != "" {
+		f.Add(n_endings, enumArg(d.Endings))
 	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if !d.View.IsNull() {
-		f.Add(n_view, argOf(d.View))
-	}
-	if d.Detail != 0 {
-		f.Add(n_detail, core.Int(d.Detail))
-	}
-	if d.Which != 0 {
-		f.Add(n_which, core.Int(d.Which))
+	if d.LastModified != nil {
+		f.Add(n_lastModified, core.Float(float64(*d.LastModified)))
 	}
 	return f.Arg()
 }
+
+// FileSystemCreateWritableOptions is a set of options. A zero field takes the default value.
+type FileSystemCreateWritableOptions struct {
+	KeepExistingData bool // boolean = false
+}
+
+func (d FileSystemCreateWritableOptions) arg() core.Arg {
+	var f core.Fields
+	if d.KeepExistingData {
+		f.Add(n_keepExistingData, core.Bool(d.KeepExistingData))
+	}
+	return f.Arg()
+}
+
+// FileSystemFlags is a set of options. A zero field takes the default value.
+type FileSystemFlags struct {
+	Create    bool // boolean = false
+	Exclusive bool // boolean = false
+}
+
+func (d FileSystemFlags) arg() core.Arg {
+	var f core.Fields
+	if d.Create {
+		f.Add(n_create, core.Bool(d.Create))
+	}
+	if d.Exclusive {
+		f.Add(n_exclusive, core.Bool(d.Exclusive))
+	}
+	return f.Arg()
+}
+
+// FileSystemGetDirectoryOptions is a set of options. A zero field takes the default value.
+type FileSystemGetDirectoryOptions struct {
+	Create bool // boolean = false
+}
+
+func (d FileSystemGetDirectoryOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Create {
+		f.Add(n_create, core.Bool(d.Create))
+	}
+	return f.Arg()
+}
+
+// FileSystemGetFileOptions is a set of options. A zero field takes the default value.
+type FileSystemGetFileOptions struct {
+	Create bool // boolean = false
+}
+
+func (d FileSystemGetFileOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Create {
+		f.Add(n_create, core.Bool(d.Create))
+	}
+	return f.Arg()
+}
+
+// FileSystemHandleKind is an enumeration.
+type FileSystemHandleKind string
+
+const (
+	FileSystemHandleKindFile      FileSystemHandleKind = "file"
+	FileSystemHandleKindDirectory FileSystemHandleKind = "directory"
+)
+
+// FileSystemRemoveOptions is a set of options. A zero field takes the default value.
+type FileSystemRemoveOptions struct {
+	Recursive bool // boolean = false
+}
+
+func (d FileSystemRemoveOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Recursive {
+		f.Add(n_recursive, core.Bool(d.Recursive))
+	}
+	return f.Arg()
+}
+
+// FillMode is an enumeration.
+type FillMode string
+
+const (
+	FillModeNone      FillMode = "none"
+	FillModeForwards  FillMode = "forwards"
+	FillModeBackwards FillMode = "backwards"
+	FillModeBoth      FillMode = "both"
+	FillModeAuto      FillMode = "auto"
+)
 
 // FocusEventInit is a set of options. A zero field takes the default value.
 type FocusEventInit struct {
@@ -928,18 +3785,2474 @@ func (d FocusEventInit) arg() core.Arg {
 	return f.Arg()
 }
 
+// FocusOptions is a set of options. A zero field takes the default value.
+type FocusOptions struct {
+	PreventScroll bool  // boolean = false
+	FocusVisible  *bool // boolean
+}
+
+func (d FocusOptions) arg() core.Arg {
+	var f core.Fields
+	if d.PreventScroll {
+		f.Add(n_preventScroll, core.Bool(d.PreventScroll))
+	}
+	if d.FocusVisible != nil {
+		f.Add(n_focusVisible, core.Bool(*d.FocusVisible))
+	}
+	return f.Arg()
+}
+
+// FontFaceDescriptors is a set of options. A zero field takes the default value.
+type FontFaceDescriptors struct {
+	Style             string // CSSOMString = "normal"
+	Weight            string // CSSOMString = "normal"
+	Width             string // CSSOMString
+	Stretch           string // CSSOMString = "normal"
+	UnicodeRange      string // CSSOMString = "U+0-10FFFF"
+	FeatureSettings   string // CSSOMString = "normal"
+	VariationSettings string // CSSOMString = "normal"
+	Display           string // CSSOMString = "auto"
+	AscentOverride    string // CSSOMString = "normal"
+	DescentOverride   string // CSSOMString = "normal"
+	LineGapOverride   string // CSSOMString = "normal"
+}
+
+func (d FontFaceDescriptors) arg() core.Arg {
+	var f core.Fields
+	if d.Style != "" {
+		f.Add(n_style, core.String(d.Style))
+	}
+	if d.Weight != "" {
+		f.Add(n_weight, core.String(d.Weight))
+	}
+	if d.Width != "" {
+		f.Add(n_width, core.String(d.Width))
+	}
+	if d.Stretch != "" {
+		f.Add(n_stretch, core.String(d.Stretch))
+	}
+	if d.UnicodeRange != "" {
+		f.Add(n_unicodeRange, core.String(d.UnicodeRange))
+	}
+	if d.FeatureSettings != "" {
+		f.Add(n_featureSettings, core.String(d.FeatureSettings))
+	}
+	if d.VariationSettings != "" {
+		f.Add(n_variationSettings, core.String(d.VariationSettings))
+	}
+	if d.Display != "" {
+		f.Add(n_display, core.String(d.Display))
+	}
+	if d.AscentOverride != "" {
+		f.Add(n_ascentOverride, core.String(d.AscentOverride))
+	}
+	if d.DescentOverride != "" {
+		f.Add(n_descentOverride, core.String(d.DescentOverride))
+	}
+	if d.LineGapOverride != "" {
+		f.Add(n_lineGapOverride, core.String(d.LineGapOverride))
+	}
+	return f.Arg()
+}
+
+// FontFaceLoadStatus is an enumeration.
+type FontFaceLoadStatus string
+
+const (
+	FontFaceLoadStatusUnloaded FontFaceLoadStatus = "unloaded"
+	FontFaceLoadStatusLoading  FontFaceLoadStatus = "loading"
+	FontFaceLoadStatusLoaded   FontFaceLoadStatus = "loaded"
+	FontFaceLoadStatusError    FontFaceLoadStatus = "error"
+)
+
+// FontFaceSetLoadEventInit is a set of options. A zero field takes the default value.
+type FontFaceSetLoadEventInit struct {
+	Bubbles    bool       // boolean = false
+	Cancelable bool       // boolean = false
+	Composed   bool       // boolean = false
+	Fontfaces  []FontFace // sequence<FontFace> = []
+}
+
+func (d FontFaceSetLoadEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Fontfaces != nil {
+		f.Add(n_fontfaces, listArg(d.Fontfaces, func(v FontFace) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+// FontFaceSetLoadStatus is an enumeration.
+type FontFaceSetLoadStatus string
+
+const (
+	FontFaceSetLoadStatusLoading FontFaceSetLoadStatus = "loading"
+	FontFaceSetLoadStatusLoaded  FontFaceSetLoadStatus = "loaded"
+)
+
+// FormDataEventInit is a set of options. A zero field takes the default value.
+type FormDataEventInit struct {
+	Bubbles    bool     // boolean = false
+	Cancelable bool     // boolean = false
+	Composed   bool     // boolean = false
+	FormData   FormData // required FormData
+}
+
+func (d FormDataEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_formData, argOf(d.FormData))
+	return f.Arg()
+}
+
+// FrameType is an enumeration.
+type FrameType string
+
+const (
+	FrameTypeAuxiliary FrameType = "auxiliary"
+	FrameTypeTopLevel  FrameType = "top-level"
+	FrameTypeNested    FrameType = "nested"
+	FrameTypeNone      FrameType = "none"
+)
+
+// FullscreenKeyboardLock is an enumeration.
+type FullscreenKeyboardLock string
+
+const (
+	FullscreenKeyboardLockBrowser FullscreenKeyboardLock = "browser"
+	FullscreenKeyboardLockNone    FullscreenKeyboardLock = "none"
+)
+
+// FullscreenNavigationUI is an enumeration.
+type FullscreenNavigationUI string
+
+const (
+	FullscreenNavigationUIAuto FullscreenNavigationUI = "auto"
+	FullscreenNavigationUIShow FullscreenNavigationUI = "show"
+	FullscreenNavigationUIHide FullscreenNavigationUI = "hide"
+)
+
+// FullscreenOptions is a set of options. A zero field takes the default value.
+type FullscreenOptions struct {
+	KeyboardLock FullscreenKeyboardLock // FullscreenKeyboardLock = "none"
+	NavigationUI FullscreenNavigationUI // FullscreenNavigationUI = "auto"
+}
+
+func (d FullscreenOptions) arg() core.Arg {
+	var f core.Fields
+	if d.KeyboardLock != "" {
+		f.Add(n_keyboardLock, enumArg(d.KeyboardLock))
+	}
+	if d.NavigationUI != "" {
+		f.Add(n_navigationUI, enumArg(d.NavigationUI))
+	}
+	return f.Arg()
+}
+
+// GPUAddressMode is an enumeration.
+type GPUAddressMode string
+
+const (
+	GPUAddressModeClampToEdge  GPUAddressMode = "clamp-to-edge"
+	GPUAddressModeRepeat       GPUAddressMode = "repeat"
+	GPUAddressModeMirrorRepeat GPUAddressMode = "mirror-repeat"
+)
+
+// GPUBindGroupDescriptor is a set of options. A zero field takes the default value.
+type GPUBindGroupDescriptor struct {
+	Label   string              // USVString = ""
+	Layout  GPUBindGroupLayout  // required GPUBindGroupLayout
+	Entries []GPUBindGroupEntry // required sequence<GPUBindGroupEntry>
+}
+
+func (d GPUBindGroupDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_layout, argOf(d.Layout))
+	f.Add(n_entries, listArg(d.Entries, func(v GPUBindGroupEntry) core.Arg { return v.arg() }))
+	return f.Arg()
+}
+
+// GPUBindGroupEntry is a set of options. A zero field takes the default value.
+type GPUBindGroupEntry struct {
+	Binding  int              // required GPUIndex32
+	Resource GPUBufferBinding // required GPUBindingResource
+}
+
+func (d GPUBindGroupEntry) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_binding, core.Int(d.Binding))
+	f.Add(n_resource, d.Resource.arg())
+	return f.Arg()
+}
+
+// GPUBindGroupLayoutDescriptor is a set of options. A zero field takes the default value.
+type GPUBindGroupLayoutDescriptor struct {
+	Label   string                    // USVString = ""
+	Entries []GPUBindGroupLayoutEntry // required sequence<GPUBindGroupLayoutEntry>
+}
+
+func (d GPUBindGroupLayoutDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_entries, listArg(d.Entries, func(v GPUBindGroupLayoutEntry) core.Arg { return v.arg() }))
+	return f.Arg()
+}
+
+// GPUBindGroupLayoutEntry is a set of options. A zero field takes the default value.
+type GPUBindGroupLayoutEntry struct {
+	Binding         int                              // required GPUIndex32
+	Visibility      int                              // required GPUShaderStageFlags
+	Buffer          *GPUBufferBindingLayout          // GPUBufferBindingLayout
+	Sampler         *GPUSamplerBindingLayout         // GPUSamplerBindingLayout
+	Texture         *GPUTextureBindingLayout         // GPUTextureBindingLayout
+	StorageTexture  *GPUStorageTextureBindingLayout  // GPUStorageTextureBindingLayout
+	ExternalTexture *GPUExternalTextureBindingLayout // GPUExternalTextureBindingLayout
+}
+
+func (d GPUBindGroupLayoutEntry) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_binding, core.Int(d.Binding))
+	f.Add(n_visibility, core.Int(d.Visibility))
+	if d.Buffer != nil {
+		f.Add(n_buffer, d.Buffer.arg())
+	}
+	if d.Sampler != nil {
+		f.Add(n_sampler, d.Sampler.arg())
+	}
+	if d.Texture != nil {
+		f.Add(n_texture, d.Texture.arg())
+	}
+	if d.StorageTexture != nil {
+		f.Add(n_storageTexture, d.StorageTexture.arg())
+	}
+	if d.ExternalTexture != nil {
+		f.Add(n_externalTexture, d.ExternalTexture.arg())
+	}
+	return f.Arg()
+}
+
+// GPUBlendComponent is a set of options. A zero field takes the default value.
+type GPUBlendComponent struct {
+	Operation GPUBlendOperation // GPUBlendOperation = "add"
+	SrcFactor GPUBlendFactor    // GPUBlendFactor = "one"
+	DstFactor GPUBlendFactor    // GPUBlendFactor = "zero"
+}
+
+func (d GPUBlendComponent) arg() core.Arg {
+	var f core.Fields
+	if d.Operation != "" {
+		f.Add(n_operation, enumArg(d.Operation))
+	}
+	if d.SrcFactor != "" {
+		f.Add(n_srcFactor, enumArg(d.SrcFactor))
+	}
+	if d.DstFactor != "" {
+		f.Add(n_dstFactor, enumArg(d.DstFactor))
+	}
+	return f.Arg()
+}
+
+// GPUBlendFactor is an enumeration.
+type GPUBlendFactor string
+
+const (
+	GPUBlendFactorZero              GPUBlendFactor = "zero"
+	GPUBlendFactorOne               GPUBlendFactor = "one"
+	GPUBlendFactorSrc               GPUBlendFactor = "src"
+	GPUBlendFactorOneMinusSrc       GPUBlendFactor = "one-minus-src"
+	GPUBlendFactorSrcAlpha          GPUBlendFactor = "src-alpha"
+	GPUBlendFactorOneMinusSrcAlpha  GPUBlendFactor = "one-minus-src-alpha"
+	GPUBlendFactorDst               GPUBlendFactor = "dst"
+	GPUBlendFactorOneMinusDst       GPUBlendFactor = "one-minus-dst"
+	GPUBlendFactorDstAlpha          GPUBlendFactor = "dst-alpha"
+	GPUBlendFactorOneMinusDstAlpha  GPUBlendFactor = "one-minus-dst-alpha"
+	GPUBlendFactorSrcAlphaSaturated GPUBlendFactor = "src-alpha-saturated"
+	GPUBlendFactorConstant          GPUBlendFactor = "constant"
+	GPUBlendFactorOneMinusConstant  GPUBlendFactor = "one-minus-constant"
+	GPUBlendFactorSrc1              GPUBlendFactor = "src1"
+	GPUBlendFactorOneMinusSrc1      GPUBlendFactor = "one-minus-src1"
+	GPUBlendFactorSrc1Alpha         GPUBlendFactor = "src1-alpha"
+	GPUBlendFactorOneMinusSrc1Alpha GPUBlendFactor = "one-minus-src1-alpha"
+)
+
+// GPUBlendOperation is an enumeration.
+type GPUBlendOperation string
+
+const (
+	GPUBlendOperationAdd             GPUBlendOperation = "add"
+	GPUBlendOperationSubtract        GPUBlendOperation = "subtract"
+	GPUBlendOperationReverseSubtract GPUBlendOperation = "reverse-subtract"
+	GPUBlendOperationMin             GPUBlendOperation = "min"
+	GPUBlendOperationMax             GPUBlendOperation = "max"
+)
+
+// GPUBlendState is a set of options. A zero field takes the default value.
+type GPUBlendState struct {
+	Color GPUBlendComponent // required GPUBlendComponent
+	Alpha GPUBlendComponent // required GPUBlendComponent
+}
+
+func (d GPUBlendState) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_color, d.Color.arg())
+	f.Add(n_alpha, d.Alpha.arg())
+	return f.Arg()
+}
+
+// GPUBufferBinding is a set of options. A zero field takes the default value.
+type GPUBufferBinding struct {
+	Buffer GPUBuffer // required GPUBuffer
+	Offset int64     // GPUSize64 = 0
+	Size   *int64    // GPUSize64
+}
+
+func (d GPUBufferBinding) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_buffer, argOf(d.Buffer))
+	if d.Offset != 0 {
+		f.Add(n_offset, core.Float(float64(d.Offset)))
+	}
+	if d.Size != nil {
+		f.Add(n_size, core.Float(float64(*d.Size)))
+	}
+	return f.Arg()
+}
+
+// GPUBufferBindingLayout is a set of options. A zero field takes the default value.
+type GPUBufferBindingLayout struct {
+	Type             GPUBufferBindingType // GPUBufferBindingType = "uniform"
+	HasDynamicOffset bool                 // boolean = false
+	MinBindingSize   int64                // GPUSize64 = 0
+}
+
+func (d GPUBufferBindingLayout) arg() core.Arg {
+	var f core.Fields
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
+	}
+	if d.HasDynamicOffset {
+		f.Add(n_hasDynamicOffset, core.Bool(d.HasDynamicOffset))
+	}
+	if d.MinBindingSize != 0 {
+		f.Add(n_minBindingSize, core.Float(float64(d.MinBindingSize)))
+	}
+	return f.Arg()
+}
+
+// GPUBufferBindingType is an enumeration.
+type GPUBufferBindingType string
+
+const (
+	GPUBufferBindingTypeUniform         GPUBufferBindingType = "uniform"
+	GPUBufferBindingTypeStorage         GPUBufferBindingType = "storage"
+	GPUBufferBindingTypeReadOnlyStorage GPUBufferBindingType = "read-only-storage"
+)
+
+// GPUBufferDescriptor is a set of options. A zero field takes the default value.
+type GPUBufferDescriptor struct {
+	Label            string // USVString = ""
+	Size             int64  // required GPUSize64
+	Usage            int    // required GPUBufferUsageFlags
+	MappedAtCreation bool   // boolean = false
+}
+
+func (d GPUBufferDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_size, core.Float(float64(d.Size)))
+	f.Add(n_usage, core.Int(d.Usage))
+	if d.MappedAtCreation {
+		f.Add(n_mappedAtCreation, core.Bool(d.MappedAtCreation))
+	}
+	return f.Arg()
+}
+
+// GPUBufferMapState is an enumeration.
+type GPUBufferMapState string
+
+const (
+	GPUBufferMapStateUnmapped GPUBufferMapState = "unmapped"
+	GPUBufferMapStatePending  GPUBufferMapState = "pending"
+	GPUBufferMapStateMapped   GPUBufferMapState = "mapped"
+)
+
+// GPUCanvasAlphaMode is an enumeration.
+type GPUCanvasAlphaMode string
+
+const (
+	GPUCanvasAlphaModeOpaque        GPUCanvasAlphaMode = "opaque"
+	GPUCanvasAlphaModePremultiplied GPUCanvasAlphaMode = "premultiplied"
+)
+
+// GPUCanvasConfiguration is a set of options. A zero field takes the default value.
+type GPUCanvasConfiguration struct {
+	Device      GPUDevice            // required GPUDevice
+	Format      GPUTextureFormat     // required GPUTextureFormat
+	Usage       *int                 // GPUTextureUsageFlags = 0x10
+	ViewFormats []GPUTextureFormat   // sequence<GPUTextureFormat> = []
+	ColorSpace  PredefinedColorSpace // PredefinedColorSpace = "srgb"
+	ToneMapping *CanvasToneMapping   // CanvasToneMapping = {}
+	AlphaMode   GPUCanvasAlphaMode   // GPUCanvasAlphaMode = "opaque"
+}
+
+func (d GPUCanvasConfiguration) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_device, argOf(d.Device))
+	f.Add(n_format, enumArg(d.Format))
+	if d.Usage != nil {
+		f.Add(n_usage, core.Int(*d.Usage))
+	}
+	if d.ViewFormats != nil {
+		f.Add(n_viewFormats, listArg(d.ViewFormats, func(v GPUTextureFormat) core.Arg { return enumArg(v) }))
+	}
+	if d.ColorSpace != "" {
+		f.Add(n_colorSpace, enumArg(d.ColorSpace))
+	}
+	if d.ToneMapping != nil {
+		f.Add(n_toneMapping, d.ToneMapping.arg())
+	}
+	if d.AlphaMode != "" {
+		f.Add(n_alphaMode, enumArg(d.AlphaMode))
+	}
+	return f.Arg()
+}
+
+func (d *GPUCanvasConfiguration) decode(r core.Ref) (err error) {
+	if d.Device, err = read(r, n_device, to[GPUDevice]); err != nil {
+		return err
+	}
+	if d.Format, err = read(r, n_format, toEnum[GPUTextureFormat]); err != nil {
+		return err
+	}
+	if d.Usage, err = readPointer(r, n_usage, toNumber[int]); err != nil {
+		return err
+	}
+	if d.ViewFormats, err = read(r, n_viewFormats, func(r core.Ref) ([]GPUTextureFormat, error) { return list(r, nil, toEnum[GPUTextureFormat]) }); err != nil {
+		return err
+	}
+	if d.ColorSpace, err = read(r, n_colorSpace, toEnum[PredefinedColorSpace]); err != nil {
+		return err
+	}
+	if d.ToneMapping, err = readPointer(r, n_toneMapping, toDict[CanvasToneMapping]); err != nil {
+		return err
+	}
+	if d.AlphaMode, err = read(r, n_alphaMode, toEnum[GPUCanvasAlphaMode]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// GPUColorDict is a set of options. A zero field takes the default value.
+type GPUColorDict struct {
+	R float64 // required double
+	G float64 // required double
+	B float64 // required double
+	A float64 // required double
+}
+
+func (d GPUColorDict) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_r, core.Float(d.R))
+	f.Add(n_g, core.Float(d.G))
+	f.Add(n_b, core.Float(d.B))
+	f.Add(n_a, core.Float(d.A))
+	return f.Arg()
+}
+
+// GPUColorTargetState is a set of options. A zero field takes the default value.
+type GPUColorTargetState struct {
+	Format    GPUTextureFormat // required GPUTextureFormat
+	Blend     *GPUBlendState   // GPUBlendState
+	WriteMask *int             // GPUColorWriteFlags = 0xF
+}
+
+func (d GPUColorTargetState) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_format, enumArg(d.Format))
+	if d.Blend != nil {
+		f.Add(n_blend, d.Blend.arg())
+	}
+	if d.WriteMask != nil {
+		f.Add(n_writeMask, core.Int(*d.WriteMask))
+	}
+	return f.Arg()
+}
+
+// GPUCommandBufferDescriptor is a set of options. A zero field takes the default value.
+type GPUCommandBufferDescriptor struct {
+	Label string // USVString = ""
+}
+
+func (d GPUCommandBufferDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	return f.Arg()
+}
+
+// GPUCommandEncoderDescriptor is a set of options. A zero field takes the default value.
+type GPUCommandEncoderDescriptor struct {
+	Label string // USVString = ""
+}
+
+func (d GPUCommandEncoderDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	return f.Arg()
+}
+
+// GPUCompareFunction is an enumeration.
+type GPUCompareFunction string
+
+const (
+	GPUCompareFunctionNever        GPUCompareFunction = "never"
+	GPUCompareFunctionLess         GPUCompareFunction = "less"
+	GPUCompareFunctionEqual        GPUCompareFunction = "equal"
+	GPUCompareFunctionLessEqual    GPUCompareFunction = "less-equal"
+	GPUCompareFunctionGreater      GPUCompareFunction = "greater"
+	GPUCompareFunctionNotEqual     GPUCompareFunction = "not-equal"
+	GPUCompareFunctionGreaterEqual GPUCompareFunction = "greater-equal"
+	GPUCompareFunctionAlways       GPUCompareFunction = "always"
+)
+
+// GPUCompilationMessageType is an enumeration.
+type GPUCompilationMessageType string
+
+const (
+	GPUCompilationMessageTypeError   GPUCompilationMessageType = "error"
+	GPUCompilationMessageTypeWarning GPUCompilationMessageType = "warning"
+	GPUCompilationMessageTypeInfo    GPUCompilationMessageType = "info"
+)
+
+// GPUComputePassDescriptor is a set of options. A zero field takes the default value.
+type GPUComputePassDescriptor struct {
+	Label           string                         // USVString = ""
+	TimestampWrites *GPUComputePassTimestampWrites // GPUComputePassTimestampWrites
+}
+
+func (d GPUComputePassDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	if d.TimestampWrites != nil {
+		f.Add(n_timestampWrites, d.TimestampWrites.arg())
+	}
+	return f.Arg()
+}
+
+// GPUComputePassTimestampWrites is a set of options. A zero field takes the default value.
+type GPUComputePassTimestampWrites struct {
+	QuerySet                  GPUQuerySet // required GPUQuerySet
+	BeginningOfPassWriteIndex *int        // GPUSize32
+	EndOfPassWriteIndex       *int        // GPUSize32
+}
+
+func (d GPUComputePassTimestampWrites) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_querySet, argOf(d.QuerySet))
+	if d.BeginningOfPassWriteIndex != nil {
+		f.Add(n_beginningOfPassWriteIndex, core.Int(*d.BeginningOfPassWriteIndex))
+	}
+	if d.EndOfPassWriteIndex != nil {
+		f.Add(n_endOfPassWriteIndex, core.Int(*d.EndOfPassWriteIndex))
+	}
+	return f.Arg()
+}
+
+// GPUComputePipelineDescriptor is a set of options. A zero field takes the default value.
+type GPUComputePipelineDescriptor struct {
+	Label   string               // USVString = ""
+	Layout  core.Arg             // required (GPUPipelineLayout or GPUAutoLayoutMode)
+	Compute GPUProgrammableStage // required GPUProgrammableStage
+}
+
+func (d GPUComputePipelineDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_layout, d.Layout)
+	f.Add(n_compute, d.Compute.arg())
+	return f.Arg()
+}
+
+// GPUCopyExternalImageDestInfo is a set of options. A zero field takes the default value.
+type GPUCopyExternalImageDestInfo struct {
+	Texture            GPUTexture           // required GPUTexture
+	MipLevel           int                  // GPUIntegerCoordinate = 0
+	Origin             *GPUOrigin3DDict     // GPUOrigin3D = {}
+	Aspect             GPUTextureAspect     // GPUTextureAspect = "all"
+	ColorSpace         PredefinedColorSpace // PredefinedColorSpace = "srgb"
+	PremultipliedAlpha bool                 // boolean = false
+}
+
+func (d GPUCopyExternalImageDestInfo) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_texture, argOf(d.Texture))
+	if d.MipLevel != 0 {
+		f.Add(n_mipLevel, core.Int(d.MipLevel))
+	}
+	if d.Origin != nil {
+		f.Add(n_origin, d.Origin.arg())
+	}
+	if d.Aspect != "" {
+		f.Add(n_aspect, enumArg(d.Aspect))
+	}
+	if d.ColorSpace != "" {
+		f.Add(n_colorSpace, enumArg(d.ColorSpace))
+	}
+	if d.PremultipliedAlpha {
+		f.Add(n_premultipliedAlpha, core.Bool(d.PremultipliedAlpha))
+	}
+	return f.Arg()
+}
+
+// GPUCopyExternalImageSourceInfo is a set of options. A zero field takes the default value.
+type GPUCopyExternalImageSourceInfo struct {
+	Source core.Arg         // required GPUCopyExternalImageSource
+	Origin *GPUOrigin2DDict // GPUOrigin2D = {}
+	FlipY  bool             // boolean = false
+}
+
+func (d GPUCopyExternalImageSourceInfo) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_source, d.Source)
+	if d.Origin != nil {
+		f.Add(n_origin, d.Origin.arg())
+	}
+	if d.FlipY {
+		f.Add(n_flipY, core.Bool(d.FlipY))
+	}
+	return f.Arg()
+}
+
+// GPUCullMode is an enumeration.
+type GPUCullMode string
+
+const (
+	GPUCullModeNone  GPUCullMode = "none"
+	GPUCullModeFront GPUCullMode = "front"
+	GPUCullModeBack  GPUCullMode = "back"
+)
+
+// GPUDepthStencilState is a set of options. A zero field takes the default value.
+type GPUDepthStencilState struct {
+	Format              GPUTextureFormat     // required GPUTextureFormat
+	DepthWriteEnabled   *bool                // boolean
+	DepthCompare        GPUCompareFunction   // GPUCompareFunction
+	StencilFront        *GPUStencilFaceState // GPUStencilFaceState = {}
+	StencilBack         *GPUStencilFaceState // GPUStencilFaceState = {}
+	StencilReadMask     *int                 // GPUStencilValue = 0xFFFFFFFF
+	StencilWriteMask    *int                 // GPUStencilValue = 0xFFFFFFFF
+	DepthBias           int                  // GPUDepthBias = 0
+	DepthBiasSlopeScale float64              // float = 0
+	DepthBiasClamp      float64              // float = 0
+}
+
+func (d GPUDepthStencilState) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_format, enumArg(d.Format))
+	if d.DepthWriteEnabled != nil {
+		f.Add(n_depthWriteEnabled, core.Bool(*d.DepthWriteEnabled))
+	}
+	if d.DepthCompare != "" {
+		f.Add(n_depthCompare, enumArg(d.DepthCompare))
+	}
+	if d.StencilFront != nil {
+		f.Add(n_stencilFront, d.StencilFront.arg())
+	}
+	if d.StencilBack != nil {
+		f.Add(n_stencilBack, d.StencilBack.arg())
+	}
+	if d.StencilReadMask != nil {
+		f.Add(n_stencilReadMask, core.Int(*d.StencilReadMask))
+	}
+	if d.StencilWriteMask != nil {
+		f.Add(n_stencilWriteMask, core.Int(*d.StencilWriteMask))
+	}
+	if d.DepthBias != 0 {
+		f.Add(n_depthBias, core.Int(d.DepthBias))
+	}
+	if d.DepthBiasSlopeScale != 0 {
+		f.Add(n_depthBiasSlopeScale, core.Float(d.DepthBiasSlopeScale))
+	}
+	if d.DepthBiasClamp != 0 {
+		f.Add(n_depthBiasClamp, core.Float(d.DepthBiasClamp))
+	}
+	return f.Arg()
+}
+
+// GPUDeviceDescriptor is a set of options. A zero field takes the default value.
+type GPUDeviceDescriptor struct {
+	Label            string              // USVString = ""
+	RequiredFeatures []GPUFeatureName    // sequence<GPUFeatureName> = []
+	RequiredLimits   map[string]int64    // record<DOMString, (GPUSize64 or undefined)> = {}
+	DefaultQueue     *GPUQueueDescriptor // GPUQueueDescriptor = {}
+}
+
+func (d GPUDeviceDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	if d.RequiredFeatures != nil {
+		f.Add(n_requiredFeatures, listArg(d.RequiredFeatures, func(v GPUFeatureName) core.Arg { return enumArg(v) }))
+	}
+	if d.RequiredLimits != nil {
+		f.Add(n_requiredLimits, recordArg(d.RequiredLimits, func(v int64) core.Arg { return core.Float(float64(v)) }))
+	}
+	if d.DefaultQueue != nil {
+		f.Add(n_defaultQueue, d.DefaultQueue.arg())
+	}
+	return f.Arg()
+}
+
+// GPUDeviceLostReason is an enumeration.
+type GPUDeviceLostReason string
+
+const (
+	GPUDeviceLostReasonUnknown   GPUDeviceLostReason = "unknown"
+	GPUDeviceLostReasonDestroyed GPUDeviceLostReason = "destroyed"
+)
+
+// GPUErrorFilter is an enumeration.
+type GPUErrorFilter string
+
+const (
+	GPUErrorFilterValidation  GPUErrorFilter = "validation"
+	GPUErrorFilterOutOfMemory GPUErrorFilter = "out-of-memory"
+	GPUErrorFilterInternal    GPUErrorFilter = "internal"
+)
+
+// GPUExtent3DDict is a set of options. A zero field takes the default value.
+type GPUExtent3DDict struct {
+	Width              int  // required GPUIntegerCoordinate
+	Height             *int // GPUIntegerCoordinate = 1
+	DepthOrArrayLayers *int // GPUIntegerCoordinate = 1
+}
+
+func (d GPUExtent3DDict) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_width, core.Int(d.Width))
+	if d.Height != nil {
+		f.Add(n_height, core.Int(*d.Height))
+	}
+	if d.DepthOrArrayLayers != nil {
+		f.Add(n_depthOrArrayLayers, core.Int(*d.DepthOrArrayLayers))
+	}
+	return f.Arg()
+}
+
+// GPUExternalTextureBindingLayout is a set of options. A zero field takes the default value.
+type GPUExternalTextureBindingLayout struct {
+}
+
+func (d GPUExternalTextureBindingLayout) arg() core.Arg {
+	var f core.Fields
+	return f.Arg()
+}
+
+// GPUExternalTextureDescriptor is a set of options. A zero field takes the default value.
+type GPUExternalTextureDescriptor struct {
+	Label      string               // USVString = ""
+	Source     core.Arg             // required (HTMLVideoElement or VideoFrame)
+	ColorSpace PredefinedColorSpace // PredefinedColorSpace = "srgb"
+}
+
+func (d GPUExternalTextureDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_source, d.Source)
+	if d.ColorSpace != "" {
+		f.Add(n_colorSpace, enumArg(d.ColorSpace))
+	}
+	return f.Arg()
+}
+
+// GPUFeatureName is an enumeration.
+type GPUFeatureName string
+
+const (
+	GPUFeatureNameCoreFeaturesAndLimits          GPUFeatureName = "core-features-and-limits"
+	GPUFeatureNameDepthClipControl               GPUFeatureName = "depth-clip-control"
+	GPUFeatureNameDepth32floatStencil8           GPUFeatureName = "depth32float-stencil8"
+	GPUFeatureNameTextureCompressionBc           GPUFeatureName = "texture-compression-bc"
+	GPUFeatureNameTextureCompressionBcSliced3d   GPUFeatureName = "texture-compression-bc-sliced-3d"
+	GPUFeatureNameTextureCompressionEtc2         GPUFeatureName = "texture-compression-etc2"
+	GPUFeatureNameTextureCompressionAstc         GPUFeatureName = "texture-compression-astc"
+	GPUFeatureNameTextureCompressionAstcSliced3d GPUFeatureName = "texture-compression-astc-sliced-3d"
+	GPUFeatureNameTimestampQuery                 GPUFeatureName = "timestamp-query"
+	GPUFeatureNameIndirectFirstInstance          GPUFeatureName = "indirect-first-instance"
+	GPUFeatureNameShaderF16                      GPUFeatureName = "shader-f16"
+	GPUFeatureNameRg11b10ufloatRenderable        GPUFeatureName = "rg11b10ufloat-renderable"
+	GPUFeatureNameBgra8unormStorage              GPUFeatureName = "bgra8unorm-storage"
+	GPUFeatureNameFloat32Filterable              GPUFeatureName = "float32-filterable"
+	GPUFeatureNameFloat32Blendable               GPUFeatureName = "float32-blendable"
+	GPUFeatureNameClipDistances                  GPUFeatureName = "clip-distances"
+	GPUFeatureNameDualSourceBlending             GPUFeatureName = "dual-source-blending"
+	GPUFeatureNameSubgroups                      GPUFeatureName = "subgroups"
+	GPUFeatureNameTextureFormatsTier1            GPUFeatureName = "texture-formats-tier1"
+	GPUFeatureNameTextureFormatsTier2            GPUFeatureName = "texture-formats-tier2"
+	GPUFeatureNamePrimitiveIndex                 GPUFeatureName = "primitive-index"
+	GPUFeatureNameTextureComponentSwizzle        GPUFeatureName = "texture-component-swizzle"
+	GPUFeatureNameSubgroupSizeControl            GPUFeatureName = "subgroup-size-control"
+	GPUFeatureNameTextureCompressionUnaligned    GPUFeatureName = "texture-compression-unaligned"
+	GPUFeatureNameAtomicVec2uMinMax              GPUFeatureName = "atomic-vec2u-min-max"
+)
+
+// GPUFilterMode is an enumeration.
+type GPUFilterMode string
+
+const (
+	GPUFilterModeNearest GPUFilterMode = "nearest"
+	GPUFilterModeLinear  GPUFilterMode = "linear"
+)
+
+// GPUFragmentState is a set of options. A zero field takes the default value.
+type GPUFragmentState struct {
+	Module     GPUShaderModule       // required GPUShaderModule
+	EntryPoint string                // USVString
+	Constants  map[string]float64    // record<USVString, GPUPipelineConstantValue> = {}
+	Targets    []GPUColorTargetState // required sequence<GPUColorTargetState?>
+}
+
+func (d GPUFragmentState) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_module, argOf(d.Module))
+	if d.EntryPoint != "" {
+		f.Add(n_entryPoint, core.String(d.EntryPoint))
+	}
+	if d.Constants != nil {
+		f.Add(n_constants, recordArg(d.Constants, func(v float64) core.Arg { return core.Float(v) }))
+	}
+	f.Add(n_targets, listArg(d.Targets, func(v GPUColorTargetState) core.Arg { return v.arg() }))
+	return f.Arg()
+}
+
+// GPUFrontFace is an enumeration.
+type GPUFrontFace string
+
+const (
+	GPUFrontFaceCcw GPUFrontFace = "ccw"
+	GPUFrontFaceCw  GPUFrontFace = "cw"
+)
+
+// GPUIndexFormat is an enumeration.
+type GPUIndexFormat string
+
+const (
+	GPUIndexFormatUint16 GPUIndexFormat = "uint16"
+	GPUIndexFormatUint32 GPUIndexFormat = "uint32"
+)
+
+// GPULoadOp is an enumeration.
+type GPULoadOp string
+
+const (
+	GPULoadOpLoad  GPULoadOp = "load"
+	GPULoadOpClear GPULoadOp = "clear"
+)
+
+// GPUMipmapFilterMode is an enumeration.
+type GPUMipmapFilterMode string
+
+const (
+	GPUMipmapFilterModeNearest GPUMipmapFilterMode = "nearest"
+	GPUMipmapFilterModeLinear  GPUMipmapFilterMode = "linear"
+)
+
+// GPUMultisampleState is a set of options. A zero field takes the default value.
+type GPUMultisampleState struct {
+	Count                  *int // GPUSize32 = 1
+	Mask                   *int // GPUSampleMask = 0xFFFFFFFF
+	AlphaToCoverageEnabled bool // boolean = false
+}
+
+func (d GPUMultisampleState) arg() core.Arg {
+	var f core.Fields
+	if d.Count != nil {
+		f.Add(n_count, core.Int(*d.Count))
+	}
+	if d.Mask != nil {
+		f.Add(n_mask, core.Int(*d.Mask))
+	}
+	if d.AlphaToCoverageEnabled {
+		f.Add(n_alphaToCoverageEnabled, core.Bool(d.AlphaToCoverageEnabled))
+	}
+	return f.Arg()
+}
+
+// GPUOrigin2DDict is a set of options. A zero field takes the default value.
+type GPUOrigin2DDict struct {
+	X int // GPUIntegerCoordinate = 0
+	Y int // GPUIntegerCoordinate = 0
+}
+
+func (d GPUOrigin2DDict) arg() core.Arg {
+	var f core.Fields
+	if d.X != 0 {
+		f.Add(n_x, core.Int(d.X))
+	}
+	if d.Y != 0 {
+		f.Add(n_y, core.Int(d.Y))
+	}
+	return f.Arg()
+}
+
+// GPUOrigin3DDict is a set of options. A zero field takes the default value.
+type GPUOrigin3DDict struct {
+	X int // GPUIntegerCoordinate = 0
+	Y int // GPUIntegerCoordinate = 0
+	Z int // GPUIntegerCoordinate = 0
+}
+
+func (d GPUOrigin3DDict) arg() core.Arg {
+	var f core.Fields
+	if d.X != 0 {
+		f.Add(n_x, core.Int(d.X))
+	}
+	if d.Y != 0 {
+		f.Add(n_y, core.Int(d.Y))
+	}
+	if d.Z != 0 {
+		f.Add(n_z, core.Int(d.Z))
+	}
+	return f.Arg()
+}
+
+// GPUPipelineErrorInit is a set of options. A zero field takes the default value.
+type GPUPipelineErrorInit struct {
+	Reason GPUPipelineErrorReason // required GPUPipelineErrorReason
+}
+
+func (d GPUPipelineErrorInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_reason, enumArg(d.Reason))
+	return f.Arg()
+}
+
+// GPUPipelineErrorReason is an enumeration.
+type GPUPipelineErrorReason string
+
+const (
+	GPUPipelineErrorReasonValidation GPUPipelineErrorReason = "validation"
+	GPUPipelineErrorReasonInternal   GPUPipelineErrorReason = "internal"
+)
+
+// GPUPipelineLayoutDescriptor is a set of options. A zero field takes the default value.
+type GPUPipelineLayoutDescriptor struct {
+	Label            string               // USVString = ""
+	BindGroupLayouts []GPUBindGroupLayout // required sequence<GPUBindGroupLayout?>
+	ImmediateSize    int                  // GPUSize32 = 0
+}
+
+func (d GPUPipelineLayoutDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_bindGroupLayouts, listArg(d.BindGroupLayouts, func(v GPUBindGroupLayout) core.Arg { return argOf(v) }))
+	if d.ImmediateSize != 0 {
+		f.Add(n_immediateSize, core.Int(d.ImmediateSize))
+	}
+	return f.Arg()
+}
+
+// GPUPowerPreference is an enumeration.
+type GPUPowerPreference string
+
+const (
+	GPUPowerPreferenceLowPower        GPUPowerPreference = "low-power"
+	GPUPowerPreferenceHighPerformance GPUPowerPreference = "high-performance"
+)
+
+// GPUPrimitiveState is a set of options. A zero field takes the default value.
+type GPUPrimitiveState struct {
+	Topology         GPUPrimitiveTopology // GPUPrimitiveTopology = "triangle-list"
+	StripIndexFormat GPUIndexFormat       // GPUIndexFormat
+	FrontFace        GPUFrontFace         // GPUFrontFace = "ccw"
+	CullMode         GPUCullMode          // GPUCullMode = "none"
+	UnclippedDepth   bool                 // boolean = false
+}
+
+func (d GPUPrimitiveState) arg() core.Arg {
+	var f core.Fields
+	if d.Topology != "" {
+		f.Add(n_topology, enumArg(d.Topology))
+	}
+	if d.StripIndexFormat != "" {
+		f.Add(n_stripIndexFormat, enumArg(d.StripIndexFormat))
+	}
+	if d.FrontFace != "" {
+		f.Add(n_frontFace, enumArg(d.FrontFace))
+	}
+	if d.CullMode != "" {
+		f.Add(n_cullMode, enumArg(d.CullMode))
+	}
+	if d.UnclippedDepth {
+		f.Add(n_unclippedDepth, core.Bool(d.UnclippedDepth))
+	}
+	return f.Arg()
+}
+
+// GPUPrimitiveTopology is an enumeration.
+type GPUPrimitiveTopology string
+
+const (
+	GPUPrimitiveTopologyPointList     GPUPrimitiveTopology = "point-list"
+	GPUPrimitiveTopologyLineList      GPUPrimitiveTopology = "line-list"
+	GPUPrimitiveTopologyLineStrip     GPUPrimitiveTopology = "line-strip"
+	GPUPrimitiveTopologyTriangleList  GPUPrimitiveTopology = "triangle-list"
+	GPUPrimitiveTopologyTriangleStrip GPUPrimitiveTopology = "triangle-strip"
+)
+
+// GPUProgrammableStage is a set of options. A zero field takes the default value.
+type GPUProgrammableStage struct {
+	Module     GPUShaderModule    // required GPUShaderModule
+	EntryPoint string             // USVString
+	Constants  map[string]float64 // record<USVString, GPUPipelineConstantValue> = {}
+}
+
+func (d GPUProgrammableStage) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_module, argOf(d.Module))
+	if d.EntryPoint != "" {
+		f.Add(n_entryPoint, core.String(d.EntryPoint))
+	}
+	if d.Constants != nil {
+		f.Add(n_constants, recordArg(d.Constants, func(v float64) core.Arg { return core.Float(v) }))
+	}
+	return f.Arg()
+}
+
+// GPUQuerySetDescriptor is a set of options. A zero field takes the default value.
+type GPUQuerySetDescriptor struct {
+	Label string       // USVString = ""
+	Type  GPUQueryType // required GPUQueryType
+	Count int          // required GPUSize32
+}
+
+func (d GPUQuerySetDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_type, enumArg(d.Type))
+	f.Add(n_count, core.Int(d.Count))
+	return f.Arg()
+}
+
+// GPUQueryType is an enumeration.
+type GPUQueryType string
+
+const (
+	GPUQueryTypeOcclusion GPUQueryType = "occlusion"
+	GPUQueryTypeTimestamp GPUQueryType = "timestamp"
+)
+
+// GPUQueueDescriptor is a set of options. A zero field takes the default value.
+type GPUQueueDescriptor struct {
+	Label string // USVString = ""
+}
+
+func (d GPUQueueDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	return f.Arg()
+}
+
+// GPURenderBundleDescriptor is a set of options. A zero field takes the default value.
+type GPURenderBundleDescriptor struct {
+	Label string // USVString = ""
+}
+
+func (d GPURenderBundleDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	return f.Arg()
+}
+
+// GPURenderBundleEncoderDescriptor is a set of options. A zero field takes the default value.
+type GPURenderBundleEncoderDescriptor struct {
+	Label              string             // USVString = ""
+	ColorFormats       []GPUTextureFormat // required sequence<GPUTextureFormat?>
+	DepthStencilFormat GPUTextureFormat   // GPUTextureFormat
+	SampleCount        *int               // GPUSize32 = 1
+	DepthReadOnly      bool               // boolean = false
+	StencilReadOnly    bool               // boolean = false
+}
+
+func (d GPURenderBundleEncoderDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_colorFormats, listArg(d.ColorFormats, func(v GPUTextureFormat) core.Arg { return enumArg(v) }))
+	if d.DepthStencilFormat != "" {
+		f.Add(n_depthStencilFormat, enumArg(d.DepthStencilFormat))
+	}
+	if d.SampleCount != nil {
+		f.Add(n_sampleCount, core.Int(*d.SampleCount))
+	}
+	if d.DepthReadOnly {
+		f.Add(n_depthReadOnly, core.Bool(d.DepthReadOnly))
+	}
+	if d.StencilReadOnly {
+		f.Add(n_stencilReadOnly, core.Bool(d.StencilReadOnly))
+	}
+	return f.Arg()
+}
+
+// GPURenderPassColorAttachment is a set of options. A zero field takes the default value.
+type GPURenderPassColorAttachment struct {
+	View          core.Arg      // required (GPUTexture or GPUTextureView)
+	DepthSlice    *int          // GPUIntegerCoordinate
+	ResolveTarget core.Arg      // (GPUTexture or GPUTextureView)
+	ClearValue    *GPUColorDict // GPUColor
+	LoadOp        GPULoadOp     // required GPULoadOp
+	StoreOp       GPUStoreOp    // required GPUStoreOp
+}
+
+func (d GPURenderPassColorAttachment) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_view, d.View)
+	if d.DepthSlice != nil {
+		f.Add(n_depthSlice, core.Int(*d.DepthSlice))
+	}
+	if d.ResolveTarget != (core.Arg{}) {
+		f.Add(n_resolveTarget, d.ResolveTarget)
+	}
+	if d.ClearValue != nil {
+		f.Add(n_clearValue, d.ClearValue.arg())
+	}
+	f.Add(n_loadOp, enumArg(d.LoadOp))
+	f.Add(n_storeOp, enumArg(d.StoreOp))
+	return f.Arg()
+}
+
+// GPURenderPassDepthStencilAttachment is a set of options. A zero field takes the default value.
+type GPURenderPassDepthStencilAttachment struct {
+	View              core.Arg   // required (GPUTexture or GPUTextureView)
+	DepthClearValue   *float64   // float
+	DepthLoadOp       GPULoadOp  // GPULoadOp
+	DepthStoreOp      GPUStoreOp // GPUStoreOp
+	DepthReadOnly     bool       // boolean = false
+	StencilClearValue int        // GPUStencilValue = 0
+	StencilLoadOp     GPULoadOp  // GPULoadOp
+	StencilStoreOp    GPUStoreOp // GPUStoreOp
+	StencilReadOnly   bool       // boolean = false
+}
+
+func (d GPURenderPassDepthStencilAttachment) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_view, d.View)
+	if d.DepthClearValue != nil {
+		f.Add(n_depthClearValue, core.Float(*d.DepthClearValue))
+	}
+	if d.DepthLoadOp != "" {
+		f.Add(n_depthLoadOp, enumArg(d.DepthLoadOp))
+	}
+	if d.DepthStoreOp != "" {
+		f.Add(n_depthStoreOp, enumArg(d.DepthStoreOp))
+	}
+	if d.DepthReadOnly {
+		f.Add(n_depthReadOnly, core.Bool(d.DepthReadOnly))
+	}
+	if d.StencilClearValue != 0 {
+		f.Add(n_stencilClearValue, core.Int(d.StencilClearValue))
+	}
+	if d.StencilLoadOp != "" {
+		f.Add(n_stencilLoadOp, enumArg(d.StencilLoadOp))
+	}
+	if d.StencilStoreOp != "" {
+		f.Add(n_stencilStoreOp, enumArg(d.StencilStoreOp))
+	}
+	if d.StencilReadOnly {
+		f.Add(n_stencilReadOnly, core.Bool(d.StencilReadOnly))
+	}
+	return f.Arg()
+}
+
+// GPURenderPassDescriptor is a set of options. A zero field takes the default value.
+type GPURenderPassDescriptor struct {
+	Label                  string                               // USVString = ""
+	ColorAttachments       []GPURenderPassColorAttachment       // required sequence<GPURenderPassColorAttachment?>
+	DepthStencilAttachment *GPURenderPassDepthStencilAttachment // GPURenderPassDepthStencilAttachment
+	OcclusionQuerySet      GPUQuerySet                          // GPUQuerySet
+	TimestampWrites        *GPURenderPassTimestampWrites        // GPURenderPassTimestampWrites
+	MaxDrawCount           *int64                               // GPUSize64 = 50000000
+}
+
+func (d GPURenderPassDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_colorAttachments, listArg(d.ColorAttachments, func(v GPURenderPassColorAttachment) core.Arg { return v.arg() }))
+	if d.DepthStencilAttachment != nil {
+		f.Add(n_depthStencilAttachment, d.DepthStencilAttachment.arg())
+	}
+	if !d.OcclusionQuerySet.IsNull() {
+		f.Add(n_occlusionQuerySet, argOf(d.OcclusionQuerySet))
+	}
+	if d.TimestampWrites != nil {
+		f.Add(n_timestampWrites, d.TimestampWrites.arg())
+	}
+	if d.MaxDrawCount != nil {
+		f.Add(n_maxDrawCount, core.Float(float64(*d.MaxDrawCount)))
+	}
+	return f.Arg()
+}
+
+// GPURenderPassTimestampWrites is a set of options. A zero field takes the default value.
+type GPURenderPassTimestampWrites struct {
+	QuerySet                  GPUQuerySet // required GPUQuerySet
+	BeginningOfPassWriteIndex *int        // GPUSize32
+	EndOfPassWriteIndex       *int        // GPUSize32
+}
+
+func (d GPURenderPassTimestampWrites) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_querySet, argOf(d.QuerySet))
+	if d.BeginningOfPassWriteIndex != nil {
+		f.Add(n_beginningOfPassWriteIndex, core.Int(*d.BeginningOfPassWriteIndex))
+	}
+	if d.EndOfPassWriteIndex != nil {
+		f.Add(n_endOfPassWriteIndex, core.Int(*d.EndOfPassWriteIndex))
+	}
+	return f.Arg()
+}
+
+// GPURenderPipelineDescriptor is a set of options. A zero field takes the default value.
+type GPURenderPipelineDescriptor struct {
+	Label        string                // USVString = ""
+	Layout       core.Arg              // required (GPUPipelineLayout or GPUAutoLayoutMode)
+	Vertex       GPUVertexState        // required GPUVertexState
+	Primitive    *GPUPrimitiveState    // GPUPrimitiveState = {}
+	DepthStencil *GPUDepthStencilState // GPUDepthStencilState
+	Multisample  *GPUMultisampleState  // GPUMultisampleState = {}
+	Fragment     *GPUFragmentState     // GPUFragmentState
+}
+
+func (d GPURenderPipelineDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_layout, d.Layout)
+	f.Add(n_vertex, d.Vertex.arg())
+	if d.Primitive != nil {
+		f.Add(n_primitive, d.Primitive.arg())
+	}
+	if d.DepthStencil != nil {
+		f.Add(n_depthStencil, d.DepthStencil.arg())
+	}
+	if d.Multisample != nil {
+		f.Add(n_multisample, d.Multisample.arg())
+	}
+	if d.Fragment != nil {
+		f.Add(n_fragment, d.Fragment.arg())
+	}
+	return f.Arg()
+}
+
+// GPURequestAdapterOptions is a set of options. A zero field takes the default value.
+type GPURequestAdapterOptions struct {
+	FeatureLevel         string             // DOMString = "core"
+	PowerPreference      GPUPowerPreference // GPUPowerPreference
+	ForceFallbackAdapter bool               // boolean = false
+	XrCompatible         bool               // boolean = false
+}
+
+func (d GPURequestAdapterOptions) arg() core.Arg {
+	var f core.Fields
+	if d.FeatureLevel != "" {
+		f.Add(n_featureLevel, core.String(d.FeatureLevel))
+	}
+	if d.PowerPreference != "" {
+		f.Add(n_powerPreference, enumArg(d.PowerPreference))
+	}
+	if d.ForceFallbackAdapter {
+		f.Add(n_forceFallbackAdapter, core.Bool(d.ForceFallbackAdapter))
+	}
+	if d.XrCompatible {
+		f.Add(n_xrCompatible, core.Bool(d.XrCompatible))
+	}
+	return f.Arg()
+}
+
+// GPUSamplerBindingLayout is a set of options. A zero field takes the default value.
+type GPUSamplerBindingLayout struct {
+	Type GPUSamplerBindingType // GPUSamplerBindingType = "filtering"
+}
+
+func (d GPUSamplerBindingLayout) arg() core.Arg {
+	var f core.Fields
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
+	}
+	return f.Arg()
+}
+
+// GPUSamplerBindingType is an enumeration.
+type GPUSamplerBindingType string
+
+const (
+	GPUSamplerBindingTypeFiltering    GPUSamplerBindingType = "filtering"
+	GPUSamplerBindingTypeNonFiltering GPUSamplerBindingType = "non-filtering"
+	GPUSamplerBindingTypeComparison   GPUSamplerBindingType = "comparison"
+)
+
+// GPUSamplerDescriptor is a set of options. A zero field takes the default value.
+type GPUSamplerDescriptor struct {
+	Label         string              // USVString = ""
+	AddressModeU  GPUAddressMode      // GPUAddressMode = "clamp-to-edge"
+	AddressModeV  GPUAddressMode      // GPUAddressMode = "clamp-to-edge"
+	AddressModeW  GPUAddressMode      // GPUAddressMode = "clamp-to-edge"
+	MagFilter     GPUFilterMode       // GPUFilterMode = "nearest"
+	MinFilter     GPUFilterMode       // GPUFilterMode = "nearest"
+	MipmapFilter  GPUMipmapFilterMode // GPUMipmapFilterMode = "nearest"
+	LodMinClamp   float64             // float = 0
+	LodMaxClamp   *float64            // float = 32
+	Compare       GPUCompareFunction  // GPUCompareFunction
+	MaxAnisotropy *int                // unsigned short = 1
+}
+
+func (d GPUSamplerDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	if d.AddressModeU != "" {
+		f.Add(n_addressModeU, enumArg(d.AddressModeU))
+	}
+	if d.AddressModeV != "" {
+		f.Add(n_addressModeV, enumArg(d.AddressModeV))
+	}
+	if d.AddressModeW != "" {
+		f.Add(n_addressModeW, enumArg(d.AddressModeW))
+	}
+	if d.MagFilter != "" {
+		f.Add(n_magFilter, enumArg(d.MagFilter))
+	}
+	if d.MinFilter != "" {
+		f.Add(n_minFilter, enumArg(d.MinFilter))
+	}
+	if d.MipmapFilter != "" {
+		f.Add(n_mipmapFilter, enumArg(d.MipmapFilter))
+	}
+	if d.LodMinClamp != 0 {
+		f.Add(n_lodMinClamp, core.Float(d.LodMinClamp))
+	}
+	if d.LodMaxClamp != nil {
+		f.Add(n_lodMaxClamp, core.Float(*d.LodMaxClamp))
+	}
+	if d.Compare != "" {
+		f.Add(n_compare, enumArg(d.Compare))
+	}
+	if d.MaxAnisotropy != nil {
+		f.Add(n_maxAnisotropy, core.Int(*d.MaxAnisotropy))
+	}
+	return f.Arg()
+}
+
+// GPUShaderModuleCompilationHint is a set of options. A zero field takes the default value.
+type GPUShaderModuleCompilationHint struct {
+	EntryPoint string   // required USVString
+	Layout     core.Arg // (GPUPipelineLayout or GPUAutoLayoutMode)
+}
+
+func (d GPUShaderModuleCompilationHint) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_entryPoint, core.String(d.EntryPoint))
+	if d.Layout != (core.Arg{}) {
+		f.Add(n_layout, d.Layout)
+	}
+	return f.Arg()
+}
+
+// GPUShaderModuleDescriptor is a set of options. A zero field takes the default value.
+type GPUShaderModuleDescriptor struct {
+	Label            string                           // USVString = ""
+	Code             string                           // required USVString
+	CompilationHints []GPUShaderModuleCompilationHint // sequence<GPUShaderModuleCompilationHint> = []
+}
+
+func (d GPUShaderModuleDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_code, core.String(d.Code))
+	if d.CompilationHints != nil {
+		f.Add(n_compilationHints, listArg(d.CompilationHints, func(v GPUShaderModuleCompilationHint) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+// GPUStencilFaceState is a set of options. A zero field takes the default value.
+type GPUStencilFaceState struct {
+	Compare     GPUCompareFunction  // GPUCompareFunction = "always"
+	FailOp      GPUStencilOperation // GPUStencilOperation = "keep"
+	DepthFailOp GPUStencilOperation // GPUStencilOperation = "keep"
+	PassOp      GPUStencilOperation // GPUStencilOperation = "keep"
+}
+
+func (d GPUStencilFaceState) arg() core.Arg {
+	var f core.Fields
+	if d.Compare != "" {
+		f.Add(n_compare, enumArg(d.Compare))
+	}
+	if d.FailOp != "" {
+		f.Add(n_failOp, enumArg(d.FailOp))
+	}
+	if d.DepthFailOp != "" {
+		f.Add(n_depthFailOp, enumArg(d.DepthFailOp))
+	}
+	if d.PassOp != "" {
+		f.Add(n_passOp, enumArg(d.PassOp))
+	}
+	return f.Arg()
+}
+
+// GPUStencilOperation is an enumeration.
+type GPUStencilOperation string
+
+const (
+	GPUStencilOperationKeep           GPUStencilOperation = "keep"
+	GPUStencilOperationZero           GPUStencilOperation = "zero"
+	GPUStencilOperationReplace        GPUStencilOperation = "replace"
+	GPUStencilOperationInvert         GPUStencilOperation = "invert"
+	GPUStencilOperationIncrementClamp GPUStencilOperation = "increment-clamp"
+	GPUStencilOperationDecrementClamp GPUStencilOperation = "decrement-clamp"
+	GPUStencilOperationIncrementWrap  GPUStencilOperation = "increment-wrap"
+	GPUStencilOperationDecrementWrap  GPUStencilOperation = "decrement-wrap"
+)
+
+// GPUStorageTextureAccess is an enumeration.
+type GPUStorageTextureAccess string
+
+const (
+	GPUStorageTextureAccessWriteOnly GPUStorageTextureAccess = "write-only"
+	GPUStorageTextureAccessReadOnly  GPUStorageTextureAccess = "read-only"
+	GPUStorageTextureAccessReadWrite GPUStorageTextureAccess = "read-write"
+)
+
+// GPUStorageTextureBindingLayout is a set of options. A zero field takes the default value.
+type GPUStorageTextureBindingLayout struct {
+	Access        GPUStorageTextureAccess // GPUStorageTextureAccess = "write-only"
+	Format        GPUTextureFormat        // required GPUTextureFormat
+	ViewDimension GPUTextureViewDimension // GPUTextureViewDimension = "2d"
+}
+
+func (d GPUStorageTextureBindingLayout) arg() core.Arg {
+	var f core.Fields
+	if d.Access != "" {
+		f.Add(n_access, enumArg(d.Access))
+	}
+	f.Add(n_format, enumArg(d.Format))
+	if d.ViewDimension != "" {
+		f.Add(n_viewDimension, enumArg(d.ViewDimension))
+	}
+	return f.Arg()
+}
+
+// GPUStoreOp is an enumeration.
+type GPUStoreOp string
+
+const (
+	GPUStoreOpStore   GPUStoreOp = "store"
+	GPUStoreOpDiscard GPUStoreOp = "discard"
+)
+
+// GPUTexelCopyBufferInfo is a set of options. A zero field takes the default value.
+type GPUTexelCopyBufferInfo struct {
+	Offset       int64     // GPUSize64 = 0
+	BytesPerRow  *int      // GPUSize32
+	RowsPerImage *int      // GPUSize32
+	Buffer       GPUBuffer // required GPUBuffer
+}
+
+func (d GPUTexelCopyBufferInfo) arg() core.Arg {
+	var f core.Fields
+	if d.Offset != 0 {
+		f.Add(n_offset, core.Float(float64(d.Offset)))
+	}
+	if d.BytesPerRow != nil {
+		f.Add(n_bytesPerRow, core.Int(*d.BytesPerRow))
+	}
+	if d.RowsPerImage != nil {
+		f.Add(n_rowsPerImage, core.Int(*d.RowsPerImage))
+	}
+	f.Add(n_buffer, argOf(d.Buffer))
+	return f.Arg()
+}
+
+// GPUTexelCopyBufferLayout is a set of options. A zero field takes the default value.
+type GPUTexelCopyBufferLayout struct {
+	Offset       int64 // GPUSize64 = 0
+	BytesPerRow  *int  // GPUSize32
+	RowsPerImage *int  // GPUSize32
+}
+
+func (d GPUTexelCopyBufferLayout) arg() core.Arg {
+	var f core.Fields
+	if d.Offset != 0 {
+		f.Add(n_offset, core.Float(float64(d.Offset)))
+	}
+	if d.BytesPerRow != nil {
+		f.Add(n_bytesPerRow, core.Int(*d.BytesPerRow))
+	}
+	if d.RowsPerImage != nil {
+		f.Add(n_rowsPerImage, core.Int(*d.RowsPerImage))
+	}
+	return f.Arg()
+}
+
+// GPUTexelCopyTextureInfo is a set of options. A zero field takes the default value.
+type GPUTexelCopyTextureInfo struct {
+	Texture  GPUTexture       // required GPUTexture
+	MipLevel int              // GPUIntegerCoordinate = 0
+	Origin   *GPUOrigin3DDict // GPUOrigin3D = {}
+	Aspect   GPUTextureAspect // GPUTextureAspect = "all"
+}
+
+func (d GPUTexelCopyTextureInfo) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_texture, argOf(d.Texture))
+	if d.MipLevel != 0 {
+		f.Add(n_mipLevel, core.Int(d.MipLevel))
+	}
+	if d.Origin != nil {
+		f.Add(n_origin, d.Origin.arg())
+	}
+	if d.Aspect != "" {
+		f.Add(n_aspect, enumArg(d.Aspect))
+	}
+	return f.Arg()
+}
+
+// GPUTextureAspect is an enumeration.
+type GPUTextureAspect string
+
+const (
+	GPUTextureAspectAll         GPUTextureAspect = "all"
+	GPUTextureAspectStencilOnly GPUTextureAspect = "stencil-only"
+	GPUTextureAspectDepthOnly   GPUTextureAspect = "depth-only"
+)
+
+// GPUTextureBindingLayout is a set of options. A zero field takes the default value.
+type GPUTextureBindingLayout struct {
+	SampleType    GPUTextureSampleType    // GPUTextureSampleType = "float"
+	ViewDimension GPUTextureViewDimension // GPUTextureViewDimension = "2d"
+	Multisampled  bool                    // boolean = false
+}
+
+func (d GPUTextureBindingLayout) arg() core.Arg {
+	var f core.Fields
+	if d.SampleType != "" {
+		f.Add(n_sampleType, enumArg(d.SampleType))
+	}
+	if d.ViewDimension != "" {
+		f.Add(n_viewDimension, enumArg(d.ViewDimension))
+	}
+	if d.Multisampled {
+		f.Add(n_multisampled, core.Bool(d.Multisampled))
+	}
+	return f.Arg()
+}
+
+// GPUTextureDescriptor is a set of options. A zero field takes the default value.
+type GPUTextureDescriptor struct {
+	Label                       string                  // USVString = ""
+	Size                        GPUExtent3DDict         // required GPUExtent3D
+	MipLevelCount               *int                    // GPUIntegerCoordinate = 1
+	SampleCount                 *int                    // GPUSize32 = 1
+	Dimension                   GPUTextureDimension     // GPUTextureDimension = "2d"
+	Format                      GPUTextureFormat        // required GPUTextureFormat
+	Usage                       int                     // required GPUTextureUsageFlags
+	ViewFormats                 []GPUTextureFormat      // sequence<GPUTextureFormat> = []
+	TextureBindingViewDimension GPUTextureViewDimension // GPUTextureViewDimension
+}
+
+func (d GPUTextureDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	f.Add(n_size, d.Size.arg())
+	if d.MipLevelCount != nil {
+		f.Add(n_mipLevelCount, core.Int(*d.MipLevelCount))
+	}
+	if d.SampleCount != nil {
+		f.Add(n_sampleCount, core.Int(*d.SampleCount))
+	}
+	if d.Dimension != "" {
+		f.Add(n_dimension, enumArg(d.Dimension))
+	}
+	f.Add(n_format, enumArg(d.Format))
+	f.Add(n_usage, core.Int(d.Usage))
+	if d.ViewFormats != nil {
+		f.Add(n_viewFormats, listArg(d.ViewFormats, func(v GPUTextureFormat) core.Arg { return enumArg(v) }))
+	}
+	if d.TextureBindingViewDimension != "" {
+		f.Add(n_textureBindingViewDimension, enumArg(d.TextureBindingViewDimension))
+	}
+	return f.Arg()
+}
+
+// GPUTextureDimension is an enumeration.
+type GPUTextureDimension string
+
+const (
+	GPUTextureDimension1d GPUTextureDimension = "1d"
+	GPUTextureDimension2d GPUTextureDimension = "2d"
+	GPUTextureDimension3d GPUTextureDimension = "3d"
+)
+
+// GPUTextureFormat is an enumeration.
+type GPUTextureFormat string
+
+const (
+	GPUTextureFormatR8unorm              GPUTextureFormat = "r8unorm"
+	GPUTextureFormatR8snorm              GPUTextureFormat = "r8snorm"
+	GPUTextureFormatR8uint               GPUTextureFormat = "r8uint"
+	GPUTextureFormatR8sint               GPUTextureFormat = "r8sint"
+	GPUTextureFormatR16unorm             GPUTextureFormat = "r16unorm"
+	GPUTextureFormatR16snorm             GPUTextureFormat = "r16snorm"
+	GPUTextureFormatR16uint              GPUTextureFormat = "r16uint"
+	GPUTextureFormatR16sint              GPUTextureFormat = "r16sint"
+	GPUTextureFormatR16float             GPUTextureFormat = "r16float"
+	GPUTextureFormatRg8unorm             GPUTextureFormat = "rg8unorm"
+	GPUTextureFormatRg8snorm             GPUTextureFormat = "rg8snorm"
+	GPUTextureFormatRg8uint              GPUTextureFormat = "rg8uint"
+	GPUTextureFormatRg8sint              GPUTextureFormat = "rg8sint"
+	GPUTextureFormatR32uint              GPUTextureFormat = "r32uint"
+	GPUTextureFormatR32sint              GPUTextureFormat = "r32sint"
+	GPUTextureFormatR32float             GPUTextureFormat = "r32float"
+	GPUTextureFormatRg16unorm            GPUTextureFormat = "rg16unorm"
+	GPUTextureFormatRg16snorm            GPUTextureFormat = "rg16snorm"
+	GPUTextureFormatRg16uint             GPUTextureFormat = "rg16uint"
+	GPUTextureFormatRg16sint             GPUTextureFormat = "rg16sint"
+	GPUTextureFormatRg16float            GPUTextureFormat = "rg16float"
+	GPUTextureFormatRgba8unorm           GPUTextureFormat = "rgba8unorm"
+	GPUTextureFormatRgba8unormSrgb       GPUTextureFormat = "rgba8unorm-srgb"
+	GPUTextureFormatRgba8snorm           GPUTextureFormat = "rgba8snorm"
+	GPUTextureFormatRgba8uint            GPUTextureFormat = "rgba8uint"
+	GPUTextureFormatRgba8sint            GPUTextureFormat = "rgba8sint"
+	GPUTextureFormatBgra8unorm           GPUTextureFormat = "bgra8unorm"
+	GPUTextureFormatBgra8unormSrgb       GPUTextureFormat = "bgra8unorm-srgb"
+	GPUTextureFormatRgb9e5ufloat         GPUTextureFormat = "rgb9e5ufloat"
+	GPUTextureFormatRgb10a2uint          GPUTextureFormat = "rgb10a2uint"
+	GPUTextureFormatRgb10a2unorm         GPUTextureFormat = "rgb10a2unorm"
+	GPUTextureFormatRg11b10ufloat        GPUTextureFormat = "rg11b10ufloat"
+	GPUTextureFormatRg32uint             GPUTextureFormat = "rg32uint"
+	GPUTextureFormatRg32sint             GPUTextureFormat = "rg32sint"
+	GPUTextureFormatRg32float            GPUTextureFormat = "rg32float"
+	GPUTextureFormatRgba16unorm          GPUTextureFormat = "rgba16unorm"
+	GPUTextureFormatRgba16snorm          GPUTextureFormat = "rgba16snorm"
+	GPUTextureFormatRgba16uint           GPUTextureFormat = "rgba16uint"
+	GPUTextureFormatRgba16sint           GPUTextureFormat = "rgba16sint"
+	GPUTextureFormatRgba16float          GPUTextureFormat = "rgba16float"
+	GPUTextureFormatRgba32uint           GPUTextureFormat = "rgba32uint"
+	GPUTextureFormatRgba32sint           GPUTextureFormat = "rgba32sint"
+	GPUTextureFormatRgba32float          GPUTextureFormat = "rgba32float"
+	GPUTextureFormatStencil8             GPUTextureFormat = "stencil8"
+	GPUTextureFormatDepth16unorm         GPUTextureFormat = "depth16unorm"
+	GPUTextureFormatDepth24plus          GPUTextureFormat = "depth24plus"
+	GPUTextureFormatDepth24plusStencil8  GPUTextureFormat = "depth24plus-stencil8"
+	GPUTextureFormatDepth32float         GPUTextureFormat = "depth32float"
+	GPUTextureFormatDepth32floatStencil8 GPUTextureFormat = "depth32float-stencil8"
+	GPUTextureFormatBc1RgbaUnorm         GPUTextureFormat = "bc1-rgba-unorm"
+	GPUTextureFormatBc1RgbaUnormSrgb     GPUTextureFormat = "bc1-rgba-unorm-srgb"
+	GPUTextureFormatBc2RgbaUnorm         GPUTextureFormat = "bc2-rgba-unorm"
+	GPUTextureFormatBc2RgbaUnormSrgb     GPUTextureFormat = "bc2-rgba-unorm-srgb"
+	GPUTextureFormatBc3RgbaUnorm         GPUTextureFormat = "bc3-rgba-unorm"
+	GPUTextureFormatBc3RgbaUnormSrgb     GPUTextureFormat = "bc3-rgba-unorm-srgb"
+	GPUTextureFormatBc4RUnorm            GPUTextureFormat = "bc4-r-unorm"
+	GPUTextureFormatBc4RSnorm            GPUTextureFormat = "bc4-r-snorm"
+	GPUTextureFormatBc5RgUnorm           GPUTextureFormat = "bc5-rg-unorm"
+	GPUTextureFormatBc5RgSnorm           GPUTextureFormat = "bc5-rg-snorm"
+	GPUTextureFormatBc6hRgbUfloat        GPUTextureFormat = "bc6h-rgb-ufloat"
+	GPUTextureFormatBc6hRgbFloat         GPUTextureFormat = "bc6h-rgb-float"
+	GPUTextureFormatBc7RgbaUnorm         GPUTextureFormat = "bc7-rgba-unorm"
+	GPUTextureFormatBc7RgbaUnormSrgb     GPUTextureFormat = "bc7-rgba-unorm-srgb"
+	GPUTextureFormatEtc2Rgb8unorm        GPUTextureFormat = "etc2-rgb8unorm"
+	GPUTextureFormatEtc2Rgb8unormSrgb    GPUTextureFormat = "etc2-rgb8unorm-srgb"
+	GPUTextureFormatEtc2Rgb8a1unorm      GPUTextureFormat = "etc2-rgb8a1unorm"
+	GPUTextureFormatEtc2Rgb8a1unormSrgb  GPUTextureFormat = "etc2-rgb8a1unorm-srgb"
+	GPUTextureFormatEtc2Rgba8unorm       GPUTextureFormat = "etc2-rgba8unorm"
+	GPUTextureFormatEtc2Rgba8unormSrgb   GPUTextureFormat = "etc2-rgba8unorm-srgb"
+	GPUTextureFormatEacR11unorm          GPUTextureFormat = "eac-r11unorm"
+	GPUTextureFormatEacR11snorm          GPUTextureFormat = "eac-r11snorm"
+	GPUTextureFormatEacRg11unorm         GPUTextureFormat = "eac-rg11unorm"
+	GPUTextureFormatEacRg11snorm         GPUTextureFormat = "eac-rg11snorm"
+	GPUTextureFormatAstc4x4Unorm         GPUTextureFormat = "astc-4x4-unorm"
+	GPUTextureFormatAstc4x4UnormSrgb     GPUTextureFormat = "astc-4x4-unorm-srgb"
+	GPUTextureFormatAstc5x4Unorm         GPUTextureFormat = "astc-5x4-unorm"
+	GPUTextureFormatAstc5x4UnormSrgb     GPUTextureFormat = "astc-5x4-unorm-srgb"
+	GPUTextureFormatAstc5x5Unorm         GPUTextureFormat = "astc-5x5-unorm"
+	GPUTextureFormatAstc5x5UnormSrgb     GPUTextureFormat = "astc-5x5-unorm-srgb"
+	GPUTextureFormatAstc6x5Unorm         GPUTextureFormat = "astc-6x5-unorm"
+	GPUTextureFormatAstc6x5UnormSrgb     GPUTextureFormat = "astc-6x5-unorm-srgb"
+	GPUTextureFormatAstc6x6Unorm         GPUTextureFormat = "astc-6x6-unorm"
+	GPUTextureFormatAstc6x6UnormSrgb     GPUTextureFormat = "astc-6x6-unorm-srgb"
+	GPUTextureFormatAstc8x5Unorm         GPUTextureFormat = "astc-8x5-unorm"
+	GPUTextureFormatAstc8x5UnormSrgb     GPUTextureFormat = "astc-8x5-unorm-srgb"
+	GPUTextureFormatAstc8x6Unorm         GPUTextureFormat = "astc-8x6-unorm"
+	GPUTextureFormatAstc8x6UnormSrgb     GPUTextureFormat = "astc-8x6-unorm-srgb"
+	GPUTextureFormatAstc8x8Unorm         GPUTextureFormat = "astc-8x8-unorm"
+	GPUTextureFormatAstc8x8UnormSrgb     GPUTextureFormat = "astc-8x8-unorm-srgb"
+	GPUTextureFormatAstc10x5Unorm        GPUTextureFormat = "astc-10x5-unorm"
+	GPUTextureFormatAstc10x5UnormSrgb    GPUTextureFormat = "astc-10x5-unorm-srgb"
+	GPUTextureFormatAstc10x6Unorm        GPUTextureFormat = "astc-10x6-unorm"
+	GPUTextureFormatAstc10x6UnormSrgb    GPUTextureFormat = "astc-10x6-unorm-srgb"
+	GPUTextureFormatAstc10x8Unorm        GPUTextureFormat = "astc-10x8-unorm"
+	GPUTextureFormatAstc10x8UnormSrgb    GPUTextureFormat = "astc-10x8-unorm-srgb"
+	GPUTextureFormatAstc10x10Unorm       GPUTextureFormat = "astc-10x10-unorm"
+	GPUTextureFormatAstc10x10UnormSrgb   GPUTextureFormat = "astc-10x10-unorm-srgb"
+	GPUTextureFormatAstc12x10Unorm       GPUTextureFormat = "astc-12x10-unorm"
+	GPUTextureFormatAstc12x10UnormSrgb   GPUTextureFormat = "astc-12x10-unorm-srgb"
+	GPUTextureFormatAstc12x12Unorm       GPUTextureFormat = "astc-12x12-unorm"
+	GPUTextureFormatAstc12x12UnormSrgb   GPUTextureFormat = "astc-12x12-unorm-srgb"
+)
+
+// GPUTextureSampleType is an enumeration.
+type GPUTextureSampleType string
+
+const (
+	GPUTextureSampleTypeFloat             GPUTextureSampleType = "float"
+	GPUTextureSampleTypeUnfilterableFloat GPUTextureSampleType = "unfilterable-float"
+	GPUTextureSampleTypeDepth             GPUTextureSampleType = "depth"
+	GPUTextureSampleTypeSint              GPUTextureSampleType = "sint"
+	GPUTextureSampleTypeUint              GPUTextureSampleType = "uint"
+)
+
+// GPUTextureViewDescriptor is a set of options. A zero field takes the default value.
+type GPUTextureViewDescriptor struct {
+	Label           string                  // USVString = ""
+	Format          GPUTextureFormat        // GPUTextureFormat
+	Dimension       GPUTextureViewDimension // GPUTextureViewDimension
+	Usage           int                     // GPUTextureUsageFlags = 0
+	Aspect          GPUTextureAspect        // GPUTextureAspect = "all"
+	BaseMipLevel    int                     // GPUIntegerCoordinate = 0
+	MipLevelCount   *int                    // GPUIntegerCoordinate
+	BaseArrayLayer  int                     // GPUIntegerCoordinate = 0
+	ArrayLayerCount *int                    // GPUIntegerCoordinate
+	Swizzle         string                  // DOMString = "rgba"
+}
+
+func (d GPUTextureViewDescriptor) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	if d.Format != "" {
+		f.Add(n_format, enumArg(d.Format))
+	}
+	if d.Dimension != "" {
+		f.Add(n_dimension, enumArg(d.Dimension))
+	}
+	if d.Usage != 0 {
+		f.Add(n_usage, core.Int(d.Usage))
+	}
+	if d.Aspect != "" {
+		f.Add(n_aspect, enumArg(d.Aspect))
+	}
+	if d.BaseMipLevel != 0 {
+		f.Add(n_baseMipLevel, core.Int(d.BaseMipLevel))
+	}
+	if d.MipLevelCount != nil {
+		f.Add(n_mipLevelCount, core.Int(*d.MipLevelCount))
+	}
+	if d.BaseArrayLayer != 0 {
+		f.Add(n_baseArrayLayer, core.Int(d.BaseArrayLayer))
+	}
+	if d.ArrayLayerCount != nil {
+		f.Add(n_arrayLayerCount, core.Int(*d.ArrayLayerCount))
+	}
+	if d.Swizzle != "" {
+		f.Add(n_swizzle, core.String(d.Swizzle))
+	}
+	return f.Arg()
+}
+
+// GPUTextureViewDimension is an enumeration.
+type GPUTextureViewDimension string
+
+const (
+	GPUTextureViewDimension1d        GPUTextureViewDimension = "1d"
+	GPUTextureViewDimension2d        GPUTextureViewDimension = "2d"
+	GPUTextureViewDimension2dArray   GPUTextureViewDimension = "2d-array"
+	GPUTextureViewDimensionCube      GPUTextureViewDimension = "cube"
+	GPUTextureViewDimensionCubeArray GPUTextureViewDimension = "cube-array"
+	GPUTextureViewDimension3d        GPUTextureViewDimension = "3d"
+)
+
+// GPUUncapturedErrorEventInit is a set of options. A zero field takes the default value.
+type GPUUncapturedErrorEventInit struct {
+	Bubbles    bool        // boolean = false
+	Cancelable bool        // boolean = false
+	Composed   bool        // boolean = false
+	Error      AnyGPUError // required GPUError
+}
+
+func (d GPUUncapturedErrorEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_error, argOf(d.Error))
+	return f.Arg()
+}
+
+// GPUVertexAttribute is a set of options. A zero field takes the default value.
+type GPUVertexAttribute struct {
+	Format         GPUVertexFormat // required GPUVertexFormat
+	Offset         int64           // required GPUSize64
+	ShaderLocation int             // required GPUIndex32
+}
+
+func (d GPUVertexAttribute) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_format, enumArg(d.Format))
+	f.Add(n_offset, core.Float(float64(d.Offset)))
+	f.Add(n_shaderLocation, core.Int(d.ShaderLocation))
+	return f.Arg()
+}
+
+// GPUVertexBufferLayout is a set of options. A zero field takes the default value.
+type GPUVertexBufferLayout struct {
+	ArrayStride int64                // required GPUSize64
+	StepMode    GPUVertexStepMode    // GPUVertexStepMode = "vertex"
+	Attributes  []GPUVertexAttribute // required sequence<GPUVertexAttribute>
+}
+
+func (d GPUVertexBufferLayout) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_arrayStride, core.Float(float64(d.ArrayStride)))
+	if d.StepMode != "" {
+		f.Add(n_stepMode, enumArg(d.StepMode))
+	}
+	f.Add(n_attributes, listArg(d.Attributes, func(v GPUVertexAttribute) core.Arg { return v.arg() }))
+	return f.Arg()
+}
+
+// GPUVertexFormat is an enumeration.
+type GPUVertexFormat string
+
+const (
+	GPUVertexFormatUint8        GPUVertexFormat = "uint8"
+	GPUVertexFormatUint8x2      GPUVertexFormat = "uint8x2"
+	GPUVertexFormatUint8x4      GPUVertexFormat = "uint8x4"
+	GPUVertexFormatSint8        GPUVertexFormat = "sint8"
+	GPUVertexFormatSint8x2      GPUVertexFormat = "sint8x2"
+	GPUVertexFormatSint8x4      GPUVertexFormat = "sint8x4"
+	GPUVertexFormatUnorm8       GPUVertexFormat = "unorm8"
+	GPUVertexFormatUnorm8x2     GPUVertexFormat = "unorm8x2"
+	GPUVertexFormatUnorm8x4     GPUVertexFormat = "unorm8x4"
+	GPUVertexFormatSnorm8       GPUVertexFormat = "snorm8"
+	GPUVertexFormatSnorm8x2     GPUVertexFormat = "snorm8x2"
+	GPUVertexFormatSnorm8x4     GPUVertexFormat = "snorm8x4"
+	GPUVertexFormatUint16       GPUVertexFormat = "uint16"
+	GPUVertexFormatUint16x2     GPUVertexFormat = "uint16x2"
+	GPUVertexFormatUint16x4     GPUVertexFormat = "uint16x4"
+	GPUVertexFormatSint16       GPUVertexFormat = "sint16"
+	GPUVertexFormatSint16x2     GPUVertexFormat = "sint16x2"
+	GPUVertexFormatSint16x4     GPUVertexFormat = "sint16x4"
+	GPUVertexFormatUnorm16      GPUVertexFormat = "unorm16"
+	GPUVertexFormatUnorm16x2    GPUVertexFormat = "unorm16x2"
+	GPUVertexFormatUnorm16x4    GPUVertexFormat = "unorm16x4"
+	GPUVertexFormatSnorm16      GPUVertexFormat = "snorm16"
+	GPUVertexFormatSnorm16x2    GPUVertexFormat = "snorm16x2"
+	GPUVertexFormatSnorm16x4    GPUVertexFormat = "snorm16x4"
+	GPUVertexFormatFloat16      GPUVertexFormat = "float16"
+	GPUVertexFormatFloat16x2    GPUVertexFormat = "float16x2"
+	GPUVertexFormatFloat16x4    GPUVertexFormat = "float16x4"
+	GPUVertexFormatFloat32      GPUVertexFormat = "float32"
+	GPUVertexFormatFloat32x2    GPUVertexFormat = "float32x2"
+	GPUVertexFormatFloat32x3    GPUVertexFormat = "float32x3"
+	GPUVertexFormatFloat32x4    GPUVertexFormat = "float32x4"
+	GPUVertexFormatUint32       GPUVertexFormat = "uint32"
+	GPUVertexFormatUint32x2     GPUVertexFormat = "uint32x2"
+	GPUVertexFormatUint32x3     GPUVertexFormat = "uint32x3"
+	GPUVertexFormatUint32x4     GPUVertexFormat = "uint32x4"
+	GPUVertexFormatSint32       GPUVertexFormat = "sint32"
+	GPUVertexFormatSint32x2     GPUVertexFormat = "sint32x2"
+	GPUVertexFormatSint32x3     GPUVertexFormat = "sint32x3"
+	GPUVertexFormatSint32x4     GPUVertexFormat = "sint32x4"
+	GPUVertexFormatUnorm1010102 GPUVertexFormat = "unorm10-10-10-2"
+	GPUVertexFormatUnorm8x4Bgra GPUVertexFormat = "unorm8x4-bgra"
+	GPUVertexFormatSnorm1010102 GPUVertexFormat = "snorm10-10-10-2"
+)
+
+// GPUVertexState is a set of options. A zero field takes the default value.
+type GPUVertexState struct {
+	Module     GPUShaderModule         // required GPUShaderModule
+	EntryPoint string                  // USVString
+	Constants  map[string]float64      // record<USVString, GPUPipelineConstantValue> = {}
+	Buffers    []GPUVertexBufferLayout // sequence<GPUVertexBufferLayout?> = []
+}
+
+func (d GPUVertexState) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_module, argOf(d.Module))
+	if d.EntryPoint != "" {
+		f.Add(n_entryPoint, core.String(d.EntryPoint))
+	}
+	if d.Constants != nil {
+		f.Add(n_constants, recordArg(d.Constants, func(v float64) core.Arg { return core.Float(v) }))
+	}
+	if d.Buffers != nil {
+		f.Add(n_buffers, listArg(d.Buffers, func(v GPUVertexBufferLayout) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+// GPUVertexStepMode is an enumeration.
+type GPUVertexStepMode string
+
+const (
+	GPUVertexStepModeVertex   GPUVertexStepMode = "vertex"
+	GPUVertexStepModeInstance GPUVertexStepMode = "instance"
+)
+
+// GainOptions is a set of options. A zero field takes the default value.
+type GainOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Gain                  *float64              // float = 1.0
+}
+
+func (d GainOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.Gain != nil {
+		f.Add(n_gain, core.Float(*d.Gain))
+	}
+	return f.Arg()
+}
+
+// GamepadEffectParameters is a set of options. A zero field takes the default value.
+type GamepadEffectParameters struct {
+	Duration        int64   // unsigned long long = 0
+	StartDelay      int64   // unsigned long long = 0
+	StrongMagnitude float64 // double = 0.0
+	WeakMagnitude   float64 // double = 0.0
+	LeftTrigger     float64 // double = 0.0
+	RightTrigger    float64 // double = 0.0
+}
+
+func (d GamepadEffectParameters) arg() core.Arg {
+	var f core.Fields
+	if d.Duration != 0 {
+		f.Add(n_duration, core.Float(float64(d.Duration)))
+	}
+	if d.StartDelay != 0 {
+		f.Add(n_startDelay, core.Float(float64(d.StartDelay)))
+	}
+	if d.StrongMagnitude != 0 {
+		f.Add(n_strongMagnitude, core.Float(d.StrongMagnitude))
+	}
+	if d.WeakMagnitude != 0 {
+		f.Add(n_weakMagnitude, core.Float(d.WeakMagnitude))
+	}
+	if d.LeftTrigger != 0 {
+		f.Add(n_leftTrigger, core.Float(d.LeftTrigger))
+	}
+	if d.RightTrigger != 0 {
+		f.Add(n_rightTrigger, core.Float(d.RightTrigger))
+	}
+	return f.Arg()
+}
+
+// GamepadEventInit is a set of options. A zero field takes the default value.
+type GamepadEventInit struct {
+	Bubbles    bool    // boolean = false
+	Cancelable bool    // boolean = false
+	Composed   bool    // boolean = false
+	Gamepad    Gamepad // Gamepad? = null
+}
+
+func (d GamepadEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.Gamepad.IsNull() {
+		f.Add(n_gamepad, argOf(d.Gamepad))
+	}
+	return f.Arg()
+}
+
+// GamepadHapticEffectType is an enumeration.
+type GamepadHapticEffectType string
+
+const (
+	GamepadHapticEffectTypeDualRumble    GamepadHapticEffectType = "dual-rumble"
+	GamepadHapticEffectTypeTriggerRumble GamepadHapticEffectType = "trigger-rumble"
+)
+
+// GamepadHapticsResult is an enumeration.
+type GamepadHapticsResult string
+
+const (
+	GamepadHapticsResultComplete  GamepadHapticsResult = "complete"
+	GamepadHapticsResultPreempted GamepadHapticsResult = "preempted"
+)
+
+// GamepadMappingType is an enumeration.
+type GamepadMappingType string
+
+const (
+	GamepadMappingTypeStandard   GamepadMappingType = "standard"
+	GamepadMappingTypeXrStandard GamepadMappingType = "xr-standard"
+)
+
+// GamepadTouch is a set of options. A zero field takes the default value.
+type GamepadTouch struct {
+	TouchID           *int                // unsigned long
+	SurfaceID         *int                // octet
+	Position          AnyDOMPointReadOnly // DOMPointReadOnly
+	SurfaceDimensions AnyDOMRectReadOnly  // DOMRectReadOnly?
+}
+
+func (d GamepadTouch) arg() core.Arg {
+	var f core.Fields
+	if d.TouchID != nil {
+		f.Add(n_touchId, core.Int(*d.TouchID))
+	}
+	if d.SurfaceID != nil {
+		f.Add(n_surfaceId, core.Int(*d.SurfaceID))
+	}
+	if d.Position != nil {
+		f.Add(n_position, argOf(d.Position))
+	}
+	if d.SurfaceDimensions != nil {
+		f.Add(n_surfaceDimensions, argOf(d.SurfaceDimensions))
+	}
+	return f.Arg()
+}
+
+func (d *GamepadTouch) decode(r core.Ref) (err error) {
+	if d.TouchID, err = readPointer(r, n_touchId, toNumber[int]); err != nil {
+		return err
+	}
+	if d.SurfaceID, err = readPointer(r, n_surfaceId, toNumber[int]); err != nil {
+		return err
+	}
+	if x, e := read(r, n_position, to[DOMPointReadOnly]); e != nil {
+		return e
+	} else if !x.IsNull() {
+		d.Position = x
+	}
+	if x, e := read(r, n_surfaceDimensions, to[DOMRectReadOnly]); e != nil {
+		return e
+	} else if !x.IsNull() {
+		d.SurfaceDimensions = x
+	}
+	return nil
+}
+
+// GetAnimationsOptions is a set of options. A zero field takes the default value.
+type GetAnimationsOptions struct {
+	Subtree       bool   // boolean = false
+	PseudoElement string // CSSOMString? = null
+}
+
+func (d GetAnimationsOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Subtree {
+		f.Add(n_subtree, core.Bool(d.Subtree))
+	}
+	if d.PseudoElement != "" {
+		f.Add(n_pseudoElement, core.String(d.PseudoElement))
+	}
+	return f.Arg()
+}
+
+// GetComposedRangesOptions is a set of options. A zero field takes the default value.
+type GetComposedRangesOptions struct {
+	ShadowRoots []ShadowRoot // sequence<ShadowRoot> = []
+}
+
+func (d GetComposedRangesOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ShadowRoots != nil {
+		f.Add(n_shadowRoots, listArg(d.ShadowRoots, func(v ShadowRoot) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+// GetHTMLOptions is a set of options. A zero field takes the default value.
+type GetHTMLOptions struct {
+	SerializableShadowRoots bool         // boolean = false
+	ShadowRoots             []ShadowRoot // sequence<ShadowRoot> = []
+}
+
+func (d GetHTMLOptions) arg() core.Arg {
+	var f core.Fields
+	if d.SerializableShadowRoots {
+		f.Add(n_serializableShadowRoots, core.Bool(d.SerializableShadowRoots))
+	}
+	if d.ShadowRoots != nil {
+		f.Add(n_shadowRoots, listArg(d.ShadowRoots, func(v ShadowRoot) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+// GetNotificationOptions is a set of options. A zero field takes the default value.
+type GetNotificationOptions struct {
+	Tag string // DOMString = ""
+}
+
+func (d GetNotificationOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Tag != "" {
+		f.Add(n_tag, core.String(d.Tag))
+	}
+	return f.Arg()
+}
+
+// GetRootNodeOptions is a set of options. A zero field takes the default value.
+type GetRootNodeOptions struct {
+	Composed bool // boolean = false
+}
+
+func (d GetRootNodeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	return f.Arg()
+}
+
+// HardwareAcceleration is an enumeration.
+type HardwareAcceleration string
+
+const (
+	HardwareAccelerationNoPreference   HardwareAcceleration = "no-preference"
+	HardwareAccelerationPreferHardware HardwareAcceleration = "prefer-hardware"
+	HardwareAccelerationPreferSoftware HardwareAcceleration = "prefer-software"
+)
+
+// HashChangeEventInit is a set of options. A zero field takes the default value.
+type HashChangeEventInit struct {
+	Bubbles    bool   // boolean = false
+	Cancelable bool   // boolean = false
+	Composed   bool   // boolean = false
+	OldURL     string // USVString = ""
+	NewURL     string // USVString = ""
+}
+
+func (d HashChangeEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.OldURL != "" {
+		f.Add(n_oldURL, core.String(d.OldURL))
+	}
+	if d.NewURL != "" {
+		f.Add(n_newURL, core.String(d.NewURL))
+	}
+	return f.Arg()
+}
+
+// HdrMetadataType is an enumeration.
+type HdrMetadataType string
+
+const (
+	HdrMetadataTypeSmpteSt2086   HdrMetadataType = "smpteSt2086"
+	HdrMetadataTypeSmpteSt209410 HdrMetadataType = "smpteSt2094-10"
+	HdrMetadataTypeSmpteSt209440 HdrMetadataType = "smpteSt2094-40"
+)
+
+// HighlightHitResult is a set of options. A zero field takes the default value.
+type HighlightHitResult struct {
+	Highlight Highlight          // Highlight
+	Ranges    []AnyAbstractRange // sequence<AbstractRange>
+}
+
+func (d HighlightHitResult) arg() core.Arg {
+	var f core.Fields
+	if !d.Highlight.IsNull() {
+		f.Add(n_highlight, argOf(d.Highlight))
+	}
+	if d.Ranges != nil {
+		f.Add(n_ranges, listArg(d.Ranges, func(v AnyAbstractRange) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+func (d *HighlightHitResult) decode(r core.Ref) (err error) {
+	if d.Highlight, err = read(r, n_highlight, to[Highlight]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// HighlightType is an enumeration.
+type HighlightType string
+
+const (
+	HighlightTypeHighlight     HighlightType = "highlight"
+	HighlightTypeSpellingError HighlightType = "spelling-error"
+	HighlightTypeGrammarError  HighlightType = "grammar-error"
+)
+
+// HighlightsFromPointOptions is a set of options. A zero field takes the default value.
+type HighlightsFromPointOptions struct {
+	ShadowRoots []ShadowRoot // sequence<ShadowRoot> = []
+}
+
+func (d HighlightsFromPointOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ShadowRoots != nil {
+		f.Add(n_shadowRoots, listArg(d.ShadowRoots, func(v ShadowRoot) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+// IIRFilterOptions is a set of options. A zero field takes the default value.
+type IIRFilterOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Feedforward           []float64             // required sequence<double>
+	Feedback              []float64             // required sequence<double>
+}
+
+func (d IIRFilterOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	f.Add(n_feedforward, listArg(d.Feedforward, func(v float64) core.Arg { return core.Float(v) }))
+	f.Add(n_feedback, listArg(d.Feedback, func(v float64) core.Arg { return core.Float(v) }))
+	return f.Arg()
+}
+
+// ImageDataPixelFormat is an enumeration.
+type ImageDataPixelFormat string
+
+const (
+	ImageDataPixelFormatRgbaUnorm8  ImageDataPixelFormat = "rgba-unorm8"
+	ImageDataPixelFormatRgbaFloat16 ImageDataPixelFormat = "rgba-float16"
+)
+
+// ImageDataSettings is a set of options. A zero field takes the default value.
+type ImageDataSettings struct {
+	ColorSpace  PredefinedColorSpace // PredefinedColorSpace
+	PixelFormat ImageDataPixelFormat // ImageDataPixelFormat = "rgba-unorm8"
+}
+
+func (d ImageDataSettings) arg() core.Arg {
+	var f core.Fields
+	if d.ColorSpace != "" {
+		f.Add(n_colorSpace, enumArg(d.ColorSpace))
+	}
+	if d.PixelFormat != "" {
+		f.Add(n_pixelFormat, enumArg(d.PixelFormat))
+	}
+	return f.Arg()
+}
+
+// ImageDecodeOptions is a set of options. A zero field takes the default value.
+type ImageDecodeOptions struct {
+	FrameIndex         int   // unsigned long = 0
+	CompleteFramesOnly *bool // boolean = true
+}
+
+func (d ImageDecodeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.FrameIndex != 0 {
+		f.Add(n_frameIndex, core.Int(d.FrameIndex))
+	}
+	if d.CompleteFramesOnly != nil {
+		f.Add(n_completeFramesOnly, core.Bool(*d.CompleteFramesOnly))
+	}
+	return f.Arg()
+}
+
+// ImageDecodeResult is a set of options. A zero field takes the default value.
+type ImageDecodeResult struct {
+	Image    VideoFrame // required VideoFrame
+	Complete bool       // required boolean
+}
+
+func (d ImageDecodeResult) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_image, argOf(d.Image))
+	f.Add(n_complete, core.Bool(d.Complete))
+	return f.Arg()
+}
+
+func (d *ImageDecodeResult) decode(r core.Ref) (err error) {
+	if d.Image, err = read(r, n_image, to[VideoFrame]); err != nil {
+		return err
+	}
+	if d.Complete, err = read(r, n_complete, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ImageDecoderInit is a set of options. A zero field takes the default value.
+type ImageDecoderInit struct {
+	Type                 string               // required DOMString
+	Data                 core.Arg             // required ImageBufferSource
+	ColorSpaceConversion ColorSpaceConversion // ColorSpaceConversion = "default"
+	DesiredWidth         *int                 // unsigned long
+	DesiredHeight        *int                 // unsigned long
+	PreferAnimation      *bool                // boolean
+	Transfer             [][]byte             // sequence<ArrayBuffer> = []
+}
+
+func (d ImageDecoderInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_type, core.String(d.Type))
+	f.Add(n_data, d.Data)
+	if d.ColorSpaceConversion != "" {
+		f.Add(n_colorSpaceConversion, enumArg(d.ColorSpaceConversion))
+	}
+	if d.DesiredWidth != nil {
+		f.Add(n_desiredWidth, core.Int(*d.DesiredWidth))
+	}
+	if d.DesiredHeight != nil {
+		f.Add(n_desiredHeight, core.Int(*d.DesiredHeight))
+	}
+	if d.PreferAnimation != nil {
+		f.Add(n_preferAnimation, core.Bool(*d.PreferAnimation))
+	}
+	if d.Transfer != nil {
+		f.Add(n_transfer, listArg(d.Transfer, func(v []byte) core.Arg { return core.Bytes(v) }))
+	}
+	return f.Arg()
+}
+
+// ImageEncodeOptions is a set of options. A zero field takes the default value.
+type ImageEncodeOptions struct {
+	Type    string   // DOMString = "image/png"
+	Quality *float64 // unrestricted double
+}
+
+func (d ImageEncodeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Type != "" {
+		f.Add(n_type, core.String(d.Type))
+	}
+	if d.Quality != nil {
+		f.Add(n_quality, core.Float(*d.Quality))
+	}
+	return f.Arg()
+}
+
+// ImageSmoothingQuality is an enumeration.
+type ImageSmoothingQuality string
+
+const (
+	ImageSmoothingQualityLow    ImageSmoothingQuality = "low"
+	ImageSmoothingQualityMedium ImageSmoothingQuality = "medium"
+	ImageSmoothingQualityHigh   ImageSmoothingQuality = "high"
+)
+
+// ImportNodeOptions is a set of options. A zero field takes the default value.
+type ImportNodeOptions struct {
+	CustomElementRegistry CustomElementRegistry // CustomElementRegistry
+	SelfOnly              bool                  // boolean = false
+}
+
+func (d ImportNodeOptions) arg() core.Arg {
+	var f core.Fields
+	if !d.CustomElementRegistry.IsNull() {
+		f.Add(n_customElementRegistry, argOf(d.CustomElementRegistry))
+	}
+	if d.SelfOnly {
+		f.Add(n_selfOnly, core.Bool(d.SelfOnly))
+	}
+	return f.Arg()
+}
+
 // InputEventInit is a set of options. A zero field takes the default value.
 type InputEventInit struct {
-	Bubbles      bool         // boolean = false
-	Cancelable   bool         // boolean = false
-	Composed     bool         // boolean = false
-	View         Window       // Window? = null
-	Detail       int          // long = 0
-	Which        int          // unsigned long = 0
-	Data         string       // DOMString? = null
-	IsComposing  bool         // boolean = false
-	InputType    string       // DOMString = ""
-	DataTransfer DataTransfer // DataTransfer? = null
+	Bubbles      bool          // boolean = false
+	Cancelable   bool          // boolean = false
+	Composed     bool          // boolean = false
+	View         Window        // Window? = null
+	Detail       int           // long = 0
+	Which        int           // unsigned long = 0
+	Data         string        // DOMString? = null
+	IsComposing  bool          // boolean = false
+	InputType    string        // DOMString = ""
+	DataTransfer DataTransfer  // DataTransfer? = null
+	TargetRanges []StaticRange // sequence<StaticRange> = []
 }
 
 func (d InputEventInit) arg() core.Arg {
@@ -974,7 +6287,103 @@ func (d InputEventInit) arg() core.Arg {
 	if !d.DataTransfer.IsNull() {
 		f.Add(n_dataTransfer, argOf(d.DataTransfer))
 	}
+	if d.TargetRanges != nil {
+		f.Add(n_targetRanges, listArg(d.TargetRanges, func(v StaticRange) core.Arg { return argOf(v) }))
+	}
 	return f.Arg()
+}
+
+// IntersectionObserverEntryInit is a set of options. A zero field takes the default value.
+type IntersectionObserverEntryInit struct {
+	Time               float64     // required DOMHighResTimeStamp
+	RootBounds         DOMRectInit // required DOMRectInit?
+	BoundingClientRect DOMRectInit // required DOMRectInit
+	IntersectionRect   DOMRectInit // required DOMRectInit
+	IsIntersecting     bool        // required boolean
+	IsVisible          bool        // required boolean
+	IntersectionRatio  float64     // required double
+	Target             AnyElement  // required Element
+}
+
+func (d IntersectionObserverEntryInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_time, core.Float(d.Time))
+	f.Add(n_rootBounds, d.RootBounds.arg())
+	f.Add(n_boundingClientRect, d.BoundingClientRect.arg())
+	f.Add(n_intersectionRect, d.IntersectionRect.arg())
+	f.Add(n_isIntersecting, core.Bool(d.IsIntersecting))
+	f.Add(n_isVisible, core.Bool(d.IsVisible))
+	f.Add(n_intersectionRatio, core.Float(d.IntersectionRatio))
+	f.Add(n_target, argOf(d.Target))
+	return f.Arg()
+}
+
+// IntersectionObserverInit is a set of options. A zero field takes the default value.
+type IntersectionObserverInit struct {
+	Root            AnyNode  // (Element or Document)? = null
+	RootMargin      string   // DOMString = "0px"
+	ScrollMargin    string   // DOMString = "0px"
+	Threshold       core.Arg // (double or sequence<double>) = 0
+	Delay           int      // long = 0
+	TrackVisibility bool     // boolean = false
+}
+
+func (d IntersectionObserverInit) arg() core.Arg {
+	var f core.Fields
+	if d.Root != nil {
+		f.Add(n_root, argOf(d.Root))
+	}
+	if d.RootMargin != "" {
+		f.Add(n_rootMargin, core.String(d.RootMargin))
+	}
+	if d.ScrollMargin != "" {
+		f.Add(n_scrollMargin, core.String(d.ScrollMargin))
+	}
+	if d.Threshold != (core.Arg{}) {
+		f.Add(n_threshold, d.Threshold)
+	}
+	if d.Delay != 0 {
+		f.Add(n_delay, core.Int(d.Delay))
+	}
+	if d.TrackVisibility {
+		f.Add(n_trackVisibility, core.Bool(d.TrackVisibility))
+	}
+	return f.Arg()
+}
+
+// IterationCompositeOperation is an enumeration.
+type IterationCompositeOperation string
+
+const (
+	IterationCompositeOperationReplace    IterationCompositeOperation = "replace"
+	IterationCompositeOperationAccumulate IterationCompositeOperation = "accumulate"
+)
+
+// KeySystemTrackConfiguration is a set of options. A zero field takes the default value.
+type KeySystemTrackConfiguration struct {
+	Robustness       string // DOMString = ""
+	EncryptionScheme string // DOMString? = null
+}
+
+func (d KeySystemTrackConfiguration) arg() core.Arg {
+	var f core.Fields
+	if d.Robustness != "" {
+		f.Add(n_robustness, core.String(d.Robustness))
+	}
+	if d.EncryptionScheme != "" {
+		f.Add(n_encryptionScheme, core.String(d.EncryptionScheme))
+	}
+	return f.Arg()
+}
+
+func (d *KeySystemTrackConfiguration) decode(r core.Ref) (err error) {
+	if d.Robustness, err = read(r, n_robustness, toString); err != nil {
+		return err
+	}
+	if d.EncryptionScheme, err = read(r, n_encryptionScheme, toString); err != nil {
+		return err
+	}
+	return nil
 }
 
 // KeyboardEventInit is a set of options. A zero field takes the default value.
@@ -1094,18 +6503,1696 @@ func (d KeyboardEventInit) arg() core.Arg {
 	return f.Arg()
 }
 
-// CompositionEventInit is a set of options. A zero field takes the default value.
-type CompositionEventInit struct {
+// KeyframeAnimationOptions is a set of options. A zero field takes the default value.
+type KeyframeAnimationOptions struct {
+	Fill               FillMode                    // FillMode = "auto"
+	IterationStart     float64                     // double = 0.0
+	Iterations         *float64                    // unrestricted double = 1.0
+	Direction          PlaybackDirection           // PlaybackDirection = "normal"
+	Easing             string                      // DOMString = "linear"
+	Delay              *float64                    // double
+	EndDelay           *float64                    // double
+	PlaybackRate       *float64                    // double = 1.0
+	Duration           core.Arg                    // (unrestricted double or CSSNumericValue or DOMString) = "auto"
+	Composite          CompositeOperation          // CompositeOperation = "replace"
+	PseudoElement      string                      // CSSOMString? = null
+	IterationComposite IterationCompositeOperation // IterationCompositeOperation = "replace"
+	ID                 string                      // DOMString = ""
+	Timeline           AnyAnimationTimeline        // AnimationTimeline?
+	RangeStart         *TimelineRangeOffset        // (TimelineRangeOffset or CSSNumericValue or CSSKeywordValue or DOMString) = "normal"
+	RangeEnd           *TimelineRangeOffset        // (TimelineRangeOffset or CSSNumericValue or CSSKeywordValue or DOMString) = "normal"
+}
+
+func (d KeyframeAnimationOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Fill != "" {
+		f.Add(n_fill, enumArg(d.Fill))
+	}
+	if d.IterationStart != 0 {
+		f.Add(n_iterationStart, core.Float(d.IterationStart))
+	}
+	if d.Iterations != nil {
+		f.Add(n_iterations, core.Float(*d.Iterations))
+	}
+	if d.Direction != "" {
+		f.Add(n_direction, enumArg(d.Direction))
+	}
+	if d.Easing != "" {
+		f.Add(n_easing, core.String(d.Easing))
+	}
+	if d.Delay != nil {
+		f.Add(n_delay, core.Float(*d.Delay))
+	}
+	if d.EndDelay != nil {
+		f.Add(n_endDelay, core.Float(*d.EndDelay))
+	}
+	if d.PlaybackRate != nil {
+		f.Add(n_playbackRate, core.Float(*d.PlaybackRate))
+	}
+	if d.Duration != (core.Arg{}) {
+		f.Add(n_duration, d.Duration)
+	}
+	if d.Composite != "" {
+		f.Add(n_composite, enumArg(d.Composite))
+	}
+	if d.PseudoElement != "" {
+		f.Add(n_pseudoElement, core.String(d.PseudoElement))
+	}
+	if d.IterationComposite != "" {
+		f.Add(n_iterationComposite, enumArg(d.IterationComposite))
+	}
+	if d.ID != "" {
+		f.Add(n_id, core.String(d.ID))
+	}
+	if d.Timeline != nil {
+		f.Add(n_timeline, argOf(d.Timeline))
+	}
+	if d.RangeStart != nil {
+		f.Add(n_rangeStart, d.RangeStart.arg())
+	}
+	if d.RangeEnd != nil {
+		f.Add(n_rangeEnd, d.RangeEnd.arg())
+	}
+	return f.Arg()
+}
+
+// KeyframeEffectOptions is a set of options. A zero field takes the default value.
+type KeyframeEffectOptions struct {
+	Fill               FillMode                    // FillMode = "auto"
+	IterationStart     float64                     // double = 0.0
+	Iterations         *float64                    // unrestricted double = 1.0
+	Direction          PlaybackDirection           // PlaybackDirection = "normal"
+	Easing             string                      // DOMString = "linear"
+	Delay              *float64                    // double
+	EndDelay           *float64                    // double
+	PlaybackRate       *float64                    // double = 1.0
+	Duration           core.Arg                    // (unrestricted double or CSSNumericValue or DOMString) = "auto"
+	Composite          CompositeOperation          // CompositeOperation = "replace"
+	PseudoElement      string                      // CSSOMString? = null
+	IterationComposite IterationCompositeOperation // IterationCompositeOperation = "replace"
+}
+
+func (d KeyframeEffectOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Fill != "" {
+		f.Add(n_fill, enumArg(d.Fill))
+	}
+	if d.IterationStart != 0 {
+		f.Add(n_iterationStart, core.Float(d.IterationStart))
+	}
+	if d.Iterations != nil {
+		f.Add(n_iterations, core.Float(*d.Iterations))
+	}
+	if d.Direction != "" {
+		f.Add(n_direction, enumArg(d.Direction))
+	}
+	if d.Easing != "" {
+		f.Add(n_easing, core.String(d.Easing))
+	}
+	if d.Delay != nil {
+		f.Add(n_delay, core.Float(*d.Delay))
+	}
+	if d.EndDelay != nil {
+		f.Add(n_endDelay, core.Float(*d.EndDelay))
+	}
+	if d.PlaybackRate != nil {
+		f.Add(n_playbackRate, core.Float(*d.PlaybackRate))
+	}
+	if d.Duration != (core.Arg{}) {
+		f.Add(n_duration, d.Duration)
+	}
+	if d.Composite != "" {
+		f.Add(n_composite, enumArg(d.Composite))
+	}
+	if d.PseudoElement != "" {
+		f.Add(n_pseudoElement, core.String(d.PseudoElement))
+	}
+	if d.IterationComposite != "" {
+		f.Add(n_iterationComposite, enumArg(d.IterationComposite))
+	}
+	return f.Arg()
+}
+
+// LatencyMode is an enumeration.
+type LatencyMode string
+
+const (
+	LatencyModeQuality  LatencyMode = "quality"
+	LatencyModeRealtime LatencyMode = "realtime"
+)
+
+// LineAlignSetting is an enumeration.
+type LineAlignSetting string
+
+const (
+	LineAlignSettingStart  LineAlignSetting = "start"
+	LineAlignSettingCenter LineAlignSetting = "center"
+	LineAlignSettingEnd    LineAlignSetting = "end"
+)
+
+// LockInfo is a set of options. A zero field takes the default value.
+type LockInfo struct {
+	Name     string   // DOMString
+	Mode     LockMode // LockMode
+	ClientID string   // DOMString
+}
+
+func (d LockInfo) arg() core.Arg {
+	var f core.Fields
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	if d.Mode != "" {
+		f.Add(n_mode, enumArg(d.Mode))
+	}
+	if d.ClientID != "" {
+		f.Add(n_clientId, core.String(d.ClientID))
+	}
+	return f.Arg()
+}
+
+func (d *LockInfo) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.Mode, err = read(r, n_mode, toEnum[LockMode]); err != nil {
+		return err
+	}
+	if d.ClientID, err = read(r, n_clientId, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// LockManagerSnapshot is a set of options. A zero field takes the default value.
+type LockManagerSnapshot struct {
+	Held    []LockInfo // sequence<LockInfo>
+	Pending []LockInfo // sequence<LockInfo>
+}
+
+func (d LockManagerSnapshot) arg() core.Arg {
+	var f core.Fields
+	if d.Held != nil {
+		f.Add(n_held, listArg(d.Held, func(v LockInfo) core.Arg { return v.arg() }))
+	}
+	if d.Pending != nil {
+		f.Add(n_pending, listArg(d.Pending, func(v LockInfo) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+func (d *LockManagerSnapshot) decode(r core.Ref) (err error) {
+	if d.Held, err = read(r, n_held, func(r core.Ref) ([]LockInfo, error) { return list(r, nil, toDict[LockInfo]) }); err != nil {
+		return err
+	}
+	if d.Pending, err = read(r, n_pending, func(r core.Ref) ([]LockInfo, error) { return list(r, nil, toDict[LockInfo]) }); err != nil {
+		return err
+	}
+	return nil
+}
+
+// LockMode is an enumeration.
+type LockMode string
+
+const (
+	LockModeShared    LockMode = "shared"
+	LockModeExclusive LockMode = "exclusive"
+)
+
+// LockOptions is a set of options. A zero field takes the default value.
+type LockOptions struct {
+	Mode        LockMode    // LockMode = "exclusive"
+	IfAvailable bool        // boolean = false
+	Steal       bool        // boolean = false
+	Signal      AbortSignal // AbortSignal
+}
+
+func (d LockOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Mode != "" {
+		f.Add(n_mode, enumArg(d.Mode))
+	}
+	if d.IfAvailable {
+		f.Add(n_ifAvailable, core.Bool(d.IfAvailable))
+	}
+	if d.Steal {
+		f.Add(n_steal, core.Bool(d.Steal))
+	}
+	if !d.Signal.IsNull() {
+		f.Add(n_signal, argOf(d.Signal))
+	}
+	return f.Arg()
+}
+
+// MediaCapabilitiesDecodingInfo is a set of options. A zero field takes the default value.
+type MediaCapabilitiesDecodingInfo struct {
+	Supported       bool                       // required boolean
+	Smooth          bool                       // required boolean
+	PowerEfficient  bool                       // required boolean
+	KeySystemAccess MediaKeySystemAccess       // required MediaKeySystemAccess?
+	Configuration   MediaDecodingConfiguration // required MediaDecodingConfiguration
+}
+
+func (d MediaCapabilitiesDecodingInfo) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_supported, core.Bool(d.Supported))
+	f.Add(n_smooth, core.Bool(d.Smooth))
+	f.Add(n_powerEfficient, core.Bool(d.PowerEfficient))
+	f.Add(n_keySystemAccess, argOf(d.KeySystemAccess))
+	f.Add(n_configuration, d.Configuration.arg())
+	return f.Arg()
+}
+
+func (d *MediaCapabilitiesDecodingInfo) decode(r core.Ref) (err error) {
+	if d.Supported, err = read(r, n_supported, toBool); err != nil {
+		return err
+	}
+	if d.Smooth, err = read(r, n_smooth, toBool); err != nil {
+		return err
+	}
+	if d.PowerEfficient, err = read(r, n_powerEfficient, toBool); err != nil {
+		return err
+	}
+	if d.KeySystemAccess, err = read(r, n_keySystemAccess, to[MediaKeySystemAccess]); err != nil {
+		return err
+	}
+	if d.Configuration, err = read(r, n_configuration, toDict[MediaDecodingConfiguration]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaCapabilitiesEncodingInfo is a set of options. A zero field takes the default value.
+type MediaCapabilitiesEncodingInfo struct {
+	Supported      bool                       // required boolean
+	Smooth         bool                       // required boolean
+	PowerEfficient bool                       // required boolean
+	Configuration  MediaEncodingConfiguration // required MediaEncodingConfiguration
+}
+
+func (d MediaCapabilitiesEncodingInfo) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_supported, core.Bool(d.Supported))
+	f.Add(n_smooth, core.Bool(d.Smooth))
+	f.Add(n_powerEfficient, core.Bool(d.PowerEfficient))
+	f.Add(n_configuration, d.Configuration.arg())
+	return f.Arg()
+}
+
+func (d *MediaCapabilitiesEncodingInfo) decode(r core.Ref) (err error) {
+	if d.Supported, err = read(r, n_supported, toBool); err != nil {
+		return err
+	}
+	if d.Smooth, err = read(r, n_smooth, toBool); err != nil {
+		return err
+	}
+	if d.PowerEfficient, err = read(r, n_powerEfficient, toBool); err != nil {
+		return err
+	}
+	if d.Configuration, err = read(r, n_configuration, toDict[MediaEncodingConfiguration]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaCapabilitiesKeySystemConfiguration is a set of options. A zero field takes the default value.
+type MediaCapabilitiesKeySystemConfiguration struct {
+	KeySystem             string                       // required DOMString
+	InitDataType          string                       // DOMString = ""
+	DistinctiveIdentifier MediaKeysRequirement         // MediaKeysRequirement = "optional"
+	PersistentState       MediaKeysRequirement         // MediaKeysRequirement = "optional"
+	SessionTypes          []string                     // sequence<DOMString>
+	Audio                 *KeySystemTrackConfiguration // KeySystemTrackConfiguration
+	Video                 *KeySystemTrackConfiguration // KeySystemTrackConfiguration
+}
+
+func (d MediaCapabilitiesKeySystemConfiguration) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_keySystem, core.String(d.KeySystem))
+	if d.InitDataType != "" {
+		f.Add(n_initDataType, core.String(d.InitDataType))
+	}
+	if d.DistinctiveIdentifier != "" {
+		f.Add(n_distinctiveIdentifier, enumArg(d.DistinctiveIdentifier))
+	}
+	if d.PersistentState != "" {
+		f.Add(n_persistentState, enumArg(d.PersistentState))
+	}
+	if d.SessionTypes != nil {
+		f.Add(n_sessionTypes, listArg(d.SessionTypes, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Audio != nil {
+		f.Add(n_audio, d.Audio.arg())
+	}
+	if d.Video != nil {
+		f.Add(n_video, d.Video.arg())
+	}
+	return f.Arg()
+}
+
+func (d *MediaCapabilitiesKeySystemConfiguration) decode(r core.Ref) (err error) {
+	if d.KeySystem, err = read(r, n_keySystem, toString); err != nil {
+		return err
+	}
+	if d.InitDataType, err = read(r, n_initDataType, toString); err != nil {
+		return err
+	}
+	if d.DistinctiveIdentifier, err = read(r, n_distinctiveIdentifier, toEnum[MediaKeysRequirement]); err != nil {
+		return err
+	}
+	if d.PersistentState, err = read(r, n_persistentState, toEnum[MediaKeysRequirement]); err != nil {
+		return err
+	}
+	if d.SessionTypes, err = read(r, n_sessionTypes, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	if d.Audio, err = readPointer(r, n_audio, toDict[KeySystemTrackConfiguration]); err != nil {
+		return err
+	}
+	if d.Video, err = readPointer(r, n_video, toDict[KeySystemTrackConfiguration]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaDecodingConfiguration is a set of options. A zero field takes the default value.
+type MediaDecodingConfiguration struct {
+	Video                  *VideoConfiguration                      // VideoConfiguration
+	Audio                  *AudioConfiguration                      // AudioConfiguration
+	Type                   MediaDecodingType                        // required MediaDecodingType
+	KeySystemConfiguration *MediaCapabilitiesKeySystemConfiguration // MediaCapabilitiesKeySystemConfiguration
+}
+
+func (d MediaDecodingConfiguration) arg() core.Arg {
+	var f core.Fields
+	if d.Video != nil {
+		f.Add(n_video, d.Video.arg())
+	}
+	if d.Audio != nil {
+		f.Add(n_audio, d.Audio.arg())
+	}
+	f.Add(n_type, enumArg(d.Type))
+	if d.KeySystemConfiguration != nil {
+		f.Add(n_keySystemConfiguration, d.KeySystemConfiguration.arg())
+	}
+	return f.Arg()
+}
+
+func (d *MediaDecodingConfiguration) decode(r core.Ref) (err error) {
+	if d.Video, err = readPointer(r, n_video, toDict[VideoConfiguration]); err != nil {
+		return err
+	}
+	if d.Audio, err = readPointer(r, n_audio, toDict[AudioConfiguration]); err != nil {
+		return err
+	}
+	if d.Type, err = read(r, n_type, toEnum[MediaDecodingType]); err != nil {
+		return err
+	}
+	if d.KeySystemConfiguration, err = readPointer(r, n_keySystemConfiguration, toDict[MediaCapabilitiesKeySystemConfiguration]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaDecodingType is an enumeration.
+type MediaDecodingType string
+
+const (
+	MediaDecodingTypeFile        MediaDecodingType = "file"
+	MediaDecodingTypeMediaSource MediaDecodingType = "media-source"
+	MediaDecodingTypeWebrtc      MediaDecodingType = "webrtc"
+)
+
+// MediaDeviceKind is an enumeration.
+type MediaDeviceKind string
+
+const (
+	MediaDeviceKindAudioinput  MediaDeviceKind = "audioinput"
+	MediaDeviceKindAudiooutput MediaDeviceKind = "audiooutput"
+	MediaDeviceKindVideoinput  MediaDeviceKind = "videoinput"
+)
+
+// MediaElementAudioSourceOptions is a set of options. A zero field takes the default value.
+type MediaElementAudioSourceOptions struct {
+	MediaElement AnyHTMLMediaElement // required HTMLMediaElement
+}
+
+func (d MediaElementAudioSourceOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_mediaElement, argOf(d.MediaElement))
+	return f.Arg()
+}
+
+// MediaEncodingConfiguration is a set of options. A zero field takes the default value.
+type MediaEncodingConfiguration struct {
+	Video *VideoConfiguration // VideoConfiguration
+	Audio *AudioConfiguration // AudioConfiguration
+	Type  MediaEncodingType   // required MediaEncodingType
+}
+
+func (d MediaEncodingConfiguration) arg() core.Arg {
+	var f core.Fields
+	if d.Video != nil {
+		f.Add(n_video, d.Video.arg())
+	}
+	if d.Audio != nil {
+		f.Add(n_audio, d.Audio.arg())
+	}
+	f.Add(n_type, enumArg(d.Type))
+	return f.Arg()
+}
+
+func (d *MediaEncodingConfiguration) decode(r core.Ref) (err error) {
+	if d.Video, err = readPointer(r, n_video, toDict[VideoConfiguration]); err != nil {
+		return err
+	}
+	if d.Audio, err = readPointer(r, n_audio, toDict[AudioConfiguration]); err != nil {
+		return err
+	}
+	if d.Type, err = read(r, n_type, toEnum[MediaEncodingType]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaEncodingType is an enumeration.
+type MediaEncodingType string
+
+const (
+	MediaEncodingTypeRecord MediaEncodingType = "record"
+	MediaEncodingTypeWebrtc MediaEncodingType = "webrtc"
+)
+
+// MediaEncryptedEventInit is a set of options. A zero field takes the default value.
+type MediaEncryptedEventInit struct {
+	Bubbles      bool   // boolean = false
+	Cancelable   bool   // boolean = false
+	Composed     bool   // boolean = false
+	InitDataType string // DOMString = ""
+	InitData     []byte // ArrayBuffer? = null
+}
+
+func (d MediaEncryptedEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.InitDataType != "" {
+		f.Add(n_initDataType, core.String(d.InitDataType))
+	}
+	if d.InitData != nil {
+		f.Add(n_initData, core.Bytes(d.InitData))
+	}
+	return f.Arg()
+}
+
+// MediaImage is a set of options. A zero field takes the default value.
+type MediaImage struct {
+	Src   string // required USVString
+	Sizes string // DOMString = ""
+	Type  string // DOMString = ""
+}
+
+func (d MediaImage) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_src, core.String(d.Src))
+	if d.Sizes != "" {
+		f.Add(n_sizes, core.String(d.Sizes))
+	}
+	if d.Type != "" {
+		f.Add(n_type, core.String(d.Type))
+	}
+	return f.Arg()
+}
+
+// MediaKeyMessageEventInit is a set of options. A zero field takes the default value.
+type MediaKeyMessageEventInit struct {
+	Bubbles     bool                // boolean = false
+	Cancelable  bool                // boolean = false
+	Composed    bool                // boolean = false
+	MessageType MediaKeyMessageType // required MediaKeyMessageType
+	Message     []byte              // required ArrayBuffer
+}
+
+func (d MediaKeyMessageEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_messageType, enumArg(d.MessageType))
+	f.Add(n_message, core.Bytes(d.Message))
+	return f.Arg()
+}
+
+// MediaKeyMessageType is an enumeration.
+type MediaKeyMessageType string
+
+const (
+	MediaKeyMessageTypeLicenseRequest           MediaKeyMessageType = "license-request"
+	MediaKeyMessageTypeLicenseRenewal           MediaKeyMessageType = "license-renewal"
+	MediaKeyMessageTypeLicenseRelease           MediaKeyMessageType = "license-release"
+	MediaKeyMessageTypeIndividualizationRequest MediaKeyMessageType = "individualization-request"
+)
+
+// MediaKeySessionClosedReason is an enumeration.
+type MediaKeySessionClosedReason string
+
+const (
+	MediaKeySessionClosedReasonInternalError        MediaKeySessionClosedReason = "internal-error"
+	MediaKeySessionClosedReasonClosedByApplication  MediaKeySessionClosedReason = "closed-by-application"
+	MediaKeySessionClosedReasonReleaseAcknowledged  MediaKeySessionClosedReason = "release-acknowledged"
+	MediaKeySessionClosedReasonHardwareContextReset MediaKeySessionClosedReason = "hardware-context-reset"
+	MediaKeySessionClosedReasonResourceEvicted      MediaKeySessionClosedReason = "resource-evicted"
+)
+
+// MediaKeySessionType is an enumeration.
+type MediaKeySessionType string
+
+const (
+	MediaKeySessionTypeTemporary         MediaKeySessionType = "temporary"
+	MediaKeySessionTypePersistentLicense MediaKeySessionType = "persistent-license"
+)
+
+// MediaKeyStatus is an enumeration.
+type MediaKeyStatus string
+
+const (
+	MediaKeyStatusUsable           MediaKeyStatus = "usable"
+	MediaKeyStatusExpired          MediaKeyStatus = "expired"
+	MediaKeyStatusReleased         MediaKeyStatus = "released"
+	MediaKeyStatusOutputRestricted MediaKeyStatus = "output-restricted"
+	MediaKeyStatusOutputDownscaled MediaKeyStatus = "output-downscaled"
+	MediaKeyStatusUsableInFuture   MediaKeyStatus = "usable-in-future"
+	MediaKeyStatusStatusPending    MediaKeyStatus = "status-pending"
+	MediaKeyStatusInternalError    MediaKeyStatus = "internal-error"
+)
+
+// MediaKeySystemConfiguration is a set of options. A zero field takes the default value.
+type MediaKeySystemConfiguration struct {
+	Label                 string                          // DOMString = ""
+	InitDataTypes         []string                        // sequence<DOMString> = []
+	AudioCapabilities     []MediaKeySystemMediaCapability // sequence<MediaKeySystemMediaCapability> = []
+	VideoCapabilities     []MediaKeySystemMediaCapability // sequence<MediaKeySystemMediaCapability> = []
+	DistinctiveIdentifier MediaKeysRequirement            // MediaKeysRequirement = "optional"
+	PersistentState       MediaKeysRequirement            // MediaKeysRequirement = "optional"
+	SessionTypes          []string                        // sequence<DOMString>
+}
+
+func (d MediaKeySystemConfiguration) arg() core.Arg {
+	var f core.Fields
+	if d.Label != "" {
+		f.Add(n_label, core.String(d.Label))
+	}
+	if d.InitDataTypes != nil {
+		f.Add(n_initDataTypes, listArg(d.InitDataTypes, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.AudioCapabilities != nil {
+		f.Add(n_audioCapabilities, listArg(d.AudioCapabilities, func(v MediaKeySystemMediaCapability) core.Arg { return v.arg() }))
+	}
+	if d.VideoCapabilities != nil {
+		f.Add(n_videoCapabilities, listArg(d.VideoCapabilities, func(v MediaKeySystemMediaCapability) core.Arg { return v.arg() }))
+	}
+	if d.DistinctiveIdentifier != "" {
+		f.Add(n_distinctiveIdentifier, enumArg(d.DistinctiveIdentifier))
+	}
+	if d.PersistentState != "" {
+		f.Add(n_persistentState, enumArg(d.PersistentState))
+	}
+	if d.SessionTypes != nil {
+		f.Add(n_sessionTypes, listArg(d.SessionTypes, func(v string) core.Arg { return core.String(v) }))
+	}
+	return f.Arg()
+}
+
+func (d *MediaKeySystemConfiguration) decode(r core.Ref) (err error) {
+	if d.Label, err = read(r, n_label, toString); err != nil {
+		return err
+	}
+	if d.InitDataTypes, err = read(r, n_initDataTypes, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	if d.AudioCapabilities, err = read(r, n_audioCapabilities, func(r core.Ref) ([]MediaKeySystemMediaCapability, error) {
+		return list(r, nil, toDict[MediaKeySystemMediaCapability])
+	}); err != nil {
+		return err
+	}
+	if d.VideoCapabilities, err = read(r, n_videoCapabilities, func(r core.Ref) ([]MediaKeySystemMediaCapability, error) {
+		return list(r, nil, toDict[MediaKeySystemMediaCapability])
+	}); err != nil {
+		return err
+	}
+	if d.DistinctiveIdentifier, err = read(r, n_distinctiveIdentifier, toEnum[MediaKeysRequirement]); err != nil {
+		return err
+	}
+	if d.PersistentState, err = read(r, n_persistentState, toEnum[MediaKeysRequirement]); err != nil {
+		return err
+	}
+	if d.SessionTypes, err = read(r, n_sessionTypes, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaKeySystemMediaCapability is a set of options. A zero field takes the default value.
+type MediaKeySystemMediaCapability struct {
+	ContentType      string // DOMString = ""
+	EncryptionScheme string // DOMString? = null
+	Robustness       string // DOMString = ""
+}
+
+func (d MediaKeySystemMediaCapability) arg() core.Arg {
+	var f core.Fields
+	if d.ContentType != "" {
+		f.Add(n_contentType, core.String(d.ContentType))
+	}
+	if d.EncryptionScheme != "" {
+		f.Add(n_encryptionScheme, core.String(d.EncryptionScheme))
+	}
+	if d.Robustness != "" {
+		f.Add(n_robustness, core.String(d.Robustness))
+	}
+	return f.Arg()
+}
+
+func (d *MediaKeySystemMediaCapability) decode(r core.Ref) (err error) {
+	if d.ContentType, err = read(r, n_contentType, toString); err != nil {
+		return err
+	}
+	if d.EncryptionScheme, err = read(r, n_encryptionScheme, toString); err != nil {
+		return err
+	}
+	if d.Robustness, err = read(r, n_robustness, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaKeysPolicy is a set of options. A zero field takes the default value.
+type MediaKeysPolicy struct {
+	MinHdcpVersion string // DOMString
+}
+
+func (d MediaKeysPolicy) arg() core.Arg {
+	var f core.Fields
+	if d.MinHdcpVersion != "" {
+		f.Add(n_minHdcpVersion, core.String(d.MinHdcpVersion))
+	}
+	return f.Arg()
+}
+
+// MediaKeysRequirement is an enumeration.
+type MediaKeysRequirement string
+
+const (
+	MediaKeysRequirementRequired   MediaKeysRequirement = "required"
+	MediaKeysRequirementOptional   MediaKeysRequirement = "optional"
+	MediaKeysRequirementNotAllowed MediaKeysRequirement = "not-allowed"
+)
+
+// MediaMetadataInit is a set of options. A zero field takes the default value.
+type MediaMetadataInit struct {
+	Title       string                   // DOMString = ""
+	Artist      string                   // DOMString = ""
+	Album       string                   // DOMString = ""
+	Artwork     []MediaImage             // sequence<MediaImage> = []
+	ChapterInfo []ChapterInformationInit // sequence<ChapterInformationInit> = []
+}
+
+func (d MediaMetadataInit) arg() core.Arg {
+	var f core.Fields
+	if d.Title != "" {
+		f.Add(n_title, core.String(d.Title))
+	}
+	if d.Artist != "" {
+		f.Add(n_artist, core.String(d.Artist))
+	}
+	if d.Album != "" {
+		f.Add(n_album, core.String(d.Album))
+	}
+	if d.Artwork != nil {
+		f.Add(n_artwork, listArg(d.Artwork, func(v MediaImage) core.Arg { return v.arg() }))
+	}
+	if d.ChapterInfo != nil {
+		f.Add(n_chapterInfo, listArg(d.ChapterInfo, func(v ChapterInformationInit) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+// MediaPositionState is a set of options. A zero field takes the default value.
+type MediaPositionState struct {
+	Duration     *float64 // unrestricted double
+	PlaybackRate *float64 // double
+	Position     *float64 // double
+}
+
+func (d MediaPositionState) arg() core.Arg {
+	var f core.Fields
+	if d.Duration != nil {
+		f.Add(n_duration, core.Float(*d.Duration))
+	}
+	if d.PlaybackRate != nil {
+		f.Add(n_playbackRate, core.Float(*d.PlaybackRate))
+	}
+	if d.Position != nil {
+		f.Add(n_position, core.Float(*d.Position))
+	}
+	return f.Arg()
+}
+
+// MediaQueryListEventInit is a set of options. A zero field takes the default value.
+type MediaQueryListEventInit struct {
 	Bubbles    bool   // boolean = false
 	Cancelable bool   // boolean = false
 	Composed   bool   // boolean = false
-	View       Window // Window? = null
-	Detail     int    // long = 0
-	Which      int    // unsigned long = 0
-	Data       string // DOMString = ""
+	Media      string // CSSOMString = ""
+	Matches    bool   // boolean = false
 }
 
-func (d CompositionEventInit) arg() core.Arg {
+func (d MediaQueryListEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Media != "" {
+		f.Add(n_media, core.String(d.Media))
+	}
+	if d.Matches {
+		f.Add(n_matches, core.Bool(d.Matches))
+	}
+	return f.Arg()
+}
+
+// MediaRecorderOptions is a set of options. A zero field takes the default value.
+type MediaRecorderOptions struct {
+	MimeType                      string      // DOMString = ""
+	AudioBitsPerSecond            *int        // unsigned long
+	VideoBitsPerSecond            *int        // unsigned long
+	BitsPerSecond                 *int        // unsigned long
+	AudioBitrateMode              BitrateMode // BitrateMode = "variable"
+	VideoKeyFrameIntervalDuration *float64    // DOMHighResTimeStamp
+	VideoKeyFrameIntervalCount    *int        // unsigned long
+}
+
+func (d MediaRecorderOptions) arg() core.Arg {
+	var f core.Fields
+	if d.MimeType != "" {
+		f.Add(n_mimeType, core.String(d.MimeType))
+	}
+	if d.AudioBitsPerSecond != nil {
+		f.Add(n_audioBitsPerSecond, core.Int(*d.AudioBitsPerSecond))
+	}
+	if d.VideoBitsPerSecond != nil {
+		f.Add(n_videoBitsPerSecond, core.Int(*d.VideoBitsPerSecond))
+	}
+	if d.BitsPerSecond != nil {
+		f.Add(n_bitsPerSecond, core.Int(*d.BitsPerSecond))
+	}
+	if d.AudioBitrateMode != "" {
+		f.Add(n_audioBitrateMode, enumArg(d.AudioBitrateMode))
+	}
+	if d.VideoKeyFrameIntervalDuration != nil {
+		f.Add(n_videoKeyFrameIntervalDuration, core.Float(*d.VideoKeyFrameIntervalDuration))
+	}
+	if d.VideoKeyFrameIntervalCount != nil {
+		f.Add(n_videoKeyFrameIntervalCount, core.Int(*d.VideoKeyFrameIntervalCount))
+	}
+	return f.Arg()
+}
+
+// MediaSessionAction is an enumeration.
+type MediaSessionAction string
+
+const (
+	MediaSessionActionPlay                  MediaSessionAction = "play"
+	MediaSessionActionPause                 MediaSessionAction = "pause"
+	MediaSessionActionSeekbackward          MediaSessionAction = "seekbackward"
+	MediaSessionActionSeekforward           MediaSessionAction = "seekforward"
+	MediaSessionActionPrevioustrack         MediaSessionAction = "previoustrack"
+	MediaSessionActionNexttrack             MediaSessionAction = "nexttrack"
+	MediaSessionActionSkipad                MediaSessionAction = "skipad"
+	MediaSessionActionStop                  MediaSessionAction = "stop"
+	MediaSessionActionSeekto                MediaSessionAction = "seekto"
+	MediaSessionActionTogglemicrophone      MediaSessionAction = "togglemicrophone"
+	MediaSessionActionTogglecamera          MediaSessionAction = "togglecamera"
+	MediaSessionActionTogglescreenshare     MediaSessionAction = "togglescreenshare"
+	MediaSessionActionHangup                MediaSessionAction = "hangup"
+	MediaSessionActionPreviousslide         MediaSessionAction = "previousslide"
+	MediaSessionActionNextslide             MediaSessionAction = "nextslide"
+	MediaSessionActionEnterpictureinpicture MediaSessionAction = "enterpictureinpicture"
+	MediaSessionActionVoiceactivity         MediaSessionAction = "voiceactivity"
+)
+
+// MediaSessionActionDetails is a set of options. A zero field takes the default value.
+type MediaSessionActionDetails struct {
+	Action                      MediaSessionAction                      // required MediaSessionAction
+	SeekOffset                  *float64                                // double
+	SeekTime                    *float64                                // double
+	FastSeek                    *bool                                   // boolean
+	IsActivating                *bool                                   // boolean
+	EnterPictureInPictureReason MediaSessionEnterPictureInPictureReason // MediaSessionEnterPictureInPictureReason
+}
+
+func (d MediaSessionActionDetails) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_action, enumArg(d.Action))
+	if d.SeekOffset != nil {
+		f.Add(n_seekOffset, core.Float(*d.SeekOffset))
+	}
+	if d.SeekTime != nil {
+		f.Add(n_seekTime, core.Float(*d.SeekTime))
+	}
+	if d.FastSeek != nil {
+		f.Add(n_fastSeek, core.Bool(*d.FastSeek))
+	}
+	if d.IsActivating != nil {
+		f.Add(n_isActivating, core.Bool(*d.IsActivating))
+	}
+	if d.EnterPictureInPictureReason != "" {
+		f.Add(n_enterPictureInPictureReason, enumArg(d.EnterPictureInPictureReason))
+	}
+	return f.Arg()
+}
+
+func (d *MediaSessionActionDetails) decode(r core.Ref) (err error) {
+	if d.Action, err = read(r, n_action, toEnum[MediaSessionAction]); err != nil {
+		return err
+	}
+	if d.SeekOffset, err = readPointer(r, n_seekOffset, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.SeekTime, err = readPointer(r, n_seekTime, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.FastSeek, err = readPointer(r, n_fastSeek, toBool); err != nil {
+		return err
+	}
+	if d.IsActivating, err = readPointer(r, n_isActivating, toBool); err != nil {
+		return err
+	}
+	if d.EnterPictureInPictureReason, err = read(r, n_enterPictureInPictureReason, toEnum[MediaSessionEnterPictureInPictureReason]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaSessionEnterPictureInPictureReason is an enumeration.
+type MediaSessionEnterPictureInPictureReason string
+
+const (
+	MediaSessionEnterPictureInPictureReasonOther           MediaSessionEnterPictureInPictureReason = "other"
+	MediaSessionEnterPictureInPictureReasonUseraction      MediaSessionEnterPictureInPictureReason = "useraction"
+	MediaSessionEnterPictureInPictureReasonContentoccluded MediaSessionEnterPictureInPictureReason = "contentoccluded"
+)
+
+// MediaSessionPlaybackState is an enumeration.
+type MediaSessionPlaybackState string
+
+const (
+	MediaSessionPlaybackStateNone    MediaSessionPlaybackState = "none"
+	MediaSessionPlaybackStatePaused  MediaSessionPlaybackState = "paused"
+	MediaSessionPlaybackStatePlaying MediaSessionPlaybackState = "playing"
+)
+
+// MediaStreamAudioSourceOptions is a set of options. A zero field takes the default value.
+type MediaStreamAudioSourceOptions struct {
+	MediaStream MediaStream // required MediaStream
+}
+
+func (d MediaStreamAudioSourceOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_mediaStream, argOf(d.MediaStream))
+	return f.Arg()
+}
+
+// MediaStreamConstraints is a set of options. A zero field takes the default value.
+type MediaStreamConstraints struct {
+	Video *MediaTrackConstraints // (boolean or MediaTrackConstraints) = false
+	Audio *MediaTrackConstraints // (boolean or MediaTrackConstraints) = false
+}
+
+func (d MediaStreamConstraints) arg() core.Arg {
+	var f core.Fields
+	if d.Video != nil {
+		f.Add(n_video, d.Video.arg())
+	}
+	if d.Audio != nil {
+		f.Add(n_audio, d.Audio.arg())
+	}
+	return f.Arg()
+}
+
+// MediaStreamTrackEventInit is a set of options. A zero field takes the default value.
+type MediaStreamTrackEventInit struct {
+	Bubbles    bool             // boolean = false
+	Cancelable bool             // boolean = false
+	Composed   bool             // boolean = false
+	Track      MediaStreamTrack // required MediaStreamTrack
+}
+
+func (d MediaStreamTrackEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_track, argOf(d.Track))
+	return f.Arg()
+}
+
+// MediaStreamTrackState is an enumeration.
+type MediaStreamTrackState string
+
+const (
+	MediaStreamTrackStateLive  MediaStreamTrackState = "live"
+	MediaStreamTrackStateEnded MediaStreamTrackState = "ended"
+)
+
+// MediaTrackCapabilities is a set of options. A zero field takes the default value.
+type MediaTrackCapabilities struct {
+	Width            *ULongRange  // ULongRange
+	Height           *ULongRange  // ULongRange
+	AspectRatio      *DoubleRange // DoubleRange
+	FrameRate        *DoubleRange // DoubleRange
+	FacingMode       []string     // sequence<DOMString>
+	ResizeMode       []string     // sequence<DOMString>
+	SampleRate       *ULongRange  // ULongRange
+	SampleSize       *ULongRange  // ULongRange
+	EchoCancellation []core.Arg   // sequence<(boolean or DOMString)>
+	AutoGainControl  []bool       // sequence<boolean>
+	NoiseSuppression []bool       // sequence<boolean>
+	Latency          *DoubleRange // DoubleRange
+	ChannelCount     *ULongRange  // ULongRange
+	DeviceID         string       // DOMString
+	GroupID          string       // DOMString
+	BackgroundBlur   []bool       // sequence<boolean>
+}
+
+func (d MediaTrackCapabilities) arg() core.Arg {
+	var f core.Fields
+	if d.Width != nil {
+		f.Add(n_width, d.Width.arg())
+	}
+	if d.Height != nil {
+		f.Add(n_height, d.Height.arg())
+	}
+	if d.AspectRatio != nil {
+		f.Add(n_aspectRatio, d.AspectRatio.arg())
+	}
+	if d.FrameRate != nil {
+		f.Add(n_frameRate, d.FrameRate.arg())
+	}
+	if d.FacingMode != nil {
+		f.Add(n_facingMode, listArg(d.FacingMode, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.ResizeMode != nil {
+		f.Add(n_resizeMode, listArg(d.ResizeMode, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.SampleRate != nil {
+		f.Add(n_sampleRate, d.SampleRate.arg())
+	}
+	if d.SampleSize != nil {
+		f.Add(n_sampleSize, d.SampleSize.arg())
+	}
+	if d.EchoCancellation != nil {
+		f.Add(n_echoCancellation, listArg(d.EchoCancellation, func(v core.Arg) core.Arg { return v }))
+	}
+	if d.AutoGainControl != nil {
+		f.Add(n_autoGainControl, listArg(d.AutoGainControl, func(v bool) core.Arg { return core.Bool(v) }))
+	}
+	if d.NoiseSuppression != nil {
+		f.Add(n_noiseSuppression, listArg(d.NoiseSuppression, func(v bool) core.Arg { return core.Bool(v) }))
+	}
+	if d.Latency != nil {
+		f.Add(n_latency, d.Latency.arg())
+	}
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, d.ChannelCount.arg())
+	}
+	if d.DeviceID != "" {
+		f.Add(n_deviceId, core.String(d.DeviceID))
+	}
+	if d.GroupID != "" {
+		f.Add(n_groupId, core.String(d.GroupID))
+	}
+	if d.BackgroundBlur != nil {
+		f.Add(n_backgroundBlur, listArg(d.BackgroundBlur, func(v bool) core.Arg { return core.Bool(v) }))
+	}
+	return f.Arg()
+}
+
+func (d *MediaTrackCapabilities) decode(r core.Ref) (err error) {
+	if d.Width, err = readPointer(r, n_width, toDict[ULongRange]); err != nil {
+		return err
+	}
+	if d.Height, err = readPointer(r, n_height, toDict[ULongRange]); err != nil {
+		return err
+	}
+	if d.AspectRatio, err = readPointer(r, n_aspectRatio, toDict[DoubleRange]); err != nil {
+		return err
+	}
+	if d.FrameRate, err = readPointer(r, n_frameRate, toDict[DoubleRange]); err != nil {
+		return err
+	}
+	if d.FacingMode, err = read(r, n_facingMode, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	if d.ResizeMode, err = read(r, n_resizeMode, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	if d.SampleRate, err = readPointer(r, n_sampleRate, toDict[ULongRange]); err != nil {
+		return err
+	}
+	if d.SampleSize, err = readPointer(r, n_sampleSize, toDict[ULongRange]); err != nil {
+		return err
+	}
+	if d.AutoGainControl, err = read(r, n_autoGainControl, func(r core.Ref) ([]bool, error) { return list(r, nil, toBool) }); err != nil {
+		return err
+	}
+	if d.NoiseSuppression, err = read(r, n_noiseSuppression, func(r core.Ref) ([]bool, error) { return list(r, nil, toBool) }); err != nil {
+		return err
+	}
+	if d.Latency, err = readPointer(r, n_latency, toDict[DoubleRange]); err != nil {
+		return err
+	}
+	if d.ChannelCount, err = readPointer(r, n_channelCount, toDict[ULongRange]); err != nil {
+		return err
+	}
+	if d.DeviceID, err = read(r, n_deviceId, toString); err != nil {
+		return err
+	}
+	if d.GroupID, err = read(r, n_groupId, toString); err != nil {
+		return err
+	}
+	if d.BackgroundBlur, err = read(r, n_backgroundBlur, func(r core.Ref) ([]bool, error) { return list(r, nil, toBool) }); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaTrackConstraintSet is a set of options. A zero field takes the default value.
+type MediaTrackConstraintSet struct {
+	Width            *ConstrainULongRange                   // ConstrainULong
+	Height           *ConstrainULongRange                   // ConstrainULong
+	AspectRatio      *ConstrainDoubleRange                  // ConstrainDouble
+	FrameRate        *ConstrainDoubleRange                  // ConstrainDouble
+	FacingMode       *ConstrainDOMStringParameters          // ConstrainDOMString
+	ResizeMode       *ConstrainDOMStringParameters          // ConstrainDOMString
+	SampleRate       *ConstrainULongRange                   // ConstrainULong
+	SampleSize       *ConstrainULongRange                   // ConstrainULong
+	EchoCancellation *ConstrainBooleanOrDOMStringParameters // ConstrainBooleanOrDOMString
+	AutoGainControl  *ConstrainBooleanParameters            // ConstrainBoolean
+	NoiseSuppression *ConstrainBooleanParameters            // ConstrainBoolean
+	Latency          *ConstrainDoubleRange                  // ConstrainDouble
+	ChannelCount     *ConstrainULongRange                   // ConstrainULong
+	DeviceID         *ConstrainDOMStringParameters          // ConstrainDOMString
+	GroupID          *ConstrainDOMStringParameters          // ConstrainDOMString
+	BackgroundBlur   *ConstrainBooleanParameters            // ConstrainBoolean
+}
+
+func (d MediaTrackConstraintSet) arg() core.Arg {
+	var f core.Fields
+	if d.Width != nil {
+		f.Add(n_width, d.Width.arg())
+	}
+	if d.Height != nil {
+		f.Add(n_height, d.Height.arg())
+	}
+	if d.AspectRatio != nil {
+		f.Add(n_aspectRatio, d.AspectRatio.arg())
+	}
+	if d.FrameRate != nil {
+		f.Add(n_frameRate, d.FrameRate.arg())
+	}
+	if d.FacingMode != nil {
+		f.Add(n_facingMode, d.FacingMode.arg())
+	}
+	if d.ResizeMode != nil {
+		f.Add(n_resizeMode, d.ResizeMode.arg())
+	}
+	if d.SampleRate != nil {
+		f.Add(n_sampleRate, d.SampleRate.arg())
+	}
+	if d.SampleSize != nil {
+		f.Add(n_sampleSize, d.SampleSize.arg())
+	}
+	if d.EchoCancellation != nil {
+		f.Add(n_echoCancellation, d.EchoCancellation.arg())
+	}
+	if d.AutoGainControl != nil {
+		f.Add(n_autoGainControl, d.AutoGainControl.arg())
+	}
+	if d.NoiseSuppression != nil {
+		f.Add(n_noiseSuppression, d.NoiseSuppression.arg())
+	}
+	if d.Latency != nil {
+		f.Add(n_latency, d.Latency.arg())
+	}
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, d.ChannelCount.arg())
+	}
+	if d.DeviceID != nil {
+		f.Add(n_deviceId, d.DeviceID.arg())
+	}
+	if d.GroupID != nil {
+		f.Add(n_groupId, d.GroupID.arg())
+	}
+	if d.BackgroundBlur != nil {
+		f.Add(n_backgroundBlur, d.BackgroundBlur.arg())
+	}
+	return f.Arg()
+}
+
+func (d *MediaTrackConstraintSet) decode(r core.Ref) (err error) {
+	if d.Width, err = readPointer(r, n_width, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.Height, err = readPointer(r, n_height, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.AspectRatio, err = readPointer(r, n_aspectRatio, toDict[ConstrainDoubleRange]); err != nil {
+		return err
+	}
+	if d.FrameRate, err = readPointer(r, n_frameRate, toDict[ConstrainDoubleRange]); err != nil {
+		return err
+	}
+	if d.FacingMode, err = readPointer(r, n_facingMode, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.ResizeMode, err = readPointer(r, n_resizeMode, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.SampleRate, err = readPointer(r, n_sampleRate, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.SampleSize, err = readPointer(r, n_sampleSize, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.EchoCancellation, err = readPointer(r, n_echoCancellation, toDict[ConstrainBooleanOrDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.AutoGainControl, err = readPointer(r, n_autoGainControl, toDict[ConstrainBooleanParameters]); err != nil {
+		return err
+	}
+	if d.NoiseSuppression, err = readPointer(r, n_noiseSuppression, toDict[ConstrainBooleanParameters]); err != nil {
+		return err
+	}
+	if d.Latency, err = readPointer(r, n_latency, toDict[ConstrainDoubleRange]); err != nil {
+		return err
+	}
+	if d.ChannelCount, err = readPointer(r, n_channelCount, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.DeviceID, err = readPointer(r, n_deviceId, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.GroupID, err = readPointer(r, n_groupId, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.BackgroundBlur, err = readPointer(r, n_backgroundBlur, toDict[ConstrainBooleanParameters]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaTrackConstraints is a set of options. A zero field takes the default value.
+type MediaTrackConstraints struct {
+	Width            *ConstrainULongRange                   // ConstrainULong
+	Height           *ConstrainULongRange                   // ConstrainULong
+	AspectRatio      *ConstrainDoubleRange                  // ConstrainDouble
+	FrameRate        *ConstrainDoubleRange                  // ConstrainDouble
+	FacingMode       *ConstrainDOMStringParameters          // ConstrainDOMString
+	ResizeMode       *ConstrainDOMStringParameters          // ConstrainDOMString
+	SampleRate       *ConstrainULongRange                   // ConstrainULong
+	SampleSize       *ConstrainULongRange                   // ConstrainULong
+	EchoCancellation *ConstrainBooleanOrDOMStringParameters // ConstrainBooleanOrDOMString
+	AutoGainControl  *ConstrainBooleanParameters            // ConstrainBoolean
+	NoiseSuppression *ConstrainBooleanParameters            // ConstrainBoolean
+	Latency          *ConstrainDoubleRange                  // ConstrainDouble
+	ChannelCount     *ConstrainULongRange                   // ConstrainULong
+	DeviceID         *ConstrainDOMStringParameters          // ConstrainDOMString
+	GroupID          *ConstrainDOMStringParameters          // ConstrainDOMString
+	BackgroundBlur   *ConstrainBooleanParameters            // ConstrainBoolean
+	Advanced         []MediaTrackConstraintSet              // sequence<MediaTrackConstraintSet>
+}
+
+func (d MediaTrackConstraints) arg() core.Arg {
+	var f core.Fields
+	if d.Width != nil {
+		f.Add(n_width, d.Width.arg())
+	}
+	if d.Height != nil {
+		f.Add(n_height, d.Height.arg())
+	}
+	if d.AspectRatio != nil {
+		f.Add(n_aspectRatio, d.AspectRatio.arg())
+	}
+	if d.FrameRate != nil {
+		f.Add(n_frameRate, d.FrameRate.arg())
+	}
+	if d.FacingMode != nil {
+		f.Add(n_facingMode, d.FacingMode.arg())
+	}
+	if d.ResizeMode != nil {
+		f.Add(n_resizeMode, d.ResizeMode.arg())
+	}
+	if d.SampleRate != nil {
+		f.Add(n_sampleRate, d.SampleRate.arg())
+	}
+	if d.SampleSize != nil {
+		f.Add(n_sampleSize, d.SampleSize.arg())
+	}
+	if d.EchoCancellation != nil {
+		f.Add(n_echoCancellation, d.EchoCancellation.arg())
+	}
+	if d.AutoGainControl != nil {
+		f.Add(n_autoGainControl, d.AutoGainControl.arg())
+	}
+	if d.NoiseSuppression != nil {
+		f.Add(n_noiseSuppression, d.NoiseSuppression.arg())
+	}
+	if d.Latency != nil {
+		f.Add(n_latency, d.Latency.arg())
+	}
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, d.ChannelCount.arg())
+	}
+	if d.DeviceID != nil {
+		f.Add(n_deviceId, d.DeviceID.arg())
+	}
+	if d.GroupID != nil {
+		f.Add(n_groupId, d.GroupID.arg())
+	}
+	if d.BackgroundBlur != nil {
+		f.Add(n_backgroundBlur, d.BackgroundBlur.arg())
+	}
+	if d.Advanced != nil {
+		f.Add(n_advanced, listArg(d.Advanced, func(v MediaTrackConstraintSet) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+func (d *MediaTrackConstraints) decode(r core.Ref) (err error) {
+	if d.Width, err = readPointer(r, n_width, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.Height, err = readPointer(r, n_height, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.AspectRatio, err = readPointer(r, n_aspectRatio, toDict[ConstrainDoubleRange]); err != nil {
+		return err
+	}
+	if d.FrameRate, err = readPointer(r, n_frameRate, toDict[ConstrainDoubleRange]); err != nil {
+		return err
+	}
+	if d.FacingMode, err = readPointer(r, n_facingMode, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.ResizeMode, err = readPointer(r, n_resizeMode, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.SampleRate, err = readPointer(r, n_sampleRate, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.SampleSize, err = readPointer(r, n_sampleSize, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.EchoCancellation, err = readPointer(r, n_echoCancellation, toDict[ConstrainBooleanOrDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.AutoGainControl, err = readPointer(r, n_autoGainControl, toDict[ConstrainBooleanParameters]); err != nil {
+		return err
+	}
+	if d.NoiseSuppression, err = readPointer(r, n_noiseSuppression, toDict[ConstrainBooleanParameters]); err != nil {
+		return err
+	}
+	if d.Latency, err = readPointer(r, n_latency, toDict[ConstrainDoubleRange]); err != nil {
+		return err
+	}
+	if d.ChannelCount, err = readPointer(r, n_channelCount, toDict[ConstrainULongRange]); err != nil {
+		return err
+	}
+	if d.DeviceID, err = readPointer(r, n_deviceId, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.GroupID, err = readPointer(r, n_groupId, toDict[ConstrainDOMStringParameters]); err != nil {
+		return err
+	}
+	if d.BackgroundBlur, err = readPointer(r, n_backgroundBlur, toDict[ConstrainBooleanParameters]); err != nil {
+		return err
+	}
+	if d.Advanced, err = read(r, n_advanced, func(r core.Ref) ([]MediaTrackConstraintSet, error) {
+		return list(r, nil, toDict[MediaTrackConstraintSet])
+	}); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaTrackSettings is a set of options. A zero field takes the default value.
+type MediaTrackSettings struct {
+	Width            *int     // unsigned long
+	Height           *int     // unsigned long
+	AspectRatio      *float64 // double
+	FrameRate        *float64 // double
+	FacingMode       string   // DOMString
+	ResizeMode       string   // DOMString
+	SampleRate       *int     // unsigned long
+	SampleSize       *int     // unsigned long
+	EchoCancellation core.Arg // (boolean or DOMString)
+	AutoGainControl  *bool    // boolean
+	NoiseSuppression *bool    // boolean
+	Latency          *float64 // double
+	ChannelCount     *int     // unsigned long
+	DeviceID         string   // DOMString
+	GroupID          string   // DOMString
+	BackgroundBlur   *bool    // boolean
+}
+
+func (d MediaTrackSettings) arg() core.Arg {
+	var f core.Fields
+	if d.Width != nil {
+		f.Add(n_width, core.Int(*d.Width))
+	}
+	if d.Height != nil {
+		f.Add(n_height, core.Int(*d.Height))
+	}
+	if d.AspectRatio != nil {
+		f.Add(n_aspectRatio, core.Float(*d.AspectRatio))
+	}
+	if d.FrameRate != nil {
+		f.Add(n_frameRate, core.Float(*d.FrameRate))
+	}
+	if d.FacingMode != "" {
+		f.Add(n_facingMode, core.String(d.FacingMode))
+	}
+	if d.ResizeMode != "" {
+		f.Add(n_resizeMode, core.String(d.ResizeMode))
+	}
+	if d.SampleRate != nil {
+		f.Add(n_sampleRate, core.Int(*d.SampleRate))
+	}
+	if d.SampleSize != nil {
+		f.Add(n_sampleSize, core.Int(*d.SampleSize))
+	}
+	if d.EchoCancellation != (core.Arg{}) {
+		f.Add(n_echoCancellation, d.EchoCancellation)
+	}
+	if d.AutoGainControl != nil {
+		f.Add(n_autoGainControl, core.Bool(*d.AutoGainControl))
+	}
+	if d.NoiseSuppression != nil {
+		f.Add(n_noiseSuppression, core.Bool(*d.NoiseSuppression))
+	}
+	if d.Latency != nil {
+		f.Add(n_latency, core.Float(*d.Latency))
+	}
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.DeviceID != "" {
+		f.Add(n_deviceId, core.String(d.DeviceID))
+	}
+	if d.GroupID != "" {
+		f.Add(n_groupId, core.String(d.GroupID))
+	}
+	if d.BackgroundBlur != nil {
+		f.Add(n_backgroundBlur, core.Bool(*d.BackgroundBlur))
+	}
+	return f.Arg()
+}
+
+func (d *MediaTrackSettings) decode(r core.Ref) (err error) {
+	if d.Width, err = readPointer(r, n_width, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Height, err = readPointer(r, n_height, toNumber[int]); err != nil {
+		return err
+	}
+	if d.AspectRatio, err = readPointer(r, n_aspectRatio, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.FrameRate, err = readPointer(r, n_frameRate, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.FacingMode, err = read(r, n_facingMode, toString); err != nil {
+		return err
+	}
+	if d.ResizeMode, err = read(r, n_resizeMode, toString); err != nil {
+		return err
+	}
+	if d.SampleRate, err = readPointer(r, n_sampleRate, toNumber[int]); err != nil {
+		return err
+	}
+	if d.SampleSize, err = readPointer(r, n_sampleSize, toNumber[int]); err != nil {
+		return err
+	}
+	if d.AutoGainControl, err = readPointer(r, n_autoGainControl, toBool); err != nil {
+		return err
+	}
+	if d.NoiseSuppression, err = readPointer(r, n_noiseSuppression, toBool); err != nil {
+		return err
+	}
+	if d.Latency, err = readPointer(r, n_latency, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.ChannelCount, err = readPointer(r, n_channelCount, toNumber[int]); err != nil {
+		return err
+	}
+	if d.DeviceID, err = read(r, n_deviceId, toString); err != nil {
+		return err
+	}
+	if d.GroupID, err = read(r, n_groupId, toString); err != nil {
+		return err
+	}
+	if d.BackgroundBlur, err = readPointer(r, n_backgroundBlur, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MediaTrackSupportedConstraints is a set of options. A zero field takes the default value.
+type MediaTrackSupportedConstraints struct {
+	Width            *bool // boolean = true
+	Height           *bool // boolean = true
+	AspectRatio      *bool // boolean = true
+	FrameRate        *bool // boolean = true
+	FacingMode       *bool // boolean = true
+	ResizeMode       *bool // boolean = true
+	SampleRate       *bool // boolean = true
+	SampleSize       *bool // boolean = true
+	EchoCancellation *bool // boolean = true
+	AutoGainControl  *bool // boolean = true
+	NoiseSuppression *bool // boolean = true
+	Latency          *bool // boolean = true
+	ChannelCount     *bool // boolean = true
+	DeviceID         *bool // boolean = true
+	GroupID          *bool // boolean = true
+	BackgroundBlur   *bool // boolean = true
+}
+
+func (d MediaTrackSupportedConstraints) arg() core.Arg {
+	var f core.Fields
+	if d.Width != nil {
+		f.Add(n_width, core.Bool(*d.Width))
+	}
+	if d.Height != nil {
+		f.Add(n_height, core.Bool(*d.Height))
+	}
+	if d.AspectRatio != nil {
+		f.Add(n_aspectRatio, core.Bool(*d.AspectRatio))
+	}
+	if d.FrameRate != nil {
+		f.Add(n_frameRate, core.Bool(*d.FrameRate))
+	}
+	if d.FacingMode != nil {
+		f.Add(n_facingMode, core.Bool(*d.FacingMode))
+	}
+	if d.ResizeMode != nil {
+		f.Add(n_resizeMode, core.Bool(*d.ResizeMode))
+	}
+	if d.SampleRate != nil {
+		f.Add(n_sampleRate, core.Bool(*d.SampleRate))
+	}
+	if d.SampleSize != nil {
+		f.Add(n_sampleSize, core.Bool(*d.SampleSize))
+	}
+	if d.EchoCancellation != nil {
+		f.Add(n_echoCancellation, core.Bool(*d.EchoCancellation))
+	}
+	if d.AutoGainControl != nil {
+		f.Add(n_autoGainControl, core.Bool(*d.AutoGainControl))
+	}
+	if d.NoiseSuppression != nil {
+		f.Add(n_noiseSuppression, core.Bool(*d.NoiseSuppression))
+	}
+	if d.Latency != nil {
+		f.Add(n_latency, core.Bool(*d.Latency))
+	}
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Bool(*d.ChannelCount))
+	}
+	if d.DeviceID != nil {
+		f.Add(n_deviceId, core.Bool(*d.DeviceID))
+	}
+	if d.GroupID != nil {
+		f.Add(n_groupId, core.Bool(*d.GroupID))
+	}
+	if d.BackgroundBlur != nil {
+		f.Add(n_backgroundBlur, core.Bool(*d.BackgroundBlur))
+	}
+	return f.Arg()
+}
+
+func (d *MediaTrackSupportedConstraints) decode(r core.Ref) (err error) {
+	if d.Width, err = readPointer(r, n_width, toBool); err != nil {
+		return err
+	}
+	if d.Height, err = readPointer(r, n_height, toBool); err != nil {
+		return err
+	}
+	if d.AspectRatio, err = readPointer(r, n_aspectRatio, toBool); err != nil {
+		return err
+	}
+	if d.FrameRate, err = readPointer(r, n_frameRate, toBool); err != nil {
+		return err
+	}
+	if d.FacingMode, err = readPointer(r, n_facingMode, toBool); err != nil {
+		return err
+	}
+	if d.ResizeMode, err = readPointer(r, n_resizeMode, toBool); err != nil {
+		return err
+	}
+	if d.SampleRate, err = readPointer(r, n_sampleRate, toBool); err != nil {
+		return err
+	}
+	if d.SampleSize, err = readPointer(r, n_sampleSize, toBool); err != nil {
+		return err
+	}
+	if d.EchoCancellation, err = readPointer(r, n_echoCancellation, toBool); err != nil {
+		return err
+	}
+	if d.AutoGainControl, err = readPointer(r, n_autoGainControl, toBool); err != nil {
+		return err
+	}
+	if d.NoiseSuppression, err = readPointer(r, n_noiseSuppression, toBool); err != nil {
+		return err
+	}
+	if d.Latency, err = readPointer(r, n_latency, toBool); err != nil {
+		return err
+	}
+	if d.ChannelCount, err = readPointer(r, n_channelCount, toBool); err != nil {
+		return err
+	}
+	if d.DeviceID, err = readPointer(r, n_deviceId, toBool); err != nil {
+		return err
+	}
+	if d.GroupID, err = readPointer(r, n_groupId, toBool); err != nil {
+		return err
+	}
+	if d.BackgroundBlur, err = readPointer(r, n_backgroundBlur, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MessageEventInit is a set of options. A zero field takes the default value.
+type MessageEventInit struct {
+	Bubbles     bool          // boolean = false
+	Cancelable  bool          // boolean = false
+	Composed    bool          // boolean = false
+	Data        core.Arg      // any = null
+	Origin      string        // USVString = ""
+	LastEventID string        // DOMString = ""
+	Source      core.Arg      // MessageEventSource? = null
+	Ports       []MessagePort // sequence<MessagePort> = []
+}
+
+func (d MessageEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Data != (core.Arg{}) {
+		f.Add(n_data, d.Data)
+	}
+	if d.Origin != "" {
+		f.Add(n_origin, core.String(d.Origin))
+	}
+	if d.LastEventID != "" {
+		f.Add(n_lastEventId, core.String(d.LastEventID))
+	}
+	if d.Source != (core.Arg{}) {
+		f.Add(n_source, d.Source)
+	}
+	if d.Ports != nil {
+		f.Add(n_ports, listArg(d.Ports, func(v MessagePort) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+// MouseEventInit is a set of options. A zero field takes the default value.
+type MouseEventInit struct {
+	Bubbles            bool           // boolean = false
+	Cancelable         bool           // boolean = false
+	Composed           bool           // boolean = false
+	View               Window         // Window? = null
+	Detail             int            // long = 0
+	Which              int            // unsigned long = 0
+	CtrlKey            bool           // boolean = false
+	ShiftKey           bool           // boolean = false
+	AltKey             bool           // boolean = false
+	MetaKey            bool           // boolean = false
+	ModifierAltGraph   bool           // boolean = false
+	ModifierCapsLock   bool           // boolean = false
+	ModifierFn         bool           // boolean = false
+	ModifierFnLock     bool           // boolean = false
+	ModifierHyper      bool           // boolean = false
+	ModifierNumLock    bool           // boolean = false
+	ModifierScrollLock bool           // boolean = false
+	ModifierSuper      bool           // boolean = false
+	ModifierSymbol     bool           // boolean = false
+	ModifierSymbolLock bool           // boolean = false
+	ScreenX            int            // long = 0
+	ScreenY            int            // long = 0
+	ClientX            int            // long = 0
+	ClientY            int            // long = 0
+	Button             int            // short = 0
+	Buttons            int            // unsigned short = 0
+	RelatedTarget      AnyEventTarget // EventTarget? = null
+	MovementX          float64        // double = 0
+	MovementY          float64        // double = 0
+}
+
+func (d MouseEventInit) arg() core.Arg {
 	var f core.Fields
 	if d.Bubbles {
 		f.Add(n_bubbles, core.Bool(d.Bubbles))
@@ -1125,11 +8212,1115 @@ func (d CompositionEventInit) arg() core.Arg {
 	if d.Which != 0 {
 		f.Add(n_which, core.Int(d.Which))
 	}
-	if d.Data != "" {
-		f.Add(n_data, core.String(d.Data))
+	if d.CtrlKey {
+		f.Add(n_ctrlKey, core.Bool(d.CtrlKey))
+	}
+	if d.ShiftKey {
+		f.Add(n_shiftKey, core.Bool(d.ShiftKey))
+	}
+	if d.AltKey {
+		f.Add(n_altKey, core.Bool(d.AltKey))
+	}
+	if d.MetaKey {
+		f.Add(n_metaKey, core.Bool(d.MetaKey))
+	}
+	if d.ModifierAltGraph {
+		f.Add(n_modifierAltGraph, core.Bool(d.ModifierAltGraph))
+	}
+	if d.ModifierCapsLock {
+		f.Add(n_modifierCapsLock, core.Bool(d.ModifierCapsLock))
+	}
+	if d.ModifierFn {
+		f.Add(n_modifierFn, core.Bool(d.ModifierFn))
+	}
+	if d.ModifierFnLock {
+		f.Add(n_modifierFnLock, core.Bool(d.ModifierFnLock))
+	}
+	if d.ModifierHyper {
+		f.Add(n_modifierHyper, core.Bool(d.ModifierHyper))
+	}
+	if d.ModifierNumLock {
+		f.Add(n_modifierNumLock, core.Bool(d.ModifierNumLock))
+	}
+	if d.ModifierScrollLock {
+		f.Add(n_modifierScrollLock, core.Bool(d.ModifierScrollLock))
+	}
+	if d.ModifierSuper {
+		f.Add(n_modifierSuper, core.Bool(d.ModifierSuper))
+	}
+	if d.ModifierSymbol {
+		f.Add(n_modifierSymbol, core.Bool(d.ModifierSymbol))
+	}
+	if d.ModifierSymbolLock {
+		f.Add(n_modifierSymbolLock, core.Bool(d.ModifierSymbolLock))
+	}
+	if d.ScreenX != 0 {
+		f.Add(n_screenX, core.Int(d.ScreenX))
+	}
+	if d.ScreenY != 0 {
+		f.Add(n_screenY, core.Int(d.ScreenY))
+	}
+	if d.ClientX != 0 {
+		f.Add(n_clientX, core.Int(d.ClientX))
+	}
+	if d.ClientY != 0 {
+		f.Add(n_clientY, core.Int(d.ClientY))
+	}
+	if d.Button != 0 {
+		f.Add(n_button, core.Int(d.Button))
+	}
+	if d.Buttons != 0 {
+		f.Add(n_buttons, core.Int(d.Buttons))
+	}
+	if d.RelatedTarget != nil {
+		f.Add(n_relatedTarget, argOf(d.RelatedTarget))
+	}
+	if d.MovementX != 0 {
+		f.Add(n_movementX, core.Float(d.MovementX))
+	}
+	if d.MovementY != 0 {
+		f.Add(n_movementY, core.Float(d.MovementY))
 	}
 	return f.Arg()
 }
+
+// MultiCacheQueryOptions is a set of options. A zero field takes the default value.
+type MultiCacheQueryOptions struct {
+	IgnoreSearch bool   // boolean = false
+	IgnoreMethod bool   // boolean = false
+	IgnoreVary   bool   // boolean = false
+	CacheName    string // DOMString
+}
+
+func (d MultiCacheQueryOptions) arg() core.Arg {
+	var f core.Fields
+	if d.IgnoreSearch {
+		f.Add(n_ignoreSearch, core.Bool(d.IgnoreSearch))
+	}
+	if d.IgnoreMethod {
+		f.Add(n_ignoreMethod, core.Bool(d.IgnoreMethod))
+	}
+	if d.IgnoreVary {
+		f.Add(n_ignoreVary, core.Bool(d.IgnoreVary))
+	}
+	if d.CacheName != "" {
+		f.Add(n_cacheName, core.String(d.CacheName))
+	}
+	return f.Arg()
+}
+
+// MutationObserverInit is a set of options. A zero field takes the default value.
+type MutationObserverInit struct {
+	ChildList             bool     // boolean = false
+	Attributes            *bool    // boolean
+	CharacterData         *bool    // boolean
+	Subtree               bool     // boolean = false
+	AttributeOldValue     *bool    // boolean
+	CharacterDataOldValue *bool    // boolean
+	AttributeFilter       []string // sequence<DOMString>
+}
+
+func (d MutationObserverInit) arg() core.Arg {
+	var f core.Fields
+	if d.ChildList {
+		f.Add(n_childList, core.Bool(d.ChildList))
+	}
+	if d.Attributes != nil {
+		f.Add(n_attributes, core.Bool(*d.Attributes))
+	}
+	if d.CharacterData != nil {
+		f.Add(n_characterData, core.Bool(*d.CharacterData))
+	}
+	if d.Subtree {
+		f.Add(n_subtree, core.Bool(d.Subtree))
+	}
+	if d.AttributeOldValue != nil {
+		f.Add(n_attributeOldValue, core.Bool(*d.AttributeOldValue))
+	}
+	if d.CharacterDataOldValue != nil {
+		f.Add(n_characterDataOldValue, core.Bool(*d.CharacterDataOldValue))
+	}
+	if d.AttributeFilter != nil {
+		f.Add(n_attributeFilter, listArg(d.AttributeFilter, func(v string) core.Arg { return core.String(v) }))
+	}
+	return f.Arg()
+}
+
+// NavigateEventInit is a set of options. A zero field takes the default value.
+type NavigateEventInit struct {
+	Bubbles               bool                  // boolean = false
+	Cancelable            bool                  // boolean = false
+	Composed              bool                  // boolean = false
+	NavigationType        NavigationType        // NavigationType = "push"
+	Destination           NavigationDestination // required NavigationDestination
+	CanIntercept          bool                  // boolean = false
+	UserInitiated         bool                  // boolean = false
+	HashChange            bool                  // boolean = false
+	Signal                AbortSignal           // required AbortSignal
+	FormData              FormData              // FormData? = null
+	DownloadRequest       string                // DOMString? = null
+	Info                  core.Arg              // any
+	HasUAVisualTransition bool                  // boolean = false
+	SourceElement         AnyElement            // Element? = null
+}
+
+func (d NavigateEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.NavigationType != "" {
+		f.Add(n_navigationType, enumArg(d.NavigationType))
+	}
+	f.Add(n_destination, argOf(d.Destination))
+	if d.CanIntercept {
+		f.Add(n_canIntercept, core.Bool(d.CanIntercept))
+	}
+	if d.UserInitiated {
+		f.Add(n_userInitiated, core.Bool(d.UserInitiated))
+	}
+	if d.HashChange {
+		f.Add(n_hashChange, core.Bool(d.HashChange))
+	}
+	f.Add(n_signal, argOf(d.Signal))
+	if !d.FormData.IsNull() {
+		f.Add(n_formData, argOf(d.FormData))
+	}
+	if d.DownloadRequest != "" {
+		f.Add(n_downloadRequest, core.String(d.DownloadRequest))
+	}
+	if d.Info != (core.Arg{}) {
+		f.Add(n_info, d.Info)
+	}
+	if d.HasUAVisualTransition {
+		f.Add(n_hasUAVisualTransition, core.Bool(d.HasUAVisualTransition))
+	}
+	if d.SourceElement != nil {
+		f.Add(n_sourceElement, argOf(d.SourceElement))
+	}
+	return f.Arg()
+}
+
+// NavigationCurrentEntryChangeEventInit is a set of options. A zero field takes the default value.
+type NavigationCurrentEntryChangeEventInit struct {
+	Bubbles        bool                   // boolean = false
+	Cancelable     bool                   // boolean = false
+	Composed       bool                   // boolean = false
+	NavigationType NavigationType         // NavigationType? = null
+	From           NavigationHistoryEntry // required NavigationHistoryEntry
+}
+
+func (d NavigationCurrentEntryChangeEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.NavigationType != "" {
+		f.Add(n_navigationType, enumArg(d.NavigationType))
+	}
+	f.Add(n_from, argOf(d.From))
+	return f.Arg()
+}
+
+// NavigationFocusReset is an enumeration.
+type NavigationFocusReset string
+
+const (
+	NavigationFocusResetAfterTransition NavigationFocusReset = "after-transition"
+	NavigationFocusResetManual          NavigationFocusReset = "manual"
+)
+
+// NavigationHistoryBehavior is an enumeration.
+type NavigationHistoryBehavior string
+
+const (
+	NavigationHistoryBehaviorAuto    NavigationHistoryBehavior = "auto"
+	NavigationHistoryBehaviorPush    NavigationHistoryBehavior = "push"
+	NavigationHistoryBehaviorReplace NavigationHistoryBehavior = "replace"
+)
+
+// NavigationInterceptOptions is a set of options. A zero field takes the default value.
+type NavigationInterceptOptions struct {
+	PrecommitHandler func(controller NavigationPrecommitController) core.Arg // NavigationPrecommitHandler
+	Handler          func() core.Arg                                         // NavigationInterceptHandler
+	FocusReset       NavigationFocusReset                                    // NavigationFocusReset
+	Scroll           NavigationScrollBehavior                                // NavigationScrollBehavior
+}
+
+func (d NavigationInterceptOptions) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	if d.PrecommitHandler != nil {
+		f.Add(n_precommitHandler, fn.arg(d.PrecommitHandler == nil, func(a []core.Ref) core.Arg {
+			return d.PrecommitHandler(argAt(a, 0, to[NavigationPrecommitController]))
+		}))
+	}
+	if d.Handler != nil {
+		f.Add(n_handler, fn.arg(d.Handler == nil, func(a []core.Ref) core.Arg {
+			return d.Handler()
+		}))
+	}
+	if d.FocusReset != "" {
+		f.Add(n_focusReset, enumArg(d.FocusReset))
+	}
+	if d.Scroll != "" {
+		f.Add(n_scroll, enumArg(d.Scroll))
+	}
+	return f.Arg()
+}
+
+// NavigationNavigateOptions is a set of options. A zero field takes the default value.
+type NavigationNavigateOptions struct {
+	Info    core.Arg                  // any
+	State   core.Arg                  // any
+	History NavigationHistoryBehavior // NavigationHistoryBehavior = "auto"
+}
+
+func (d NavigationNavigateOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Info != (core.Arg{}) {
+		f.Add(n_info, d.Info)
+	}
+	if d.State != (core.Arg{}) {
+		f.Add(n_state, d.State)
+	}
+	if d.History != "" {
+		f.Add(n_history, enumArg(d.History))
+	}
+	return f.Arg()
+}
+
+// NavigationOptions is a set of options. A zero field takes the default value.
+type NavigationOptions struct {
+	Info core.Arg // any
+}
+
+func (d NavigationOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Info != (core.Arg{}) {
+		f.Add(n_info, d.Info)
+	}
+	return f.Arg()
+}
+
+// NavigationPreloadState is a set of options. A zero field takes the default value.
+type NavigationPreloadState struct {
+	Enabled     bool   // boolean = false
+	HeaderValue string // ByteString
+}
+
+func (d NavigationPreloadState) arg() core.Arg {
+	var f core.Fields
+	if d.Enabled {
+		f.Add(n_enabled, core.Bool(d.Enabled))
+	}
+	if d.HeaderValue != "" {
+		f.Add(n_headerValue, core.String(d.HeaderValue))
+	}
+	return f.Arg()
+}
+
+func (d *NavigationPreloadState) decode(r core.Ref) (err error) {
+	if d.Enabled, err = read(r, n_enabled, toBool); err != nil {
+		return err
+	}
+	if d.HeaderValue, err = read(r, n_headerValue, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// NavigationReloadOptions is a set of options. A zero field takes the default value.
+type NavigationReloadOptions struct {
+	Info  core.Arg // any
+	State core.Arg // any
+}
+
+func (d NavigationReloadOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Info != (core.Arg{}) {
+		f.Add(n_info, d.Info)
+	}
+	if d.State != (core.Arg{}) {
+		f.Add(n_state, d.State)
+	}
+	return f.Arg()
+}
+
+// NavigationResult is a set of options. A zero field takes the default value.
+type NavigationResult struct {
+	Committed core.Arg // Promise<NavigationHistoryEntry>
+	Finished  core.Arg // Promise<NavigationHistoryEntry>
+}
+
+func (d NavigationResult) arg() core.Arg {
+	var f core.Fields
+	if d.Committed != (core.Arg{}) {
+		f.Add(n_committed, d.Committed)
+	}
+	if d.Finished != (core.Arg{}) {
+		f.Add(n_finished, d.Finished)
+	}
+	return f.Arg()
+}
+
+func (d *NavigationResult) decode(r core.Ref) (err error) {
+	return nil
+}
+
+// NavigationScrollBehavior is an enumeration.
+type NavigationScrollBehavior string
+
+const (
+	NavigationScrollBehaviorAfterTransition NavigationScrollBehavior = "after-transition"
+	NavigationScrollBehaviorManual          NavigationScrollBehavior = "manual"
+)
+
+// NavigationTimingType is an enumeration.
+type NavigationTimingType string
+
+const (
+	NavigationTimingTypeNavigate    NavigationTimingType = "navigate"
+	NavigationTimingTypeReload      NavigationTimingType = "reload"
+	NavigationTimingTypeBackForward NavigationTimingType = "back_forward"
+)
+
+// NavigationType is an enumeration.
+type NavigationType string
+
+const (
+	NavigationTypePush     NavigationType = "push"
+	NavigationTypeReplace  NavigationType = "replace"
+	NavigationTypeReload   NavigationType = "reload"
+	NavigationTypeTraverse NavigationType = "traverse"
+)
+
+// NavigationUpdateCurrentEntryOptions is a set of options. A zero field takes the default value.
+type NavigationUpdateCurrentEntryOptions struct {
+	State core.Arg // required any
+}
+
+func (d NavigationUpdateCurrentEntryOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_state, d.State)
+	return f.Arg()
+}
+
+// NotificationAction is a set of options. A zero field takes the default value.
+type NotificationAction struct {
+	Action   string // required DOMString
+	Title    string // required DOMString
+	Navigate string // USVString
+	Icon     string // USVString
+}
+
+func (d NotificationAction) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_action, core.String(d.Action))
+	f.Add(n_title, core.String(d.Title))
+	if d.Navigate != "" {
+		f.Add(n_navigate, core.String(d.Navigate))
+	}
+	if d.Icon != "" {
+		f.Add(n_icon, core.String(d.Icon))
+	}
+	return f.Arg()
+}
+
+func (d *NotificationAction) decode(r core.Ref) (err error) {
+	if d.Action, err = read(r, n_action, toString); err != nil {
+		return err
+	}
+	if d.Title, err = read(r, n_title, toString); err != nil {
+		return err
+	}
+	if d.Navigate, err = read(r, n_navigate, toString); err != nil {
+		return err
+	}
+	if d.Icon, err = read(r, n_icon, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// NotificationDirection is an enumeration.
+type NotificationDirection string
+
+const (
+	NotificationDirectionAuto NotificationDirection = "auto"
+	NotificationDirectionLtr  NotificationDirection = "ltr"
+	NotificationDirectionRtl  NotificationDirection = "rtl"
+)
+
+// NotificationEventInit is a set of options. A zero field takes the default value.
+type NotificationEventInit struct {
+	Bubbles      bool         // boolean = false
+	Cancelable   bool         // boolean = false
+	Composed     bool         // boolean = false
+	Notification Notification // required Notification
+	Action       string       // DOMString = ""
+}
+
+func (d NotificationEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_notification, argOf(d.Notification))
+	if d.Action != "" {
+		f.Add(n_action, core.String(d.Action))
+	}
+	return f.Arg()
+}
+
+// NotificationOptions is a set of options. A zero field takes the default value.
+type NotificationOptions struct {
+	Dir                NotificationDirection // NotificationDirection = "auto"
+	Lang               string                // DOMString = ""
+	Body               string                // DOMString = ""
+	Navigate           string                // USVString
+	Tag                string                // DOMString = ""
+	Image              string                // USVString
+	Icon               string                // USVString
+	Badge              string                // USVString
+	Timestamp          *int64                // EpochTimeStamp
+	Renotify           bool                  // boolean = false
+	Silent             *bool                 // boolean? = null
+	RequireInteraction bool                  // boolean = false
+	Data               core.Arg              // any = null
+	Actions            []NotificationAction  // sequence<NotificationAction> = []
+}
+
+func (d NotificationOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Dir != "" {
+		f.Add(n_dir, enumArg(d.Dir))
+	}
+	if d.Lang != "" {
+		f.Add(n_lang, core.String(d.Lang))
+	}
+	if d.Body != "" {
+		f.Add(n_body, core.String(d.Body))
+	}
+	if d.Navigate != "" {
+		f.Add(n_navigate, core.String(d.Navigate))
+	}
+	if d.Tag != "" {
+		f.Add(n_tag, core.String(d.Tag))
+	}
+	if d.Image != "" {
+		f.Add(n_image, core.String(d.Image))
+	}
+	if d.Icon != "" {
+		f.Add(n_icon, core.String(d.Icon))
+	}
+	if d.Badge != "" {
+		f.Add(n_badge, core.String(d.Badge))
+	}
+	if d.Timestamp != nil {
+		f.Add(n_timestamp, core.Float(float64(*d.Timestamp)))
+	}
+	if d.Renotify {
+		f.Add(n_renotify, core.Bool(d.Renotify))
+	}
+	if d.Silent != nil {
+		f.Add(n_silent, core.Bool(*d.Silent))
+	}
+	if d.RequireInteraction {
+		f.Add(n_requireInteraction, core.Bool(d.RequireInteraction))
+	}
+	if d.Data != (core.Arg{}) {
+		f.Add(n_data, d.Data)
+	}
+	if d.Actions != nil {
+		f.Add(n_actions, listArg(d.Actions, func(v NotificationAction) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+// NotificationPermission is an enumeration.
+type NotificationPermission string
+
+const (
+	NotificationPermissionDefault NotificationPermission = "default"
+	NotificationPermissionDenied  NotificationPermission = "denied"
+	NotificationPermissionGranted NotificationPermission = "granted"
+)
+
+// OfflineAudioCompletionEventInit is a set of options. A zero field takes the default value.
+type OfflineAudioCompletionEventInit struct {
+	Bubbles        bool        // boolean = false
+	Cancelable     bool        // boolean = false
+	Composed       bool        // boolean = false
+	RenderedBuffer AudioBuffer // required AudioBuffer
+}
+
+func (d OfflineAudioCompletionEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_renderedBuffer, argOf(d.RenderedBuffer))
+	return f.Arg()
+}
+
+// OfflineAudioContextOptions is a set of options. A zero field takes the default value.
+type OfflineAudioContextOptions struct {
+	NumberOfChannels *int     // unsigned long = 1
+	Length           *int     // unsigned long? = null
+	SampleRate       float64  // required float
+	RenderSizeHint   core.Arg // (AudioContextRenderSizeCategory or unsigned long) = "default"
+}
+
+func (d OfflineAudioContextOptions) arg() core.Arg {
+	var f core.Fields
+	if d.NumberOfChannels != nil {
+		f.Add(n_numberOfChannels, core.Int(*d.NumberOfChannels))
+	}
+	if d.Length != nil {
+		f.Add(n_length, core.Int(*d.Length))
+	}
+	f.Add(n_sampleRate, core.Float(d.SampleRate))
+	if d.RenderSizeHint != (core.Arg{}) {
+		f.Add(n_renderSizeHint, d.RenderSizeHint)
+	}
+	return f.Arg()
+}
+
+// OptionalEffectTiming is a set of options. A zero field takes the default value.
+type OptionalEffectTiming struct {
+	Delay          *float64          // double
+	EndDelay       *float64          // double
+	Fill           FillMode          // FillMode
+	IterationStart *float64          // double
+	Iterations     *float64          // unrestricted double
+	Duration       core.Arg          // (unrestricted double or DOMString)
+	Direction      PlaybackDirection // PlaybackDirection
+	Easing         string            // DOMString
+	PlaybackRate   *float64          // double
+}
+
+func (d OptionalEffectTiming) arg() core.Arg {
+	var f core.Fields
+	if d.Delay != nil {
+		f.Add(n_delay, core.Float(*d.Delay))
+	}
+	if d.EndDelay != nil {
+		f.Add(n_endDelay, core.Float(*d.EndDelay))
+	}
+	if d.Fill != "" {
+		f.Add(n_fill, enumArg(d.Fill))
+	}
+	if d.IterationStart != nil {
+		f.Add(n_iterationStart, core.Float(*d.IterationStart))
+	}
+	if d.Iterations != nil {
+		f.Add(n_iterations, core.Float(*d.Iterations))
+	}
+	if d.Duration != (core.Arg{}) {
+		f.Add(n_duration, d.Duration)
+	}
+	if d.Direction != "" {
+		f.Add(n_direction, enumArg(d.Direction))
+	}
+	if d.Easing != "" {
+		f.Add(n_easing, core.String(d.Easing))
+	}
+	if d.PlaybackRate != nil {
+		f.Add(n_playbackRate, core.Float(*d.PlaybackRate))
+	}
+	return f.Arg()
+}
+
+// OrientationLockType is an enumeration.
+type OrientationLockType string
+
+const (
+	OrientationLockTypeAny                OrientationLockType = "any"
+	OrientationLockTypeNatural            OrientationLockType = "natural"
+	OrientationLockTypeLandscape          OrientationLockType = "landscape"
+	OrientationLockTypePortrait           OrientationLockType = "portrait"
+	OrientationLockTypePortraitPrimary    OrientationLockType = "portrait-primary"
+	OrientationLockTypePortraitSecondary  OrientationLockType = "portrait-secondary"
+	OrientationLockTypeLandscapePrimary   OrientationLockType = "landscape-primary"
+	OrientationLockTypeLandscapeSecondary OrientationLockType = "landscape-secondary"
+)
+
+// OrientationType is an enumeration.
+type OrientationType string
+
+const (
+	OrientationTypePortraitPrimary    OrientationType = "portrait-primary"
+	OrientationTypePortraitSecondary  OrientationType = "portrait-secondary"
+	OrientationTypeLandscapePrimary   OrientationType = "landscape-primary"
+	OrientationTypeLandscapeSecondary OrientationType = "landscape-secondary"
+)
+
+// OscillatorOptions is a set of options. A zero field takes the default value.
+type OscillatorOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Type                  OscillatorType        // OscillatorType = "sine"
+	Frequency             *float64              // float = 440
+	Detune                float64               // float = 0
+	PeriodicWave          PeriodicWave          // PeriodicWave
+}
+
+func (d OscillatorOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
+	}
+	if d.Frequency != nil {
+		f.Add(n_frequency, core.Float(*d.Frequency))
+	}
+	if d.Detune != 0 {
+		f.Add(n_detune, core.Float(d.Detune))
+	}
+	if !d.PeriodicWave.IsNull() {
+		f.Add(n_periodicWave, argOf(d.PeriodicWave))
+	}
+	return f.Arg()
+}
+
+// OscillatorType is an enumeration.
+type OscillatorType string
+
+const (
+	OscillatorTypeSine     OscillatorType = "sine"
+	OscillatorTypeSquare   OscillatorType = "square"
+	OscillatorTypeSawtooth OscillatorType = "sawtooth"
+	OscillatorTypeTriangle OscillatorType = "triangle"
+	OscillatorTypeCustom   OscillatorType = "custom"
+)
+
+// OverSampleType is an enumeration.
+type OverSampleType string
+
+const (
+	OverSampleTypeNone OverSampleType = "none"
+	OverSampleType2x   OverSampleType = "2x"
+	OverSampleType4x   OverSampleType = "4x"
+)
+
+// PageRevealEventInit is a set of options. A zero field takes the default value.
+type PageRevealEventInit struct {
+	Bubbles        bool           // boolean = false
+	Cancelable     bool           // boolean = false
+	Composed       bool           // boolean = false
+	ViewTransition ViewTransition // ViewTransition? = null
+}
+
+func (d PageRevealEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.ViewTransition.IsNull() {
+		f.Add(n_viewTransition, argOf(d.ViewTransition))
+	}
+	return f.Arg()
+}
+
+// PageSwapEventInit is a set of options. A zero field takes the default value.
+type PageSwapEventInit struct {
+	Bubbles        bool                 // boolean = false
+	Cancelable     bool                 // boolean = false
+	Composed       bool                 // boolean = false
+	Activation     NavigationActivation // NavigationActivation? = null
+	ViewTransition ViewTransition       // ViewTransition? = null
+}
+
+func (d PageSwapEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.Activation.IsNull() {
+		f.Add(n_activation, argOf(d.Activation))
+	}
+	if !d.ViewTransition.IsNull() {
+		f.Add(n_viewTransition, argOf(d.ViewTransition))
+	}
+	return f.Arg()
+}
+
+// PageTransitionEventInit is a set of options. A zero field takes the default value.
+type PageTransitionEventInit struct {
+	Bubbles    bool // boolean = false
+	Cancelable bool // boolean = false
+	Composed   bool // boolean = false
+	Persisted  bool // boolean = false
+}
+
+func (d PageTransitionEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Persisted {
+		f.Add(n_persisted, core.Bool(d.Persisted))
+	}
+	return f.Arg()
+}
+
+// PannerOptions is a set of options. A zero field takes the default value.
+type PannerOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	PanningModel          PanningModelType      // PanningModelType = "equalpower"
+	DistanceModel         DistanceModelType     // DistanceModelType = "inverse"
+	PositionX             float64               // float = 0
+	PositionY             float64               // float = 0
+	PositionZ             float64               // float = 0
+	OrientationX          *float64              // float = 1
+	OrientationY          float64               // float = 0
+	OrientationZ          float64               // float = 0
+	RefDistance           *float64              // double = 1
+	MaxDistance           *float64              // double = 10000
+	RolloffFactor         *float64              // double = 1
+	ConeInnerAngle        *float64              // double = 360
+	ConeOuterAngle        *float64              // double = 360
+	ConeOuterGain         float64               // double = 0
+}
+
+func (d PannerOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.PanningModel != "" {
+		f.Add(n_panningModel, enumArg(d.PanningModel))
+	}
+	if d.DistanceModel != "" {
+		f.Add(n_distanceModel, enumArg(d.DistanceModel))
+	}
+	if d.PositionX != 0 {
+		f.Add(n_positionX, core.Float(d.PositionX))
+	}
+	if d.PositionY != 0 {
+		f.Add(n_positionY, core.Float(d.PositionY))
+	}
+	if d.PositionZ != 0 {
+		f.Add(n_positionZ, core.Float(d.PositionZ))
+	}
+	if d.OrientationX != nil {
+		f.Add(n_orientationX, core.Float(*d.OrientationX))
+	}
+	if d.OrientationY != 0 {
+		f.Add(n_orientationY, core.Float(d.OrientationY))
+	}
+	if d.OrientationZ != 0 {
+		f.Add(n_orientationZ, core.Float(d.OrientationZ))
+	}
+	if d.RefDistance != nil {
+		f.Add(n_refDistance, core.Float(*d.RefDistance))
+	}
+	if d.MaxDistance != nil {
+		f.Add(n_maxDistance, core.Float(*d.MaxDistance))
+	}
+	if d.RolloffFactor != nil {
+		f.Add(n_rolloffFactor, core.Float(*d.RolloffFactor))
+	}
+	if d.ConeInnerAngle != nil {
+		f.Add(n_coneInnerAngle, core.Float(*d.ConeInnerAngle))
+	}
+	if d.ConeOuterAngle != nil {
+		f.Add(n_coneOuterAngle, core.Float(*d.ConeOuterAngle))
+	}
+	if d.ConeOuterGain != 0 {
+		f.Add(n_coneOuterGain, core.Float(d.ConeOuterGain))
+	}
+	return f.Arg()
+}
+
+// PanningModelType is an enumeration.
+type PanningModelType string
+
+const (
+	PanningModelTypeEqualpower PanningModelType = "equalpower"
+	PanningModelTypeHRTF       PanningModelType = "HRTF"
+)
+
+// ParseHTMLUnsafeOptions is a set of options. A zero field takes the default value.
+type ParseHTMLUnsafeOptions struct {
+	Sanitizer *SanitizerConfig // (Sanitizer or SanitizerConfig or SanitizerPresets)
+}
+
+func (d ParseHTMLUnsafeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Sanitizer != nil {
+		f.Add(n_sanitizer, d.Sanitizer.arg())
+	}
+	return f.Arg()
+}
+
+// PasswordCredentialData is a set of options. A zero field takes the default value.
+type PasswordCredentialData struct {
+	ID       string // required USVString
+	Name     string // USVString
+	IconURL  string // USVString
+	Origin   string // required USVString
+	Password string // required USVString
+}
+
+func (d PasswordCredentialData) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_id, core.String(d.ID))
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	if d.IconURL != "" {
+		f.Add(n_iconURL, core.String(d.IconURL))
+	}
+	f.Add(n_origin, core.String(d.Origin))
+	f.Add(n_password, core.String(d.Password))
+	return f.Arg()
+}
+
+// PerformanceMarkOptions is a set of options. A zero field takes the default value.
+type PerformanceMarkOptions struct {
+	Detail    core.Arg // any
+	StartTime *float64 // DOMHighResTimeStamp
+}
+
+func (d PerformanceMarkOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Detail != (core.Arg{}) {
+		f.Add(n_detail, d.Detail)
+	}
+	if d.StartTime != nil {
+		f.Add(n_startTime, core.Float(*d.StartTime))
+	}
+	return f.Arg()
+}
+
+// PerformanceMeasureOptions is a set of options. A zero field takes the default value.
+type PerformanceMeasureOptions struct {
+	Detail   core.Arg // any
+	Start    core.Arg // (DOMString or DOMHighResTimeStamp)
+	Duration *float64 // DOMHighResTimeStamp
+	End      core.Arg // (DOMString or DOMHighResTimeStamp)
+}
+
+func (d PerformanceMeasureOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Detail != (core.Arg{}) {
+		f.Add(n_detail, d.Detail)
+	}
+	if d.Start != (core.Arg{}) {
+		f.Add(n_start, d.Start)
+	}
+	if d.Duration != nil {
+		f.Add(n_duration, core.Float(*d.Duration))
+	}
+	if d.End != (core.Arg{}) {
+		f.Add(n_end, d.End)
+	}
+	return f.Arg()
+}
+
+// PerformanceObserverCallbackOptions is a set of options. A zero field takes the default value.
+type PerformanceObserverCallbackOptions struct {
+	DroppedEntriesCount *int64 // unsigned long long
+}
+
+func (d PerformanceObserverCallbackOptions) arg() core.Arg {
+	var f core.Fields
+	if d.DroppedEntriesCount != nil {
+		f.Add(n_droppedEntriesCount, core.Float(float64(*d.DroppedEntriesCount)))
+	}
+	return f.Arg()
+}
+
+func (d *PerformanceObserverCallbackOptions) decode(r core.Ref) (err error) {
+	if d.DroppedEntriesCount, err = readPointer(r, n_droppedEntriesCount, toNumber[int64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PerformanceObserverInit is a set of options. A zero field takes the default value.
+type PerformanceObserverInit struct {
+	EntryTypes        []string // sequence<DOMString>
+	Type              string   // DOMString
+	Buffered          *bool    // boolean
+	DurationThreshold *float64 // DOMHighResTimeStamp
+}
+
+func (d PerformanceObserverInit) arg() core.Arg {
+	var f core.Fields
+	if d.EntryTypes != nil {
+		f.Add(n_entryTypes, listArg(d.EntryTypes, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Type != "" {
+		f.Add(n_type, core.String(d.Type))
+	}
+	if d.Buffered != nil {
+		f.Add(n_buffered, core.Bool(*d.Buffered))
+	}
+	if d.DurationThreshold != nil {
+		f.Add(n_durationThreshold, core.Float(*d.DurationThreshold))
+	}
+	return f.Arg()
+}
+
+// PeriodicWaveConstraints is a set of options. A zero field takes the default value.
+type PeriodicWaveConstraints struct {
+	DisableNormalization bool // boolean = false
+}
+
+func (d PeriodicWaveConstraints) arg() core.Arg {
+	var f core.Fields
+	if d.DisableNormalization {
+		f.Add(n_disableNormalization, core.Bool(d.DisableNormalization))
+	}
+	return f.Arg()
+}
+
+// PeriodicWaveOptions is a set of options. A zero field takes the default value.
+type PeriodicWaveOptions struct {
+	DisableNormalization bool      // boolean = false
+	Real                 []float64 // sequence<float>
+	Imag                 []float64 // sequence<float>
+}
+
+func (d PeriodicWaveOptions) arg() core.Arg {
+	var f core.Fields
+	if d.DisableNormalization {
+		f.Add(n_disableNormalization, core.Bool(d.DisableNormalization))
+	}
+	if d.Real != nil {
+		f.Add(n_real, listArg(d.Real, func(v float64) core.Arg { return core.Float(v) }))
+	}
+	if d.Imag != nil {
+		f.Add(n_imag, listArg(d.Imag, func(v float64) core.Arg { return core.Float(v) }))
+	}
+	return f.Arg()
+}
+
+// PermissionState is an enumeration.
+type PermissionState string
+
+const (
+	PermissionStateGranted PermissionState = "granted"
+	PermissionStateDenied  PermissionState = "denied"
+	PermissionStatePrompt  PermissionState = "prompt"
+)
+
+// PictureInPictureEventInit is a set of options. A zero field takes the default value.
+type PictureInPictureEventInit struct {
+	Bubbles                bool                   // boolean = false
+	Cancelable             bool                   // boolean = false
+	Composed               bool                   // boolean = false
+	PictureInPictureWindow PictureInPictureWindow // required PictureInPictureWindow
+}
+
+func (d PictureInPictureEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_pictureInPictureWindow, argOf(d.PictureInPictureWindow))
+	return f.Arg()
+}
+
+// PlaneLayout is a set of options. A zero field takes the default value.
+type PlaneLayout struct {
+	Offset int // required unsigned long
+	Stride int // required unsigned long
+}
+
+func (d PlaneLayout) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_offset, core.Int(d.Offset))
+	f.Add(n_stride, core.Int(d.Stride))
+	return f.Arg()
+}
+
+func (d *PlaneLayout) decode(r core.Ref) (err error) {
+	if d.Offset, err = read(r, n_offset, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Stride, err = read(r, n_stride, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PlaybackDirection is an enumeration.
+type PlaybackDirection string
+
+const (
+	PlaybackDirectionNormal           PlaybackDirection = "normal"
+	PlaybackDirectionReverse          PlaybackDirection = "reverse"
+	PlaybackDirectionAlternate        PlaybackDirection = "alternate"
+	PlaybackDirectionAlternateReverse PlaybackDirection = "alternate-reverse"
+)
 
 // PointerEventInit is a set of options. A zero field takes the default value.
 type PointerEventInit struct {
@@ -1160,6 +9351,8 @@ type PointerEventInit struct {
 	Button             int            // short = 0
 	Buttons            int            // unsigned short = 0
 	RelatedTarget      AnyEventTarget // EventTarget? = null
+	MovementX          float64        // double = 0
+	MovementY          float64        // double = 0
 	PointerID          int            // long = 0
 	Width              *float64       // double = 1
 	Height             *float64       // double = 1
@@ -1260,6 +9453,12 @@ func (d PointerEventInit) arg() core.Arg {
 	if d.RelatedTarget != nil {
 		f.Add(n_relatedTarget, argOf(d.RelatedTarget))
 	}
+	if d.MovementX != 0 {
+		f.Add(n_movementX, core.Float(d.MovementX))
+	}
+	if d.MovementY != 0 {
+		f.Add(n_movementY, core.Float(d.MovementY))
+	}
 	if d.PointerID != 0 {
 		f.Add(n_pointerId, core.Int(d.PointerID))
 	}
@@ -1308,38 +9507,3684 @@ func (d PointerEventInit) arg() core.Arg {
 	return f.Arg()
 }
 
-// MouseEventInit is a set of options. A zero field takes the default value.
-type MouseEventInit struct {
-	Bubbles            bool           // boolean = false
-	Cancelable         bool           // boolean = false
-	Composed           bool           // boolean = false
-	View               Window         // Window? = null
-	Detail             int            // long = 0
-	Which              int            // unsigned long = 0
-	CtrlKey            bool           // boolean = false
-	ShiftKey           bool           // boolean = false
-	AltKey             bool           // boolean = false
-	MetaKey            bool           // boolean = false
-	ModifierAltGraph   bool           // boolean = false
-	ModifierCapsLock   bool           // boolean = false
-	ModifierFn         bool           // boolean = false
-	ModifierFnLock     bool           // boolean = false
-	ModifierHyper      bool           // boolean = false
-	ModifierNumLock    bool           // boolean = false
-	ModifierScrollLock bool           // boolean = false
-	ModifierSuper      bool           // boolean = false
-	ModifierSymbol     bool           // boolean = false
-	ModifierSymbolLock bool           // boolean = false
-	ScreenX            int            // long = 0
-	ScreenY            int            // long = 0
-	ClientX            int            // long = 0
-	ClientY            int            // long = 0
-	Button             int            // short = 0
-	Buttons            int            // unsigned short = 0
-	RelatedTarget      AnyEventTarget // EventTarget? = null
+// PointerLockOptions is a set of options. A zero field takes the default value.
+type PointerLockOptions struct {
+	UnadjustedMovement bool // boolean = false
 }
 
-func (d MouseEventInit) arg() core.Arg {
+func (d PointerLockOptions) arg() core.Arg {
+	var f core.Fields
+	if d.UnadjustedMovement {
+		f.Add(n_unadjustedMovement, core.Bool(d.UnadjustedMovement))
+	}
+	return f.Arg()
+}
+
+// PopStateEventInit is a set of options. A zero field takes the default value.
+type PopStateEventInit struct {
+	Bubbles               bool     // boolean = false
+	Cancelable            bool     // boolean = false
+	Composed              bool     // boolean = false
+	State                 core.Arg // any = null
+	HasUAVisualTransition bool     // boolean = false
+}
+
+func (d PopStateEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.State != (core.Arg{}) {
+		f.Add(n_state, d.State)
+	}
+	if d.HasUAVisualTransition {
+		f.Add(n_hasUAVisualTransition, core.Bool(d.HasUAVisualTransition))
+	}
+	return f.Arg()
+}
+
+// PositionAlignSetting is an enumeration.
+type PositionAlignSetting string
+
+const (
+	PositionAlignSettingLineLeft  PositionAlignSetting = "line-left"
+	PositionAlignSettingCenter    PositionAlignSetting = "center"
+	PositionAlignSettingLineRight PositionAlignSetting = "line-right"
+	PositionAlignSettingAuto      PositionAlignSetting = "auto"
+)
+
+// PositionOptions is a set of options. A zero field takes the default value.
+type PositionOptions struct {
+	EnableHighAccuracy bool // boolean = false
+	Timeout            *int // unsigned long = 0xFFFFFFFF
+	MaximumAge         int  // unsigned long = 0
+}
+
+func (d PositionOptions) arg() core.Arg {
+	var f core.Fields
+	if d.EnableHighAccuracy {
+		f.Add(n_enableHighAccuracy, core.Bool(d.EnableHighAccuracy))
+	}
+	if d.Timeout != nil {
+		f.Add(n_timeout, core.Int(*d.Timeout))
+	}
+	if d.MaximumAge != 0 {
+		f.Add(n_maximumAge, core.Int(d.MaximumAge))
+	}
+	return f.Arg()
+}
+
+// PredefinedColorSpace is an enumeration.
+type PredefinedColorSpace string
+
+const (
+	PredefinedColorSpaceSrgb            PredefinedColorSpace = "srgb"
+	PredefinedColorSpaceSrgbLinear      PredefinedColorSpace = "srgb-linear"
+	PredefinedColorSpaceDisplayP3       PredefinedColorSpace = "display-p3"
+	PredefinedColorSpaceDisplayP3Linear PredefinedColorSpace = "display-p3-linear"
+)
+
+// PresentationStyle is an enumeration.
+type PresentationStyle string
+
+const (
+	PresentationStyleUnspecified PresentationStyle = "unspecified"
+	PresentationStyleInline      PresentationStyle = "inline"
+	PresentationStyleAttachment  PresentationStyle = "attachment"
+)
+
+// ProgressEventInit is a set of options. A zero field takes the default value.
+type ProgressEventInit struct {
+	Bubbles          bool    // boolean = false
+	Cancelable       bool    // boolean = false
+	Composed         bool    // boolean = false
+	LengthComputable bool    // boolean = false
+	Loaded           float64 // double = 0
+	Total            float64 // double = 0
+}
+
+func (d ProgressEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.LengthComputable {
+		f.Add(n_lengthComputable, core.Bool(d.LengthComputable))
+	}
+	if d.Loaded != 0 {
+		f.Add(n_loaded, core.Float(d.Loaded))
+	}
+	if d.Total != 0 {
+		f.Add(n_total, core.Float(d.Total))
+	}
+	return f.Arg()
+}
+
+// PromiseRejectionEventInit is a set of options. A zero field takes the default value.
+type PromiseRejectionEventInit struct {
+	Bubbles    bool     // boolean = false
+	Cancelable bool     // boolean = false
+	Composed   bool     // boolean = false
+	Promise    core.Arg // required object
+	Reason     core.Arg // any
+}
+
+func (d PromiseRejectionEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_promise, d.Promise)
+	if d.Reason != (core.Arg{}) {
+		f.Add(n_reason, d.Reason)
+	}
+	return f.Arg()
+}
+
+// PropertyDefinition is a set of options. A zero field takes the default value.
+type PropertyDefinition struct {
+	Name         string // required DOMString
+	Syntax       string // DOMString = "*"
+	Inherits     *bool  // boolean = true
+	InitialValue string // DOMString
+}
+
+func (d PropertyDefinition) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	if d.Syntax != "" {
+		f.Add(n_syntax, core.String(d.Syntax))
+	}
+	if d.Inherits != nil {
+		f.Add(n_inherits, core.Bool(*d.Inherits))
+	}
+	if d.InitialValue != "" {
+		f.Add(n_initialValue, core.String(d.InitialValue))
+	}
+	return f.Arg()
+}
+
+// PublicKeyCredentialCreationOptions is a set of options. A zero field takes the default value.
+type PublicKeyCredentialCreationOptions struct {
+	Rp                     PublicKeyCredentialRpEntity           // required PublicKeyCredentialRpEntity
+	User                   PublicKeyCredentialUserEntity         // required PublicKeyCredentialUserEntity
+	Challenge              []byte                                // required BufferSource
+	PubKeyCredParams       []PublicKeyCredentialParameters       // required sequence<PublicKeyCredentialParameters>
+	Timeout                *int                                  // unsigned long
+	ExcludeCredentials     []PublicKeyCredentialDescriptor       // sequence<PublicKeyCredentialDescriptor> = []
+	AuthenticatorSelection *AuthenticatorSelectionCriteria       // AuthenticatorSelectionCriteria
+	Hints                  []string                              // sequence<DOMString> = []
+	Attestation            string                                // DOMString = "none"
+	AttestationFormats     []string                              // sequence<DOMString> = []
+	Extensions             *AuthenticationExtensionsClientInputs // AuthenticationExtensionsClientInputs
+}
+
+func (d PublicKeyCredentialCreationOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_rp, d.Rp.arg())
+	f.Add(n_user, d.User.arg())
+	f.Add(n_challenge, core.Bytes(d.Challenge))
+	f.Add(n_pubKeyCredParams, listArg(d.PubKeyCredParams, func(v PublicKeyCredentialParameters) core.Arg { return v.arg() }))
+	if d.Timeout != nil {
+		f.Add(n_timeout, core.Int(*d.Timeout))
+	}
+	if d.ExcludeCredentials != nil {
+		f.Add(n_excludeCredentials, listArg(d.ExcludeCredentials, func(v PublicKeyCredentialDescriptor) core.Arg { return v.arg() }))
+	}
+	if d.AuthenticatorSelection != nil {
+		f.Add(n_authenticatorSelection, d.AuthenticatorSelection.arg())
+	}
+	if d.Hints != nil {
+		f.Add(n_hints, listArg(d.Hints, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Attestation != "" {
+		f.Add(n_attestation, core.String(d.Attestation))
+	}
+	if d.AttestationFormats != nil {
+		f.Add(n_attestationFormats, listArg(d.AttestationFormats, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Extensions != nil {
+		f.Add(n_extensions, d.Extensions.arg())
+	}
+	return f.Arg()
+}
+
+func (d *PublicKeyCredentialCreationOptions) decode(r core.Ref) (err error) {
+	if d.Rp, err = read(r, n_rp, toDict[PublicKeyCredentialRpEntity]); err != nil {
+		return err
+	}
+	if d.User, err = read(r, n_user, toDict[PublicKeyCredentialUserEntity]); err != nil {
+		return err
+	}
+	if d.Challenge, err = read(r, n_challenge, toBytes); err != nil {
+		return err
+	}
+	if d.PubKeyCredParams, err = read(r, n_pubKeyCredParams, func(r core.Ref) ([]PublicKeyCredentialParameters, error) {
+		return list(r, nil, toDict[PublicKeyCredentialParameters])
+	}); err != nil {
+		return err
+	}
+	if d.Timeout, err = readPointer(r, n_timeout, toNumber[int]); err != nil {
+		return err
+	}
+	if d.ExcludeCredentials, err = read(r, n_excludeCredentials, func(r core.Ref) ([]PublicKeyCredentialDescriptor, error) {
+		return list(r, nil, toDict[PublicKeyCredentialDescriptor])
+	}); err != nil {
+		return err
+	}
+	if d.AuthenticatorSelection, err = readPointer(r, n_authenticatorSelection, toDict[AuthenticatorSelectionCriteria]); err != nil {
+		return err
+	}
+	if d.Hints, err = read(r, n_hints, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	if d.Attestation, err = read(r, n_attestation, toString); err != nil {
+		return err
+	}
+	if d.AttestationFormats, err = read(r, n_attestationFormats, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	if d.Extensions, err = readPointer(r, n_extensions, toDict[AuthenticationExtensionsClientInputs]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PublicKeyCredentialCreationOptionsJSON is a set of options. A zero field takes the default value.
+type PublicKeyCredentialCreationOptionsJSON struct {
+	Rp                     PublicKeyCredentialRpEntity               // required PublicKeyCredentialRpEntity
+	User                   PublicKeyCredentialUserEntityJSON         // required PublicKeyCredentialUserEntityJSON
+	Challenge              string                                    // required Base64URLString
+	PubKeyCredParams       []PublicKeyCredentialParameters           // required sequence<PublicKeyCredentialParameters>
+	Timeout                *int                                      // unsigned long
+	ExcludeCredentials     []PublicKeyCredentialDescriptorJSON       // sequence<PublicKeyCredentialDescriptorJSON> = []
+	AuthenticatorSelection *AuthenticatorSelectionCriteria           // AuthenticatorSelectionCriteria
+	Hints                  []string                                  // sequence<DOMString> = []
+	Attestation            string                                    // DOMString = "none"
+	AttestationFormats     []string                                  // sequence<DOMString> = []
+	Extensions             *AuthenticationExtensionsClientInputsJSON // AuthenticationExtensionsClientInputsJSON
+}
+
+func (d PublicKeyCredentialCreationOptionsJSON) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_rp, d.Rp.arg())
+	f.Add(n_user, d.User.arg())
+	f.Add(n_challenge, core.String(d.Challenge))
+	f.Add(n_pubKeyCredParams, listArg(d.PubKeyCredParams, func(v PublicKeyCredentialParameters) core.Arg { return v.arg() }))
+	if d.Timeout != nil {
+		f.Add(n_timeout, core.Int(*d.Timeout))
+	}
+	if d.ExcludeCredentials != nil {
+		f.Add(n_excludeCredentials, listArg(d.ExcludeCredentials, func(v PublicKeyCredentialDescriptorJSON) core.Arg { return v.arg() }))
+	}
+	if d.AuthenticatorSelection != nil {
+		f.Add(n_authenticatorSelection, d.AuthenticatorSelection.arg())
+	}
+	if d.Hints != nil {
+		f.Add(n_hints, listArg(d.Hints, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Attestation != "" {
+		f.Add(n_attestation, core.String(d.Attestation))
+	}
+	if d.AttestationFormats != nil {
+		f.Add(n_attestationFormats, listArg(d.AttestationFormats, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Extensions != nil {
+		f.Add(n_extensions, d.Extensions.arg())
+	}
+	return f.Arg()
+}
+
+// PublicKeyCredentialDescriptor is a set of options. A zero field takes the default value.
+type PublicKeyCredentialDescriptor struct {
+	Type       string   // required DOMString
+	ID         []byte   // required BufferSource
+	Transports []string // sequence<DOMString>
+}
+
+func (d PublicKeyCredentialDescriptor) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_type, core.String(d.Type))
+	f.Add(n_id, core.Bytes(d.ID))
+	if d.Transports != nil {
+		f.Add(n_transports, listArg(d.Transports, func(v string) core.Arg { return core.String(v) }))
+	}
+	return f.Arg()
+}
+
+func (d *PublicKeyCredentialDescriptor) decode(r core.Ref) (err error) {
+	if d.Type, err = read(r, n_type, toString); err != nil {
+		return err
+	}
+	if d.ID, err = read(r, n_id, toBytes); err != nil {
+		return err
+	}
+	if d.Transports, err = read(r, n_transports, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PublicKeyCredentialDescriptorJSON is a set of options. A zero field takes the default value.
+type PublicKeyCredentialDescriptorJSON struct {
+	Type       string   // required DOMString
+	ID         string   // required Base64URLString
+	Transports []string // sequence<DOMString>
+}
+
+func (d PublicKeyCredentialDescriptorJSON) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_type, core.String(d.Type))
+	f.Add(n_id, core.String(d.ID))
+	if d.Transports != nil {
+		f.Add(n_transports, listArg(d.Transports, func(v string) core.Arg { return core.String(v) }))
+	}
+	return f.Arg()
+}
+
+// PublicKeyCredentialParameters is a set of options. A zero field takes the default value.
+type PublicKeyCredentialParameters struct {
+	Type string // required DOMString
+	Alg  int    // required COSEAlgorithmIdentifier
+}
+
+func (d PublicKeyCredentialParameters) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_type, core.String(d.Type))
+	f.Add(n_alg, core.Int(d.Alg))
+	return f.Arg()
+}
+
+func (d *PublicKeyCredentialParameters) decode(r core.Ref) (err error) {
+	if d.Type, err = read(r, n_type, toString); err != nil {
+		return err
+	}
+	if d.Alg, err = read(r, n_alg, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PublicKeyCredentialRequestOptions is a set of options. A zero field takes the default value.
+type PublicKeyCredentialRequestOptions struct {
+	Challenge        []byte                                // required BufferSource
+	Timeout          *int                                  // unsigned long
+	RpID             string                                // DOMString
+	AllowCredentials []PublicKeyCredentialDescriptor       // sequence<PublicKeyCredentialDescriptor> = []
+	UserVerification string                                // DOMString = "preferred"
+	Hints            []string                              // sequence<DOMString> = []
+	Extensions       *AuthenticationExtensionsClientInputs // AuthenticationExtensionsClientInputs
+}
+
+func (d PublicKeyCredentialRequestOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_challenge, core.Bytes(d.Challenge))
+	if d.Timeout != nil {
+		f.Add(n_timeout, core.Int(*d.Timeout))
+	}
+	if d.RpID != "" {
+		f.Add(n_rpId, core.String(d.RpID))
+	}
+	if d.AllowCredentials != nil {
+		f.Add(n_allowCredentials, listArg(d.AllowCredentials, func(v PublicKeyCredentialDescriptor) core.Arg { return v.arg() }))
+	}
+	if d.UserVerification != "" {
+		f.Add(n_userVerification, core.String(d.UserVerification))
+	}
+	if d.Hints != nil {
+		f.Add(n_hints, listArg(d.Hints, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Extensions != nil {
+		f.Add(n_extensions, d.Extensions.arg())
+	}
+	return f.Arg()
+}
+
+func (d *PublicKeyCredentialRequestOptions) decode(r core.Ref) (err error) {
+	if d.Challenge, err = read(r, n_challenge, toBytes); err != nil {
+		return err
+	}
+	if d.Timeout, err = readPointer(r, n_timeout, toNumber[int]); err != nil {
+		return err
+	}
+	if d.RpID, err = read(r, n_rpId, toString); err != nil {
+		return err
+	}
+	if d.AllowCredentials, err = read(r, n_allowCredentials, func(r core.Ref) ([]PublicKeyCredentialDescriptor, error) {
+		return list(r, nil, toDict[PublicKeyCredentialDescriptor])
+	}); err != nil {
+		return err
+	}
+	if d.UserVerification, err = read(r, n_userVerification, toString); err != nil {
+		return err
+	}
+	if d.Hints, err = read(r, n_hints, func(r core.Ref) ([]string, error) { return list(r, nil, toString) }); err != nil {
+		return err
+	}
+	if d.Extensions, err = readPointer(r, n_extensions, toDict[AuthenticationExtensionsClientInputs]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PublicKeyCredentialRequestOptionsJSON is a set of options. A zero field takes the default value.
+type PublicKeyCredentialRequestOptionsJSON struct {
+	Challenge        string                                    // required Base64URLString
+	Timeout          *int                                      // unsigned long
+	RpID             string                                    // DOMString
+	AllowCredentials []PublicKeyCredentialDescriptorJSON       // sequence<PublicKeyCredentialDescriptorJSON> = []
+	UserVerification string                                    // DOMString = "preferred"
+	Hints            []string                                  // sequence<DOMString> = []
+	Extensions       *AuthenticationExtensionsClientInputsJSON // AuthenticationExtensionsClientInputsJSON
+}
+
+func (d PublicKeyCredentialRequestOptionsJSON) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_challenge, core.String(d.Challenge))
+	if d.Timeout != nil {
+		f.Add(n_timeout, core.Int(*d.Timeout))
+	}
+	if d.RpID != "" {
+		f.Add(n_rpId, core.String(d.RpID))
+	}
+	if d.AllowCredentials != nil {
+		f.Add(n_allowCredentials, listArg(d.AllowCredentials, func(v PublicKeyCredentialDescriptorJSON) core.Arg { return v.arg() }))
+	}
+	if d.UserVerification != "" {
+		f.Add(n_userVerification, core.String(d.UserVerification))
+	}
+	if d.Hints != nil {
+		f.Add(n_hints, listArg(d.Hints, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Extensions != nil {
+		f.Add(n_extensions, d.Extensions.arg())
+	}
+	return f.Arg()
+}
+
+// PublicKeyCredentialRpEntity is a set of options. A zero field takes the default value.
+type PublicKeyCredentialRpEntity struct {
+	Name string // required DOMString
+	ID   string // DOMString
+}
+
+func (d PublicKeyCredentialRpEntity) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	if d.ID != "" {
+		f.Add(n_id, core.String(d.ID))
+	}
+	return f.Arg()
+}
+
+func (d *PublicKeyCredentialRpEntity) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.ID, err = read(r, n_id, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PublicKeyCredentialUserEntity is a set of options. A zero field takes the default value.
+type PublicKeyCredentialUserEntity struct {
+	Name        string // required DOMString
+	ID          []byte // required BufferSource
+	DisplayName string // required DOMString
+}
+
+func (d PublicKeyCredentialUserEntity) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	f.Add(n_id, core.Bytes(d.ID))
+	f.Add(n_displayName, core.String(d.DisplayName))
+	return f.Arg()
+}
+
+func (d *PublicKeyCredentialUserEntity) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.ID, err = read(r, n_id, toBytes); err != nil {
+		return err
+	}
+	if d.DisplayName, err = read(r, n_displayName, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PublicKeyCredentialUserEntityJSON is a set of options. A zero field takes the default value.
+type PublicKeyCredentialUserEntityJSON struct {
+	ID          string // required Base64URLString
+	Name        string // required DOMString
+	DisplayName string // required DOMString
+}
+
+func (d PublicKeyCredentialUserEntityJSON) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_id, core.String(d.ID))
+	f.Add(n_name, core.String(d.Name))
+	f.Add(n_displayName, core.String(d.DisplayName))
+	return f.Arg()
+}
+
+// PushEncryptionKeyName is an enumeration.
+type PushEncryptionKeyName string
+
+const (
+	PushEncryptionKeyNameP256dh PushEncryptionKeyName = "p256dh"
+	PushEncryptionKeyNameAuth   PushEncryptionKeyName = "auth"
+)
+
+// PushEventInit is a set of options. A zero field takes the default value.
+type PushEventInit struct {
+	Bubbles      bool         // boolean = false
+	Cancelable   bool         // boolean = false
+	Composed     bool         // boolean = false
+	Data         core.Arg     // PushMessageDataInit? = null
+	Notification Notification // Notification? = null
+}
+
+func (d PushEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Data != (core.Arg{}) {
+		f.Add(n_data, d.Data)
+	}
+	if !d.Notification.IsNull() {
+		f.Add(n_notification, argOf(d.Notification))
+	}
+	return f.Arg()
+}
+
+// PushSubscriptionChangeEventInit is a set of options. A zero field takes the default value.
+type PushSubscriptionChangeEventInit struct {
+	Bubbles         bool             // boolean = false
+	Cancelable      bool             // boolean = false
+	Composed        bool             // boolean = false
+	NewSubscription PushSubscription // PushSubscription? = null
+	OldSubscription PushSubscription // PushSubscription? = null
+}
+
+func (d PushSubscriptionChangeEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.NewSubscription.IsNull() {
+		f.Add(n_newSubscription, argOf(d.NewSubscription))
+	}
+	if !d.OldSubscription.IsNull() {
+		f.Add(n_oldSubscription, argOf(d.OldSubscription))
+	}
+	return f.Arg()
+}
+
+// PushSubscriptionJSON is a set of options. A zero field takes the default value.
+type PushSubscriptionJSON struct {
+	Endpoint       string                // USVString
+	ExpirationTime *int64                // EpochTimeStamp? = null
+	Keys           *PushSubscriptionKeys // PushSubscriptionKeys
+}
+
+func (d PushSubscriptionJSON) arg() core.Arg {
+	var f core.Fields
+	if d.Endpoint != "" {
+		f.Add(n_endpoint, core.String(d.Endpoint))
+	}
+	if d.ExpirationTime != nil {
+		f.Add(n_expirationTime, core.Float(float64(*d.ExpirationTime)))
+	}
+	if d.Keys != nil {
+		f.Add(n_keys, d.Keys.arg())
+	}
+	return f.Arg()
+}
+
+func (d *PushSubscriptionJSON) decode(r core.Ref) (err error) {
+	if d.Endpoint, err = read(r, n_endpoint, toString); err != nil {
+		return err
+	}
+	if d.ExpirationTime, err = readPointer(r, n_expirationTime, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.Keys, err = readPointer(r, n_keys, toDict[PushSubscriptionKeys]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PushSubscriptionKeys is a set of options. A zero field takes the default value.
+type PushSubscriptionKeys struct {
+	P256dh string // USVString
+	Auth   string // USVString
+}
+
+func (d PushSubscriptionKeys) arg() core.Arg {
+	var f core.Fields
+	if d.P256dh != "" {
+		f.Add(n_p256dh, core.String(d.P256dh))
+	}
+	if d.Auth != "" {
+		f.Add(n_auth, core.String(d.Auth))
+	}
+	return f.Arg()
+}
+
+func (d *PushSubscriptionKeys) decode(r core.Ref) (err error) {
+	if d.P256dh, err = read(r, n_p256dh, toString); err != nil {
+		return err
+	}
+	if d.Auth, err = read(r, n_auth, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// PushSubscriptionOptionsInit is a set of options. A zero field takes the default value.
+type PushSubscriptionOptionsInit struct {
+	UserVisibleOnly      bool     // boolean = false
+	ApplicationServerKey core.Arg // (BufferSource or DOMString)? = null
+}
+
+func (d PushSubscriptionOptionsInit) arg() core.Arg {
+	var f core.Fields
+	if d.UserVisibleOnly {
+		f.Add(n_userVisibleOnly, core.Bool(d.UserVisibleOnly))
+	}
+	if d.ApplicationServerKey != (core.Arg{}) {
+		f.Add(n_applicationServerKey, d.ApplicationServerKey)
+	}
+	return f.Arg()
+}
+
+// QueuingStrategy is a set of options. A zero field takes the default value.
+type QueuingStrategy struct {
+	HighWaterMark *float64                     // unrestricted double
+	Size          func(chunk core.Ref) float64 // QueuingStrategySize
+}
+
+func (d QueuingStrategy) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	if d.HighWaterMark != nil {
+		f.Add(n_highWaterMark, core.Float(*d.HighWaterMark))
+	}
+	if d.Size != nil {
+		f.Add(n_size, fn.arg(d.Size == nil, func(a []core.Ref) core.Arg {
+			return core.Float(d.Size(argAt(a, 0, toRef)))
+		}))
+	}
+	return f.Arg()
+}
+
+// QueuingStrategyInit is a set of options. A zero field takes the default value.
+type QueuingStrategyInit struct {
+	HighWaterMark float64 // required unrestricted double
+}
+
+func (d QueuingStrategyInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_highWaterMark, core.Float(d.HighWaterMark))
+	return f.Arg()
+}
+
+// RTCAnswerOptions is a set of options. A zero field takes the default value.
+type RTCAnswerOptions struct {
+}
+
+func (d RTCAnswerOptions) arg() core.Arg {
+	var f core.Fields
+	return f.Arg()
+}
+
+// RTCBundlePolicy is an enumeration.
+type RTCBundlePolicy string
+
+const (
+	RTCBundlePolicyBalanced  RTCBundlePolicy = "balanced"
+	RTCBundlePolicyMaxCompat RTCBundlePolicy = "max-compat"
+	RTCBundlePolicyMaxBundle RTCBundlePolicy = "max-bundle"
+)
+
+// RTCConfiguration is a set of options. A zero field takes the default value.
+type RTCConfiguration struct {
+	IceServers           []RTCIceServer        // sequence<RTCIceServer> = []
+	IceTransportPolicy   RTCIceTransportPolicy // RTCIceTransportPolicy = "all"
+	BundlePolicy         RTCBundlePolicy       // RTCBundlePolicy = "balanced"
+	RtcpMuxPolicy        RTCRtcpMuxPolicy      // RTCRtcpMuxPolicy = "require"
+	Certificates         []RTCCertificate      // sequence<RTCCertificate> = []
+	IceCandidatePoolSize int                   // octet = 0
+}
+
+func (d RTCConfiguration) arg() core.Arg {
+	var f core.Fields
+	if d.IceServers != nil {
+		f.Add(n_iceServers, listArg(d.IceServers, func(v RTCIceServer) core.Arg { return v.arg() }))
+	}
+	if d.IceTransportPolicy != "" {
+		f.Add(n_iceTransportPolicy, enumArg(d.IceTransportPolicy))
+	}
+	if d.BundlePolicy != "" {
+		f.Add(n_bundlePolicy, enumArg(d.BundlePolicy))
+	}
+	if d.RtcpMuxPolicy != "" {
+		f.Add(n_rtcpMuxPolicy, enumArg(d.RtcpMuxPolicy))
+	}
+	if d.Certificates != nil {
+		f.Add(n_certificates, listArg(d.Certificates, func(v RTCCertificate) core.Arg { return argOf(v) }))
+	}
+	if d.IceCandidatePoolSize != 0 {
+		f.Add(n_iceCandidatePoolSize, core.Int(d.IceCandidatePoolSize))
+	}
+	return f.Arg()
+}
+
+func (d *RTCConfiguration) decode(r core.Ref) (err error) {
+	if d.IceServers, err = read(r, n_iceServers, func(r core.Ref) ([]RTCIceServer, error) { return list(r, nil, toDict[RTCIceServer]) }); err != nil {
+		return err
+	}
+	if d.IceTransportPolicy, err = read(r, n_iceTransportPolicy, toEnum[RTCIceTransportPolicy]); err != nil {
+		return err
+	}
+	if d.BundlePolicy, err = read(r, n_bundlePolicy, toEnum[RTCBundlePolicy]); err != nil {
+		return err
+	}
+	if d.RtcpMuxPolicy, err = read(r, n_rtcpMuxPolicy, toEnum[RTCRtcpMuxPolicy]); err != nil {
+		return err
+	}
+	if d.Certificates, err = read(r, n_certificates, func(r core.Ref) ([]RTCCertificate, error) { return list(r, nil, to[RTCCertificate]) }); err != nil {
+		return err
+	}
+	if d.IceCandidatePoolSize, err = read(r, n_iceCandidatePoolSize, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCDTMFToneChangeEventInit is a set of options. A zero field takes the default value.
+type RTCDTMFToneChangeEventInit struct {
+	Bubbles    bool   // boolean = false
+	Cancelable bool   // boolean = false
+	Composed   bool   // boolean = false
+	Tone       string // DOMString = ""
+}
+
+func (d RTCDTMFToneChangeEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Tone != "" {
+		f.Add(n_tone, core.String(d.Tone))
+	}
+	return f.Arg()
+}
+
+// RTCDataChannelEventInit is a set of options. A zero field takes the default value.
+type RTCDataChannelEventInit struct {
+	Bubbles    bool           // boolean = false
+	Cancelable bool           // boolean = false
+	Composed   bool           // boolean = false
+	Channel    RTCDataChannel // required RTCDataChannel
+}
+
+func (d RTCDataChannelEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_channel, argOf(d.Channel))
+	return f.Arg()
+}
+
+// RTCDataChannelInit is a set of options. A zero field takes the default value.
+type RTCDataChannelInit struct {
+	Ordered           *bool  // boolean = true
+	MaxPacketLifeTime *int   // unsigned short
+	MaxRetransmits    *int   // unsigned short
+	Protocol          string // USVString = ""
+	Negotiated        bool   // boolean = false
+	ID                *int   // unsigned short
+}
+
+func (d RTCDataChannelInit) arg() core.Arg {
+	var f core.Fields
+	if d.Ordered != nil {
+		f.Add(n_ordered, core.Bool(*d.Ordered))
+	}
+	if d.MaxPacketLifeTime != nil {
+		f.Add(n_maxPacketLifeTime, core.Int(*d.MaxPacketLifeTime))
+	}
+	if d.MaxRetransmits != nil {
+		f.Add(n_maxRetransmits, core.Int(*d.MaxRetransmits))
+	}
+	if d.Protocol != "" {
+		f.Add(n_protocol, core.String(d.Protocol))
+	}
+	if d.Negotiated {
+		f.Add(n_negotiated, core.Bool(d.Negotiated))
+	}
+	if d.ID != nil {
+		f.Add(n_id, core.Int(*d.ID))
+	}
+	return f.Arg()
+}
+
+// RTCDataChannelState is an enumeration.
+type RTCDataChannelState string
+
+const (
+	RTCDataChannelStateConnecting RTCDataChannelState = "connecting"
+	RTCDataChannelStateOpen       RTCDataChannelState = "open"
+	RTCDataChannelStateClosing    RTCDataChannelState = "closing"
+	RTCDataChannelStateClosed     RTCDataChannelState = "closed"
+)
+
+// RTCDtlsFingerprint is a set of options. A zero field takes the default value.
+type RTCDtlsFingerprint struct {
+	Algorithm string // DOMString
+	Value     string // DOMString
+}
+
+func (d RTCDtlsFingerprint) arg() core.Arg {
+	var f core.Fields
+	if d.Algorithm != "" {
+		f.Add(n_algorithm, core.String(d.Algorithm))
+	}
+	if d.Value != "" {
+		f.Add(n_value, core.String(d.Value))
+	}
+	return f.Arg()
+}
+
+func (d *RTCDtlsFingerprint) decode(r core.Ref) (err error) {
+	if d.Algorithm, err = read(r, n_algorithm, toString); err != nil {
+		return err
+	}
+	if d.Value, err = read(r, n_value, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCDtlsTransportState is an enumeration.
+type RTCDtlsTransportState string
+
+const (
+	RTCDtlsTransportStateNew        RTCDtlsTransportState = "new"
+	RTCDtlsTransportStateConnecting RTCDtlsTransportState = "connecting"
+	RTCDtlsTransportStateConnected  RTCDtlsTransportState = "connected"
+	RTCDtlsTransportStateClosed     RTCDtlsTransportState = "closed"
+	RTCDtlsTransportStateFailed     RTCDtlsTransportState = "failed"
+)
+
+// RTCEncodedAudioFrameMetadata is a set of options. A zero field takes the default value.
+type RTCEncodedAudioFrameMetadata struct {
+	SynchronizationSource   *int     // unsigned long
+	PayloadType             *int     // octet
+	ContributingSources     []int    // sequence<unsigned long>
+	RtpTimestamp            *int     // unsigned long
+	ReceiveTime             *float64 // DOMHighResTimeStamp
+	CaptureTime             *float64 // DOMHighResTimeStamp
+	SenderCaptureTimeOffset *float64 // DOMHighResTimeStamp
+	MimeType                string   // DOMString
+	SequenceNumber          *int     // short
+	AudioLevel              *float64 // double
+}
+
+func (d RTCEncodedAudioFrameMetadata) arg() core.Arg {
+	var f core.Fields
+	if d.SynchronizationSource != nil {
+		f.Add(n_synchronizationSource, core.Int(*d.SynchronizationSource))
+	}
+	if d.PayloadType != nil {
+		f.Add(n_payloadType, core.Int(*d.PayloadType))
+	}
+	if d.ContributingSources != nil {
+		f.Add(n_contributingSources, listArg(d.ContributingSources, func(v int) core.Arg { return core.Int(v) }))
+	}
+	if d.RtpTimestamp != nil {
+		f.Add(n_rtpTimestamp, core.Int(*d.RtpTimestamp))
+	}
+	if d.ReceiveTime != nil {
+		f.Add(n_receiveTime, core.Float(*d.ReceiveTime))
+	}
+	if d.CaptureTime != nil {
+		f.Add(n_captureTime, core.Float(*d.CaptureTime))
+	}
+	if d.SenderCaptureTimeOffset != nil {
+		f.Add(n_senderCaptureTimeOffset, core.Float(*d.SenderCaptureTimeOffset))
+	}
+	if d.MimeType != "" {
+		f.Add(n_mimeType, core.String(d.MimeType))
+	}
+	if d.SequenceNumber != nil {
+		f.Add(n_sequenceNumber, core.Int(*d.SequenceNumber))
+	}
+	if d.AudioLevel != nil {
+		f.Add(n_audioLevel, core.Float(*d.AudioLevel))
+	}
+	return f.Arg()
+}
+
+func (d *RTCEncodedAudioFrameMetadata) decode(r core.Ref) (err error) {
+	if d.SynchronizationSource, err = readPointer(r, n_synchronizationSource, toNumber[int]); err != nil {
+		return err
+	}
+	if d.PayloadType, err = readPointer(r, n_payloadType, toNumber[int]); err != nil {
+		return err
+	}
+	if d.ContributingSources, err = read(r, n_contributingSources, func(r core.Ref) ([]int, error) { return list(r, nil, toNumber[int]) }); err != nil {
+		return err
+	}
+	if d.RtpTimestamp, err = readPointer(r, n_rtpTimestamp, toNumber[int]); err != nil {
+		return err
+	}
+	if d.ReceiveTime, err = readPointer(r, n_receiveTime, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.CaptureTime, err = readPointer(r, n_captureTime, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.SenderCaptureTimeOffset, err = readPointer(r, n_senderCaptureTimeOffset, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.MimeType, err = read(r, n_mimeType, toString); err != nil {
+		return err
+	}
+	if d.SequenceNumber, err = readPointer(r, n_sequenceNumber, toNumber[int]); err != nil {
+		return err
+	}
+	if d.AudioLevel, err = readPointer(r, n_audioLevel, toNumber[float64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCEncodedAudioFrameOptions is a set of options. A zero field takes the default value.
+type RTCEncodedAudioFrameOptions struct {
+	Metadata *RTCEncodedAudioFrameMetadata // RTCEncodedAudioFrameMetadata
+}
+
+func (d RTCEncodedAudioFrameOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Metadata != nil {
+		f.Add(n_metadata, d.Metadata.arg())
+	}
+	return f.Arg()
+}
+
+// RTCEncodedVideoFrameMetadata is a set of options. A zero field takes the default value.
+type RTCEncodedVideoFrameMetadata struct {
+	SynchronizationSource   *int     // unsigned long
+	PayloadType             *int     // octet
+	ContributingSources     []int    // sequence<unsigned long>
+	RtpTimestamp            *int     // unsigned long
+	ReceiveTime             *float64 // DOMHighResTimeStamp
+	CaptureTime             *float64 // DOMHighResTimeStamp
+	SenderCaptureTimeOffset *float64 // DOMHighResTimeStamp
+	MimeType                string   // DOMString
+	FrameID                 *int64   // unsigned long long
+	Dependencies            []int64  // sequence<unsigned long long>
+	Width                   *int     // unsigned short
+	Height                  *int     // unsigned short
+	SpatialIndex            *int     // unsigned long
+	TemporalIndex           *int     // unsigned long
+	Timestamp               *int64   // long long
+}
+
+func (d RTCEncodedVideoFrameMetadata) arg() core.Arg {
+	var f core.Fields
+	if d.SynchronizationSource != nil {
+		f.Add(n_synchronizationSource, core.Int(*d.SynchronizationSource))
+	}
+	if d.PayloadType != nil {
+		f.Add(n_payloadType, core.Int(*d.PayloadType))
+	}
+	if d.ContributingSources != nil {
+		f.Add(n_contributingSources, listArg(d.ContributingSources, func(v int) core.Arg { return core.Int(v) }))
+	}
+	if d.RtpTimestamp != nil {
+		f.Add(n_rtpTimestamp, core.Int(*d.RtpTimestamp))
+	}
+	if d.ReceiveTime != nil {
+		f.Add(n_receiveTime, core.Float(*d.ReceiveTime))
+	}
+	if d.CaptureTime != nil {
+		f.Add(n_captureTime, core.Float(*d.CaptureTime))
+	}
+	if d.SenderCaptureTimeOffset != nil {
+		f.Add(n_senderCaptureTimeOffset, core.Float(*d.SenderCaptureTimeOffset))
+	}
+	if d.MimeType != "" {
+		f.Add(n_mimeType, core.String(d.MimeType))
+	}
+	if d.FrameID != nil {
+		f.Add(n_frameId, core.Float(float64(*d.FrameID)))
+	}
+	if d.Dependencies != nil {
+		f.Add(n_dependencies, listArg(d.Dependencies, func(v int64) core.Arg { return core.Float(float64(v)) }))
+	}
+	if d.Width != nil {
+		f.Add(n_width, core.Int(*d.Width))
+	}
+	if d.Height != nil {
+		f.Add(n_height, core.Int(*d.Height))
+	}
+	if d.SpatialIndex != nil {
+		f.Add(n_spatialIndex, core.Int(*d.SpatialIndex))
+	}
+	if d.TemporalIndex != nil {
+		f.Add(n_temporalIndex, core.Int(*d.TemporalIndex))
+	}
+	if d.Timestamp != nil {
+		f.Add(n_timestamp, core.Float(float64(*d.Timestamp)))
+	}
+	return f.Arg()
+}
+
+func (d *RTCEncodedVideoFrameMetadata) decode(r core.Ref) (err error) {
+	if d.SynchronizationSource, err = readPointer(r, n_synchronizationSource, toNumber[int]); err != nil {
+		return err
+	}
+	if d.PayloadType, err = readPointer(r, n_payloadType, toNumber[int]); err != nil {
+		return err
+	}
+	if d.ContributingSources, err = read(r, n_contributingSources, func(r core.Ref) ([]int, error) { return list(r, nil, toNumber[int]) }); err != nil {
+		return err
+	}
+	if d.RtpTimestamp, err = readPointer(r, n_rtpTimestamp, toNumber[int]); err != nil {
+		return err
+	}
+	if d.ReceiveTime, err = readPointer(r, n_receiveTime, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.CaptureTime, err = readPointer(r, n_captureTime, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.SenderCaptureTimeOffset, err = readPointer(r, n_senderCaptureTimeOffset, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.MimeType, err = read(r, n_mimeType, toString); err != nil {
+		return err
+	}
+	if d.FrameID, err = readPointer(r, n_frameId, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.Dependencies, err = read(r, n_dependencies, func(r core.Ref) ([]int64, error) { return list(r, nil, toNumber[int64]) }); err != nil {
+		return err
+	}
+	if d.Width, err = readPointer(r, n_width, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Height, err = readPointer(r, n_height, toNumber[int]); err != nil {
+		return err
+	}
+	if d.SpatialIndex, err = readPointer(r, n_spatialIndex, toNumber[int]); err != nil {
+		return err
+	}
+	if d.TemporalIndex, err = readPointer(r, n_temporalIndex, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Timestamp, err = readPointer(r, n_timestamp, toNumber[int64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCEncodedVideoFrameOptions is a set of options. A zero field takes the default value.
+type RTCEncodedVideoFrameOptions struct {
+	Metadata *RTCEncodedVideoFrameMetadata // RTCEncodedVideoFrameMetadata
+}
+
+func (d RTCEncodedVideoFrameOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Metadata != nil {
+		f.Add(n_metadata, d.Metadata.arg())
+	}
+	return f.Arg()
+}
+
+// RTCErrorDetailType is an enumeration.
+type RTCErrorDetailType string
+
+const (
+	RTCErrorDetailTypeDataChannelFailure          RTCErrorDetailType = "data-channel-failure"
+	RTCErrorDetailTypeDtlsFailure                 RTCErrorDetailType = "dtls-failure"
+	RTCErrorDetailTypeFingerprintFailure          RTCErrorDetailType = "fingerprint-failure"
+	RTCErrorDetailTypeSctpFailure                 RTCErrorDetailType = "sctp-failure"
+	RTCErrorDetailTypeSdpSyntaxError              RTCErrorDetailType = "sdp-syntax-error"
+	RTCErrorDetailTypeHardwareEncoderNotAvailable RTCErrorDetailType = "hardware-encoder-not-available"
+	RTCErrorDetailTypeHardwareEncoderError        RTCErrorDetailType = "hardware-encoder-error"
+)
+
+// RTCErrorEventInit is a set of options. A zero field takes the default value.
+type RTCErrorEventInit struct {
+	Bubbles    bool     // boolean = false
+	Cancelable bool     // boolean = false
+	Composed   bool     // boolean = false
+	Error      RTCError // required RTCError
+}
+
+func (d RTCErrorEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_error, argOf(d.Error))
+	return f.Arg()
+}
+
+// RTCErrorInit is a set of options. A zero field takes the default value.
+type RTCErrorInit struct {
+	ErrorDetail   RTCErrorDetailType // required RTCErrorDetailType
+	SdpLineNumber *int               // long
+	SctpCauseCode *int               // long
+	ReceivedAlert *int               // unsigned long
+	SentAlert     *int               // unsigned long
+}
+
+func (d RTCErrorInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_errorDetail, enumArg(d.ErrorDetail))
+	if d.SdpLineNumber != nil {
+		f.Add(n_sdpLineNumber, core.Int(*d.SdpLineNumber))
+	}
+	if d.SctpCauseCode != nil {
+		f.Add(n_sctpCauseCode, core.Int(*d.SctpCauseCode))
+	}
+	if d.ReceivedAlert != nil {
+		f.Add(n_receivedAlert, core.Int(*d.ReceivedAlert))
+	}
+	if d.SentAlert != nil {
+		f.Add(n_sentAlert, core.Int(*d.SentAlert))
+	}
+	return f.Arg()
+}
+
+// RTCIceCandidateInit is a set of options. A zero field takes the default value.
+type RTCIceCandidateInit struct {
+	Candidate        string // DOMString = ""
+	SdpMid           string // DOMString? = null
+	SdpMLineIndex    *int   // unsigned short? = null
+	UsernameFragment string // DOMString? = null
+}
+
+func (d RTCIceCandidateInit) arg() core.Arg {
+	var f core.Fields
+	if d.Candidate != "" {
+		f.Add(n_candidate, core.String(d.Candidate))
+	}
+	if d.SdpMid != "" {
+		f.Add(n_sdpMid, core.String(d.SdpMid))
+	}
+	if d.SdpMLineIndex != nil {
+		f.Add(n_sdpMLineIndex, core.Int(*d.SdpMLineIndex))
+	}
+	if d.UsernameFragment != "" {
+		f.Add(n_usernameFragment, core.String(d.UsernameFragment))
+	}
+	return f.Arg()
+}
+
+func (d *RTCIceCandidateInit) decode(r core.Ref) (err error) {
+	if d.Candidate, err = read(r, n_candidate, toString); err != nil {
+		return err
+	}
+	if d.SdpMid, err = read(r, n_sdpMid, toString); err != nil {
+		return err
+	}
+	if d.SdpMLineIndex, err = readPointer(r, n_sdpMLineIndex, toNumber[int]); err != nil {
+		return err
+	}
+	if d.UsernameFragment, err = read(r, n_usernameFragment, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCIceCandidateType is an enumeration.
+type RTCIceCandidateType string
+
+const (
+	RTCIceCandidateTypeHost  RTCIceCandidateType = "host"
+	RTCIceCandidateTypeSrflx RTCIceCandidateType = "srflx"
+	RTCIceCandidateTypePrflx RTCIceCandidateType = "prflx"
+	RTCIceCandidateTypeRelay RTCIceCandidateType = "relay"
+)
+
+// RTCIceComponent is an enumeration.
+type RTCIceComponent string
+
+const (
+	RTCIceComponentRtp  RTCIceComponent = "rtp"
+	RTCIceComponentRtcp RTCIceComponent = "rtcp"
+)
+
+// RTCIceConnectionState is an enumeration.
+type RTCIceConnectionState string
+
+const (
+	RTCIceConnectionStateClosed       RTCIceConnectionState = "closed"
+	RTCIceConnectionStateFailed       RTCIceConnectionState = "failed"
+	RTCIceConnectionStateDisconnected RTCIceConnectionState = "disconnected"
+	RTCIceConnectionStateNew          RTCIceConnectionState = "new"
+	RTCIceConnectionStateChecking     RTCIceConnectionState = "checking"
+	RTCIceConnectionStateCompleted    RTCIceConnectionState = "completed"
+	RTCIceConnectionStateConnected    RTCIceConnectionState = "connected"
+)
+
+// RTCIceGathererState is an enumeration.
+type RTCIceGathererState string
+
+const (
+	RTCIceGathererStateNew       RTCIceGathererState = "new"
+	RTCIceGathererStateGathering RTCIceGathererState = "gathering"
+	RTCIceGathererStateComplete  RTCIceGathererState = "complete"
+)
+
+// RTCIceGatheringState is an enumeration.
+type RTCIceGatheringState string
+
+const (
+	RTCIceGatheringStateNew       RTCIceGatheringState = "new"
+	RTCIceGatheringStateGathering RTCIceGatheringState = "gathering"
+	RTCIceGatheringStateComplete  RTCIceGatheringState = "complete"
+)
+
+// RTCIceParameters is a set of options. A zero field takes the default value.
+type RTCIceParameters struct {
+	UsernameFragment string // DOMString
+	Password         string // DOMString
+}
+
+func (d RTCIceParameters) arg() core.Arg {
+	var f core.Fields
+	if d.UsernameFragment != "" {
+		f.Add(n_usernameFragment, core.String(d.UsernameFragment))
+	}
+	if d.Password != "" {
+		f.Add(n_password, core.String(d.Password))
+	}
+	return f.Arg()
+}
+
+func (d *RTCIceParameters) decode(r core.Ref) (err error) {
+	if d.UsernameFragment, err = read(r, n_usernameFragment, toString); err != nil {
+		return err
+	}
+	if d.Password, err = read(r, n_password, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCIceProtocol is an enumeration.
+type RTCIceProtocol string
+
+const (
+	RTCIceProtocolUdp RTCIceProtocol = "udp"
+	RTCIceProtocolTcp RTCIceProtocol = "tcp"
+)
+
+// RTCIceRole is an enumeration.
+type RTCIceRole string
+
+const (
+	RTCIceRoleUnknown     RTCIceRole = "unknown"
+	RTCIceRoleControlling RTCIceRole = "controlling"
+	RTCIceRoleControlled  RTCIceRole = "controlled"
+)
+
+// RTCIceServer is a set of options. A zero field takes the default value.
+type RTCIceServer struct {
+	Urls       core.Arg // required (USVString or sequence<USVString>)
+	Username   string   // DOMString
+	Credential string   // DOMString
+}
+
+func (d RTCIceServer) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_urls, d.Urls)
+	if d.Username != "" {
+		f.Add(n_username, core.String(d.Username))
+	}
+	if d.Credential != "" {
+		f.Add(n_credential, core.String(d.Credential))
+	}
+	return f.Arg()
+}
+
+func (d *RTCIceServer) decode(r core.Ref) (err error) {
+	if d.Username, err = read(r, n_username, toString); err != nil {
+		return err
+	}
+	if d.Credential, err = read(r, n_credential, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCIceServerTransportProtocol is an enumeration.
+type RTCIceServerTransportProtocol string
+
+const (
+	RTCIceServerTransportProtocolUdp RTCIceServerTransportProtocol = "udp"
+	RTCIceServerTransportProtocolTcp RTCIceServerTransportProtocol = "tcp"
+	RTCIceServerTransportProtocolTls RTCIceServerTransportProtocol = "tls"
+)
+
+// RTCIceTcpCandidateType is an enumeration.
+type RTCIceTcpCandidateType string
+
+const (
+	RTCIceTcpCandidateTypeActive  RTCIceTcpCandidateType = "active"
+	RTCIceTcpCandidateTypePassive RTCIceTcpCandidateType = "passive"
+	RTCIceTcpCandidateTypeSo      RTCIceTcpCandidateType = "so"
+)
+
+// RTCIceTransportPolicy is an enumeration.
+type RTCIceTransportPolicy string
+
+const (
+	RTCIceTransportPolicyRelay RTCIceTransportPolicy = "relay"
+	RTCIceTransportPolicyAll   RTCIceTransportPolicy = "all"
+)
+
+// RTCIceTransportState is an enumeration.
+type RTCIceTransportState string
+
+const (
+	RTCIceTransportStateClosed       RTCIceTransportState = "closed"
+	RTCIceTransportStateFailed       RTCIceTransportState = "failed"
+	RTCIceTransportStateDisconnected RTCIceTransportState = "disconnected"
+	RTCIceTransportStateNew          RTCIceTransportState = "new"
+	RTCIceTransportStateChecking     RTCIceTransportState = "checking"
+	RTCIceTransportStateCompleted    RTCIceTransportState = "completed"
+	RTCIceTransportStateConnected    RTCIceTransportState = "connected"
+)
+
+// RTCLocalIceCandidateInit is a set of options. A zero field takes the default value.
+type RTCLocalIceCandidateInit struct {
+	Candidate        string                        // DOMString = ""
+	SdpMid           string                        // DOMString? = null
+	SdpMLineIndex    *int                          // unsigned short? = null
+	UsernameFragment string                        // DOMString? = null
+	RelayProtocol    RTCIceServerTransportProtocol // RTCIceServerTransportProtocol? = null
+	URL              string                        // USVString? = null
+}
+
+func (d RTCLocalIceCandidateInit) arg() core.Arg {
+	var f core.Fields
+	if d.Candidate != "" {
+		f.Add(n_candidate, core.String(d.Candidate))
+	}
+	if d.SdpMid != "" {
+		f.Add(n_sdpMid, core.String(d.SdpMid))
+	}
+	if d.SdpMLineIndex != nil {
+		f.Add(n_sdpMLineIndex, core.Int(*d.SdpMLineIndex))
+	}
+	if d.UsernameFragment != "" {
+		f.Add(n_usernameFragment, core.String(d.UsernameFragment))
+	}
+	if d.RelayProtocol != "" {
+		f.Add(n_relayProtocol, enumArg(d.RelayProtocol))
+	}
+	if d.URL != "" {
+		f.Add(n_url, core.String(d.URL))
+	}
+	return f.Arg()
+}
+
+// RTCLocalSessionDescriptionInit is a set of options. A zero field takes the default value.
+type RTCLocalSessionDescriptionInit struct {
+	Type RTCSdpType // RTCSdpType
+	Sdp  string     // DOMString = ""
+}
+
+func (d RTCLocalSessionDescriptionInit) arg() core.Arg {
+	var f core.Fields
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
+	}
+	if d.Sdp != "" {
+		f.Add(n_sdp, core.String(d.Sdp))
+	}
+	return f.Arg()
+}
+
+// RTCOfferOptions is a set of options. A zero field takes the default value.
+type RTCOfferOptions struct {
+	IceRestart          bool  // boolean = false
+	OfferToReceiveAudio *bool // boolean
+	OfferToReceiveVideo *bool // boolean
+}
+
+func (d RTCOfferOptions) arg() core.Arg {
+	var f core.Fields
+	if d.IceRestart {
+		f.Add(n_iceRestart, core.Bool(d.IceRestart))
+	}
+	if d.OfferToReceiveAudio != nil {
+		f.Add(n_offerToReceiveAudio, core.Bool(*d.OfferToReceiveAudio))
+	}
+	if d.OfferToReceiveVideo != nil {
+		f.Add(n_offerToReceiveVideo, core.Bool(*d.OfferToReceiveVideo))
+	}
+	return f.Arg()
+}
+
+// RTCPeerConnectionIceErrorEventInit is a set of options. A zero field takes the default value.
+type RTCPeerConnectionIceErrorEventInit struct {
+	Bubbles    bool   // boolean = false
+	Cancelable bool   // boolean = false
+	Composed   bool   // boolean = false
+	Address    string // DOMString?
+	Port       *int   // unsigned short?
+	URL        string // USVString
+	ErrorCode  int    // required unsigned short
+	ErrorText  string // USVString
+}
+
+func (d RTCPeerConnectionIceErrorEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Address != "" {
+		f.Add(n_address, core.String(d.Address))
+	}
+	if d.Port != nil {
+		f.Add(n_port, core.Int(*d.Port))
+	}
+	if d.URL != "" {
+		f.Add(n_url, core.String(d.URL))
+	}
+	f.Add(n_errorCode, core.Int(d.ErrorCode))
+	if d.ErrorText != "" {
+		f.Add(n_errorText, core.String(d.ErrorText))
+	}
+	return f.Arg()
+}
+
+// RTCPeerConnectionIceEventInit is a set of options. A zero field takes the default value.
+type RTCPeerConnectionIceEventInit struct {
+	Bubbles    bool            // boolean = false
+	Cancelable bool            // boolean = false
+	Composed   bool            // boolean = false
+	Candidate  RTCIceCandidate // RTCIceCandidate?
+	URL        string          // USVString?
+}
+
+func (d RTCPeerConnectionIceEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.Candidate.IsNull() {
+		f.Add(n_candidate, argOf(d.Candidate))
+	}
+	if d.URL != "" {
+		f.Add(n_url, core.String(d.URL))
+	}
+	return f.Arg()
+}
+
+// RTCPeerConnectionState is an enumeration.
+type RTCPeerConnectionState string
+
+const (
+	RTCPeerConnectionStateClosed       RTCPeerConnectionState = "closed"
+	RTCPeerConnectionStateFailed       RTCPeerConnectionState = "failed"
+	RTCPeerConnectionStateDisconnected RTCPeerConnectionState = "disconnected"
+	RTCPeerConnectionStateNew          RTCPeerConnectionState = "new"
+	RTCPeerConnectionStateConnecting   RTCPeerConnectionState = "connecting"
+	RTCPeerConnectionStateConnected    RTCPeerConnectionState = "connected"
+)
+
+// RTCRtcpMuxPolicy is an enumeration.
+type RTCRtcpMuxPolicy string
+
+const (
+	RTCRtcpMuxPolicyRequire RTCRtcpMuxPolicy = "require"
+)
+
+// RTCRtcpParameters is a set of options. A zero field takes the default value.
+type RTCRtcpParameters struct {
+	Cname       string // DOMString
+	ReducedSize *bool  // boolean
+}
+
+func (d RTCRtcpParameters) arg() core.Arg {
+	var f core.Fields
+	if d.Cname != "" {
+		f.Add(n_cname, core.String(d.Cname))
+	}
+	if d.ReducedSize != nil {
+		f.Add(n_reducedSize, core.Bool(*d.ReducedSize))
+	}
+	return f.Arg()
+}
+
+func (d *RTCRtcpParameters) decode(r core.Ref) (err error) {
+	if d.Cname, err = read(r, n_cname, toString); err != nil {
+		return err
+	}
+	if d.ReducedSize, err = readPointer(r, n_reducedSize, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpCapabilities is a set of options. A zero field takes the default value.
+type RTCRtpCapabilities struct {
+	Codecs           []RTCRtpCodec                     // required sequence<RTCRtpCodec>
+	HeaderExtensions []RTCRtpHeaderExtensionCapability // required sequence<RTCRtpHeaderExtensionCapability>
+}
+
+func (d RTCRtpCapabilities) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_codecs, listArg(d.Codecs, func(v RTCRtpCodec) core.Arg { return v.arg() }))
+	f.Add(n_headerExtensions, listArg(d.HeaderExtensions, func(v RTCRtpHeaderExtensionCapability) core.Arg { return v.arg() }))
+	return f.Arg()
+}
+
+func (d *RTCRtpCapabilities) decode(r core.Ref) (err error) {
+	if d.Codecs, err = read(r, n_codecs, func(r core.Ref) ([]RTCRtpCodec, error) { return list(r, nil, toDict[RTCRtpCodec]) }); err != nil {
+		return err
+	}
+	if d.HeaderExtensions, err = read(r, n_headerExtensions, func(r core.Ref) ([]RTCRtpHeaderExtensionCapability, error) {
+		return list(r, nil, toDict[RTCRtpHeaderExtensionCapability])
+	}); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpCodec is a set of options. A zero field takes the default value.
+type RTCRtpCodec struct {
+	MimeType    string // required DOMString
+	ClockRate   int    // required unsigned long
+	Channels    *int   // unsigned short
+	SdpFmtpLine string // DOMString
+}
+
+func (d RTCRtpCodec) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_mimeType, core.String(d.MimeType))
+	f.Add(n_clockRate, core.Int(d.ClockRate))
+	if d.Channels != nil {
+		f.Add(n_channels, core.Int(*d.Channels))
+	}
+	if d.SdpFmtpLine != "" {
+		f.Add(n_sdpFmtpLine, core.String(d.SdpFmtpLine))
+	}
+	return f.Arg()
+}
+
+func (d *RTCRtpCodec) decode(r core.Ref) (err error) {
+	if d.MimeType, err = read(r, n_mimeType, toString); err != nil {
+		return err
+	}
+	if d.ClockRate, err = read(r, n_clockRate, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Channels, err = readPointer(r, n_channels, toNumber[int]); err != nil {
+		return err
+	}
+	if d.SdpFmtpLine, err = read(r, n_sdpFmtpLine, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpCodecParameters is a set of options. A zero field takes the default value.
+type RTCRtpCodecParameters struct {
+	MimeType    string // required DOMString
+	ClockRate   int    // required unsigned long
+	Channels    *int   // unsigned short
+	SdpFmtpLine string // DOMString
+	PayloadType int    // required octet
+}
+
+func (d RTCRtpCodecParameters) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_mimeType, core.String(d.MimeType))
+	f.Add(n_clockRate, core.Int(d.ClockRate))
+	if d.Channels != nil {
+		f.Add(n_channels, core.Int(*d.Channels))
+	}
+	if d.SdpFmtpLine != "" {
+		f.Add(n_sdpFmtpLine, core.String(d.SdpFmtpLine))
+	}
+	f.Add(n_payloadType, core.Int(d.PayloadType))
+	return f.Arg()
+}
+
+func (d *RTCRtpCodecParameters) decode(r core.Ref) (err error) {
+	if d.MimeType, err = read(r, n_mimeType, toString); err != nil {
+		return err
+	}
+	if d.ClockRate, err = read(r, n_clockRate, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Channels, err = readPointer(r, n_channels, toNumber[int]); err != nil {
+		return err
+	}
+	if d.SdpFmtpLine, err = read(r, n_sdpFmtpLine, toString); err != nil {
+		return err
+	}
+	if d.PayloadType, err = read(r, n_payloadType, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpContributingSource is a set of options. A zero field takes the default value.
+type RTCRtpContributingSource struct {
+	Timestamp    float64  // required DOMHighResTimeStamp
+	Source       int      // required unsigned long
+	AudioLevel   *float64 // double
+	RtpTimestamp int      // required unsigned long
+}
+
+func (d RTCRtpContributingSource) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_timestamp, core.Float(d.Timestamp))
+	f.Add(n_source, core.Int(d.Source))
+	if d.AudioLevel != nil {
+		f.Add(n_audioLevel, core.Float(*d.AudioLevel))
+	}
+	f.Add(n_rtpTimestamp, core.Int(d.RtpTimestamp))
+	return f.Arg()
+}
+
+func (d *RTCRtpContributingSource) decode(r core.Ref) (err error) {
+	if d.Timestamp, err = read(r, n_timestamp, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Source, err = read(r, n_source, toNumber[int]); err != nil {
+		return err
+	}
+	if d.AudioLevel, err = readPointer(r, n_audioLevel, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.RtpTimestamp, err = read(r, n_rtpTimestamp, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpEncodingParameters is a set of options. A zero field takes the default value.
+type RTCRtpEncodingParameters struct {
+	Rid                   string       // DOMString
+	Active                *bool        // boolean = true
+	Codec                 *RTCRtpCodec // RTCRtpCodec
+	MaxBitrate            *int         // unsigned long
+	MaxFramerate          *float64     // double
+	ScaleResolutionDownBy *float64     // double
+}
+
+func (d RTCRtpEncodingParameters) arg() core.Arg {
+	var f core.Fields
+	if d.Rid != "" {
+		f.Add(n_rid, core.String(d.Rid))
+	}
+	if d.Active != nil {
+		f.Add(n_active, core.Bool(*d.Active))
+	}
+	if d.Codec != nil {
+		f.Add(n_codec, d.Codec.arg())
+	}
+	if d.MaxBitrate != nil {
+		f.Add(n_maxBitrate, core.Int(*d.MaxBitrate))
+	}
+	if d.MaxFramerate != nil {
+		f.Add(n_maxFramerate, core.Float(*d.MaxFramerate))
+	}
+	if d.ScaleResolutionDownBy != nil {
+		f.Add(n_scaleResolutionDownBy, core.Float(*d.ScaleResolutionDownBy))
+	}
+	return f.Arg()
+}
+
+func (d *RTCRtpEncodingParameters) decode(r core.Ref) (err error) {
+	if d.Rid, err = read(r, n_rid, toString); err != nil {
+		return err
+	}
+	if d.Active, err = readPointer(r, n_active, toBool); err != nil {
+		return err
+	}
+	if d.Codec, err = readPointer(r, n_codec, toDict[RTCRtpCodec]); err != nil {
+		return err
+	}
+	if d.MaxBitrate, err = readPointer(r, n_maxBitrate, toNumber[int]); err != nil {
+		return err
+	}
+	if d.MaxFramerate, err = readPointer(r, n_maxFramerate, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.ScaleResolutionDownBy, err = readPointer(r, n_scaleResolutionDownBy, toNumber[float64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpHeaderExtensionCapability is a set of options. A zero field takes the default value.
+type RTCRtpHeaderExtensionCapability struct {
+	URI string // required DOMString
+}
+
+func (d RTCRtpHeaderExtensionCapability) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_uri, core.String(d.URI))
+	return f.Arg()
+}
+
+func (d *RTCRtpHeaderExtensionCapability) decode(r core.Ref) (err error) {
+	if d.URI, err = read(r, n_uri, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpHeaderExtensionParameters is a set of options. A zero field takes the default value.
+type RTCRtpHeaderExtensionParameters struct {
+	URI       string // required DOMString
+	ID        int    // required unsigned short
+	Encrypted bool   // boolean = false
+}
+
+func (d RTCRtpHeaderExtensionParameters) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_uri, core.String(d.URI))
+	f.Add(n_id, core.Int(d.ID))
+	if d.Encrypted {
+		f.Add(n_encrypted, core.Bool(d.Encrypted))
+	}
+	return f.Arg()
+}
+
+func (d *RTCRtpHeaderExtensionParameters) decode(r core.Ref) (err error) {
+	if d.URI, err = read(r, n_uri, toString); err != nil {
+		return err
+	}
+	if d.ID, err = read(r, n_id, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Encrypted, err = read(r, n_encrypted, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpReceiveParameters is a set of options. A zero field takes the default value.
+type RTCRtpReceiveParameters struct {
+	HeaderExtensions []RTCRtpHeaderExtensionParameters // required sequence<RTCRtpHeaderExtensionParameters>
+	Rtcp             RTCRtcpParameters                 // required RTCRtcpParameters
+	Codecs           []RTCRtpCodecParameters           // required sequence<RTCRtpCodecParameters>
+}
+
+func (d RTCRtpReceiveParameters) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_headerExtensions, listArg(d.HeaderExtensions, func(v RTCRtpHeaderExtensionParameters) core.Arg { return v.arg() }))
+	f.Add(n_rtcp, d.Rtcp.arg())
+	f.Add(n_codecs, listArg(d.Codecs, func(v RTCRtpCodecParameters) core.Arg { return v.arg() }))
+	return f.Arg()
+}
+
+func (d *RTCRtpReceiveParameters) decode(r core.Ref) (err error) {
+	if d.HeaderExtensions, err = read(r, n_headerExtensions, func(r core.Ref) ([]RTCRtpHeaderExtensionParameters, error) {
+		return list(r, nil, toDict[RTCRtpHeaderExtensionParameters])
+	}); err != nil {
+		return err
+	}
+	if d.Rtcp, err = read(r, n_rtcp, toDict[RTCRtcpParameters]); err != nil {
+		return err
+	}
+	if d.Codecs, err = read(r, n_codecs, func(r core.Ref) ([]RTCRtpCodecParameters, error) { return list(r, nil, toDict[RTCRtpCodecParameters]) }); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpScriptTransformType is an enumeration.
+type RTCRtpScriptTransformType string
+
+const (
+	RTCRtpScriptTransformTypeSframe RTCRtpScriptTransformType = "sframe"
+)
+
+// RTCRtpSendParameters is a set of options. A zero field takes the default value.
+type RTCRtpSendParameters struct {
+	HeaderExtensions []RTCRtpHeaderExtensionParameters // required sequence<RTCRtpHeaderExtensionParameters>
+	Rtcp             RTCRtcpParameters                 // required RTCRtcpParameters
+	Codecs           []RTCRtpCodecParameters           // required sequence<RTCRtpCodecParameters>
+	TransactionID    string                            // required DOMString
+	Encodings        []RTCRtpEncodingParameters        // required sequence<RTCRtpEncodingParameters>
+}
+
+func (d RTCRtpSendParameters) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_headerExtensions, listArg(d.HeaderExtensions, func(v RTCRtpHeaderExtensionParameters) core.Arg { return v.arg() }))
+	f.Add(n_rtcp, d.Rtcp.arg())
+	f.Add(n_codecs, listArg(d.Codecs, func(v RTCRtpCodecParameters) core.Arg { return v.arg() }))
+	f.Add(n_transactionId, core.String(d.TransactionID))
+	f.Add(n_encodings, listArg(d.Encodings, func(v RTCRtpEncodingParameters) core.Arg { return v.arg() }))
+	return f.Arg()
+}
+
+func (d *RTCRtpSendParameters) decode(r core.Ref) (err error) {
+	if d.HeaderExtensions, err = read(r, n_headerExtensions, func(r core.Ref) ([]RTCRtpHeaderExtensionParameters, error) {
+		return list(r, nil, toDict[RTCRtpHeaderExtensionParameters])
+	}); err != nil {
+		return err
+	}
+	if d.Rtcp, err = read(r, n_rtcp, toDict[RTCRtcpParameters]); err != nil {
+		return err
+	}
+	if d.Codecs, err = read(r, n_codecs, func(r core.Ref) ([]RTCRtpCodecParameters, error) { return list(r, nil, toDict[RTCRtpCodecParameters]) }); err != nil {
+		return err
+	}
+	if d.TransactionID, err = read(r, n_transactionId, toString); err != nil {
+		return err
+	}
+	if d.Encodings, err = read(r, n_encodings, func(r core.Ref) ([]RTCRtpEncodingParameters, error) {
+		return list(r, nil, toDict[RTCRtpEncodingParameters])
+	}); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpSynchronizationSource is a set of options. A zero field takes the default value.
+type RTCRtpSynchronizationSource struct {
+	Timestamp    float64  // required DOMHighResTimeStamp
+	Source       int      // required unsigned long
+	AudioLevel   *float64 // double
+	RtpTimestamp int      // required unsigned long
+}
+
+func (d RTCRtpSynchronizationSource) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_timestamp, core.Float(d.Timestamp))
+	f.Add(n_source, core.Int(d.Source))
+	if d.AudioLevel != nil {
+		f.Add(n_audioLevel, core.Float(*d.AudioLevel))
+	}
+	f.Add(n_rtpTimestamp, core.Int(d.RtpTimestamp))
+	return f.Arg()
+}
+
+func (d *RTCRtpSynchronizationSource) decode(r core.Ref) (err error) {
+	if d.Timestamp, err = read(r, n_timestamp, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Source, err = read(r, n_source, toNumber[int]); err != nil {
+		return err
+	}
+	if d.AudioLevel, err = readPointer(r, n_audioLevel, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.RtpTimestamp, err = read(r, n_rtpTimestamp, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCRtpTransceiverDirection is an enumeration.
+type RTCRtpTransceiverDirection string
+
+const (
+	RTCRtpTransceiverDirectionSendrecv RTCRtpTransceiverDirection = "sendrecv"
+	RTCRtpTransceiverDirectionSendonly RTCRtpTransceiverDirection = "sendonly"
+	RTCRtpTransceiverDirectionRecvonly RTCRtpTransceiverDirection = "recvonly"
+	RTCRtpTransceiverDirectionInactive RTCRtpTransceiverDirection = "inactive"
+	RTCRtpTransceiverDirectionStopped  RTCRtpTransceiverDirection = "stopped"
+)
+
+// RTCRtpTransceiverInit is a set of options. A zero field takes the default value.
+type RTCRtpTransceiverInit struct {
+	Direction     RTCRtpTransceiverDirection // RTCRtpTransceiverDirection = "sendrecv"
+	Streams       []MediaStream              // sequence<MediaStream> = []
+	SendEncodings []RTCRtpEncodingParameters // sequence<RTCRtpEncodingParameters> = []
+}
+
+func (d RTCRtpTransceiverInit) arg() core.Arg {
+	var f core.Fields
+	if d.Direction != "" {
+		f.Add(n_direction, enumArg(d.Direction))
+	}
+	if d.Streams != nil {
+		f.Add(n_streams, listArg(d.Streams, func(v MediaStream) core.Arg { return argOf(v) }))
+	}
+	if d.SendEncodings != nil {
+		f.Add(n_sendEncodings, listArg(d.SendEncodings, func(v RTCRtpEncodingParameters) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+// RTCSctpTransportState is an enumeration.
+type RTCSctpTransportState string
+
+const (
+	RTCSctpTransportStateConnecting RTCSctpTransportState = "connecting"
+	RTCSctpTransportStateConnected  RTCSctpTransportState = "connected"
+	RTCSctpTransportStateClosed     RTCSctpTransportState = "closed"
+)
+
+// RTCSdpType is an enumeration.
+type RTCSdpType string
+
+const (
+	RTCSdpTypeOffer    RTCSdpType = "offer"
+	RTCSdpTypePranswer RTCSdpType = "pranswer"
+	RTCSdpTypeAnswer   RTCSdpType = "answer"
+	RTCSdpTypeRollback RTCSdpType = "rollback"
+)
+
+// RTCSessionDescriptionInit is a set of options. A zero field takes the default value.
+type RTCSessionDescriptionInit struct {
+	Type RTCSdpType // required RTCSdpType
+	Sdp  string     // DOMString = ""
+}
+
+func (d RTCSessionDescriptionInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_type, enumArg(d.Type))
+	if d.Sdp != "" {
+		f.Add(n_sdp, core.String(d.Sdp))
+	}
+	return f.Arg()
+}
+
+func (d *RTCSessionDescriptionInit) decode(r core.Ref) (err error) {
+	if d.Type, err = read(r, n_type, toEnum[RTCSdpType]); err != nil {
+		return err
+	}
+	if d.Sdp, err = read(r, n_sdp, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// RTCSetParameterOptions is a set of options. A zero field takes the default value.
+type RTCSetParameterOptions struct {
+}
+
+func (d RTCSetParameterOptions) arg() core.Arg {
+	var f core.Fields
+	return f.Arg()
+}
+
+// RTCSignalingState is an enumeration.
+type RTCSignalingState string
+
+const (
+	RTCSignalingStateStable             RTCSignalingState = "stable"
+	RTCSignalingStateHaveLocalOffer     RTCSignalingState = "have-local-offer"
+	RTCSignalingStateHaveRemoteOffer    RTCSignalingState = "have-remote-offer"
+	RTCSignalingStateHaveLocalPranswer  RTCSignalingState = "have-local-pranswer"
+	RTCSignalingStateHaveRemotePranswer RTCSignalingState = "have-remote-pranswer"
+	RTCSignalingStateClosed             RTCSignalingState = "closed"
+)
+
+// RTCTrackEventInit is a set of options. A zero field takes the default value.
+type RTCTrackEventInit struct {
+	Bubbles     bool              // boolean = false
+	Cancelable  bool              // boolean = false
+	Composed    bool              // boolean = false
+	Receiver    RTCRtpReceiver    // required RTCRtpReceiver
+	Track       MediaStreamTrack  // required MediaStreamTrack
+	Streams     []MediaStream     // sequence<MediaStream> = []
+	Transceiver RTCRtpTransceiver // required RTCRtpTransceiver
+}
+
+func (d RTCTrackEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_receiver, argOf(d.Receiver))
+	f.Add(n_track, argOf(d.Track))
+	if d.Streams != nil {
+		f.Add(n_streams, listArg(d.Streams, func(v MediaStream) core.Arg { return argOf(v) }))
+	}
+	f.Add(n_transceiver, argOf(d.Transceiver))
+	return f.Arg()
+}
+
+// ReadableStreamBYOBReaderReadOptions is a set of options. A zero field takes the default value.
+type ReadableStreamBYOBReaderReadOptions struct {
+	Min *int64 // unsigned long long = 1
+}
+
+func (d ReadableStreamBYOBReaderReadOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Min != nil {
+		f.Add(n_min, core.Float(float64(*d.Min)))
+	}
+	return f.Arg()
+}
+
+// ReadableStreamGetReaderOptions is a set of options. A zero field takes the default value.
+type ReadableStreamGetReaderOptions struct {
+	Mode ReadableStreamReaderMode // ReadableStreamReaderMode
+}
+
+func (d ReadableStreamGetReaderOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Mode != "" {
+		f.Add(n_mode, enumArg(d.Mode))
+	}
+	return f.Arg()
+}
+
+// ReadableStreamReadResult is a set of options. A zero field takes the default value.
+type ReadableStreamReadResult struct {
+	Value core.Arg // any
+	Done  *bool    // boolean
+}
+
+func (d ReadableStreamReadResult) arg() core.Arg {
+	var f core.Fields
+	if d.Value != (core.Arg{}) {
+		f.Add(n_value, d.Value)
+	}
+	if d.Done != nil {
+		f.Add(n_done, core.Bool(*d.Done))
+	}
+	return f.Arg()
+}
+
+func (d *ReadableStreamReadResult) decode(r core.Ref) (err error) {
+	if d.Done, err = readPointer(r, n_done, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ReadableStreamReaderMode is an enumeration.
+type ReadableStreamReaderMode string
+
+const (
+	ReadableStreamReaderModeByob ReadableStreamReaderMode = "byob"
+)
+
+// ReadableStreamType is an enumeration.
+type ReadableStreamType string
+
+const (
+	ReadableStreamTypeBytes ReadableStreamType = "bytes"
+)
+
+// ReadableWritablePair is a set of options. A zero field takes the default value.
+type ReadableWritablePair struct {
+	Readable AnyReadableStream // required ReadableStream
+	Writable AnyWritableStream // required WritableStream
+}
+
+func (d ReadableWritablePair) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_readable, argOf(d.Readable))
+	f.Add(n_writable, argOf(d.Writable))
+	return f.Arg()
+}
+
+// ReadyState is an enumeration.
+type ReadyState string
+
+const (
+	ReadyStateClosed ReadyState = "closed"
+	ReadyStateOpen   ReadyState = "open"
+	ReadyStateEnded  ReadyState = "ended"
+)
+
+// RecordingState is an enumeration.
+type RecordingState string
+
+const (
+	RecordingStateInactive  RecordingState = "inactive"
+	RecordingStateRecording RecordingState = "recording"
+	RecordingStatePaused    RecordingState = "paused"
+)
+
+// ReferrerPolicy is an enumeration.
+type ReferrerPolicy string
+
+const (
+	ReferrerPolicyNoReferrer                  ReferrerPolicy = "no-referrer"
+	ReferrerPolicyNoReferrerWhenDowngrade     ReferrerPolicy = "no-referrer-when-downgrade"
+	ReferrerPolicySameOrigin                  ReferrerPolicy = "same-origin"
+	ReferrerPolicyOrigin                      ReferrerPolicy = "origin"
+	ReferrerPolicyStrictOrigin                ReferrerPolicy = "strict-origin"
+	ReferrerPolicyOriginWhenCrossOrigin       ReferrerPolicy = "origin-when-cross-origin"
+	ReferrerPolicyStrictOriginWhenCrossOrigin ReferrerPolicy = "strict-origin-when-cross-origin"
+	ReferrerPolicyUnsafeURL                   ReferrerPolicy = "unsafe-url"
+)
+
+// RegistrationOptions is a set of options. A zero field takes the default value.
+type RegistrationOptions struct {
+	Scope          string                      // USVString
+	Type           WorkerType                  // WorkerType = "classic"
+	UpdateViaCache ServiceWorkerUpdateViaCache // ServiceWorkerUpdateViaCache = "imports"
+}
+
+func (d RegistrationOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Scope != "" {
+		f.Add(n_scope, core.String(d.Scope))
+	}
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
+	}
+	if d.UpdateViaCache != "" {
+		f.Add(n_updateViaCache, enumArg(d.UpdateViaCache))
+	}
+	return f.Arg()
+}
+
+// RenderBlockingStatusType is an enumeration.
+type RenderBlockingStatusType string
+
+const (
+	RenderBlockingStatusTypeBlocking    RenderBlockingStatusType = "blocking"
+	RenderBlockingStatusTypeNonBlocking RenderBlockingStatusType = "non-blocking"
+)
+
+// Report is a set of options. A zero field takes the default value.
+type Report struct {
+	Type string      // DOMString
+	URL  string      // DOMString
+	Body *ReportBody // ReportBody?
+}
+
+func (d Report) arg() core.Arg {
+	var f core.Fields
+	if d.Type != "" {
+		f.Add(n_type, core.String(d.Type))
+	}
+	if d.URL != "" {
+		f.Add(n_url, core.String(d.URL))
+	}
+	if d.Body != nil {
+		f.Add(n_body, d.Body.arg())
+	}
+	return f.Arg()
+}
+
+func (d *Report) decode(r core.Ref) (err error) {
+	if d.Type, err = read(r, n_type, toString); err != nil {
+		return err
+	}
+	if d.URL, err = read(r, n_url, toString); err != nil {
+		return err
+	}
+	if d.Body, err = readPointer(r, n_body, toDict[ReportBody]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ReportBody is a set of options. A zero field takes the default value.
+type ReportBody struct {
+}
+
+func (d ReportBody) arg() core.Arg {
+	var f core.Fields
+	return f.Arg()
+}
+
+func (d *ReportBody) decode(r core.Ref) (err error) {
+	return nil
+}
+
+// ReportingObserverOptions is a set of options. A zero field takes the default value.
+type ReportingObserverOptions struct {
+	Types    []string // sequence<DOMString>
+	Buffered bool     // boolean = false
+}
+
+func (d ReportingObserverOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Types != nil {
+		f.Add(n_types, listArg(d.Types, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.Buffered {
+		f.Add(n_buffered, core.Bool(d.Buffered))
+	}
+	return f.Arg()
+}
+
+// RequestCache is an enumeration.
+type RequestCache string
+
+const (
+	RequestCacheDefault      RequestCache = "default"
+	RequestCacheNoStore      RequestCache = "no-store"
+	RequestCacheReload       RequestCache = "reload"
+	RequestCacheNoCache      RequestCache = "no-cache"
+	RequestCacheForceCache   RequestCache = "force-cache"
+	RequestCacheOnlyIfCached RequestCache = "only-if-cached"
+)
+
+// RequestCredentials is an enumeration.
+type RequestCredentials string
+
+const (
+	RequestCredentialsOmit       RequestCredentials = "omit"
+	RequestCredentialsSameOrigin RequestCredentials = "same-origin"
+	RequestCredentialsInclude    RequestCredentials = "include"
+)
+
+// RequestDestination is an enumeration.
+type RequestDestination string
+
+const (
+	RequestDestinationAudio        RequestDestination = "audio"
+	RequestDestinationAudioworklet RequestDestination = "audioworklet"
+	RequestDestinationDocument     RequestDestination = "document"
+	RequestDestinationEmbed        RequestDestination = "embed"
+	RequestDestinationFont         RequestDestination = "font"
+	RequestDestinationFrame        RequestDestination = "frame"
+	RequestDestinationIframe       RequestDestination = "iframe"
+	RequestDestinationImage        RequestDestination = "image"
+	RequestDestinationJSON         RequestDestination = "json"
+	RequestDestinationManifest     RequestDestination = "manifest"
+	RequestDestinationObject       RequestDestination = "object"
+	RequestDestinationPaintworklet RequestDestination = "paintworklet"
+	RequestDestinationReport       RequestDestination = "report"
+	RequestDestinationScript       RequestDestination = "script"
+	RequestDestinationSharedworker RequestDestination = "sharedworker"
+	RequestDestinationStyle        RequestDestination = "style"
+	RequestDestinationText         RequestDestination = "text"
+	RequestDestinationTrack        RequestDestination = "track"
+	RequestDestinationVideo        RequestDestination = "video"
+	RequestDestinationWorker       RequestDestination = "worker"
+	RequestDestinationXslt         RequestDestination = "xslt"
+)
+
+// RequestDuplex is an enumeration.
+type RequestDuplex string
+
+const (
+	RequestDuplexHalf RequestDuplex = "half"
+)
+
+// RequestInit is a set of options. A zero field takes the default value.
+type RequestInit struct {
+	Method         string             // ByteString
+	Headers        core.Arg           // HeadersInit
+	Body           core.Arg           // BodyInit?
+	Referrer       string             // USVString
+	ReferrerPolicy ReferrerPolicy     // ReferrerPolicy
+	Mode           RequestMode        // RequestMode
+	Credentials    RequestCredentials // RequestCredentials
+	Cache          RequestCache       // RequestCache
+	Redirect       RequestRedirect    // RequestRedirect
+	Integrity      string             // DOMString
+	Keepalive      *bool              // boolean
+	Signal         AbortSignal        // AbortSignal?
+	Duplex         RequestDuplex      // RequestDuplex
+	Priority       RequestPriority    // RequestPriority
+	Window         core.Arg           // any
+}
+
+func (d RequestInit) arg() core.Arg {
+	var f core.Fields
+	if d.Method != "" {
+		f.Add(n_method, core.String(d.Method))
+	}
+	if d.Headers != (core.Arg{}) {
+		f.Add(n_headers, d.Headers)
+	}
+	if d.Body != (core.Arg{}) {
+		f.Add(n_body, d.Body)
+	}
+	if d.Referrer != "" {
+		f.Add(n_referrer, core.String(d.Referrer))
+	}
+	if d.ReferrerPolicy != "" {
+		f.Add(n_referrerPolicy, enumArg(d.ReferrerPolicy))
+	}
+	if d.Mode != "" {
+		f.Add(n_mode, enumArg(d.Mode))
+	}
+	if d.Credentials != "" {
+		f.Add(n_credentials, enumArg(d.Credentials))
+	}
+	if d.Cache != "" {
+		f.Add(n_cache, enumArg(d.Cache))
+	}
+	if d.Redirect != "" {
+		f.Add(n_redirect, enumArg(d.Redirect))
+	}
+	if d.Integrity != "" {
+		f.Add(n_integrity, core.String(d.Integrity))
+	}
+	if d.Keepalive != nil {
+		f.Add(n_keepalive, core.Bool(*d.Keepalive))
+	}
+	if !d.Signal.IsNull() {
+		f.Add(n_signal, argOf(d.Signal))
+	}
+	if d.Duplex != "" {
+		f.Add(n_duplex, enumArg(d.Duplex))
+	}
+	if d.Priority != "" {
+		f.Add(n_priority, enumArg(d.Priority))
+	}
+	if d.Window != (core.Arg{}) {
+		f.Add(n_window, d.Window)
+	}
+	return f.Arg()
+}
+
+// RequestMode is an enumeration.
+type RequestMode string
+
+const (
+	RequestModeNavigate   RequestMode = "navigate"
+	RequestModeSameOrigin RequestMode = "same-origin"
+	RequestModeNoCors     RequestMode = "no-cors"
+	RequestModeCors       RequestMode = "cors"
+)
+
+// RequestPriority is an enumeration.
+type RequestPriority string
+
+const (
+	RequestPriorityHigh RequestPriority = "high"
+	RequestPriorityLow  RequestPriority = "low"
+	RequestPriorityAuto RequestPriority = "auto"
+)
+
+// RequestRedirect is an enumeration.
+type RequestRedirect string
+
+const (
+	RequestRedirectFollow RequestRedirect = "follow"
+	RequestRedirectError  RequestRedirect = "error"
+	RequestRedirectManual RequestRedirect = "manual"
+)
+
+// ResizeObserverBoxOptions is an enumeration.
+type ResizeObserverBoxOptions string
+
+const (
+	ResizeObserverBoxOptionsBorderBox             ResizeObserverBoxOptions = "border-box"
+	ResizeObserverBoxOptionsContentBox            ResizeObserverBoxOptions = "content-box"
+	ResizeObserverBoxOptionsDevicePixelContentBox ResizeObserverBoxOptions = "device-pixel-content-box"
+)
+
+// ResizeObserverOptions is a set of options. A zero field takes the default value.
+type ResizeObserverOptions struct {
+	Box ResizeObserverBoxOptions // ResizeObserverBoxOptions = "content-box"
+}
+
+func (d ResizeObserverOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Box != "" {
+		f.Add(n_box, enumArg(d.Box))
+	}
+	return f.Arg()
+}
+
+// ResponseInit is a set of options. A zero field takes the default value.
+type ResponseInit struct {
+	Status     *int     // unsigned short = 200
+	StatusText string   // ByteString = ""
+	Headers    core.Arg // HeadersInit
+}
+
+func (d ResponseInit) arg() core.Arg {
+	var f core.Fields
+	if d.Status != nil {
+		f.Add(n_status, core.Int(*d.Status))
+	}
+	if d.StatusText != "" {
+		f.Add(n_statusText, core.String(d.StatusText))
+	}
+	if d.Headers != (core.Arg{}) {
+		f.Add(n_headers, d.Headers)
+	}
+	return f.Arg()
+}
+
+// ResponseType is an enumeration.
+type ResponseType string
+
+const (
+	ResponseTypeBasic          ResponseType = "basic"
+	ResponseTypeCors           ResponseType = "cors"
+	ResponseTypeDefault        ResponseType = "default"
+	ResponseTypeError          ResponseType = "error"
+	ResponseTypeOpaque         ResponseType = "opaque"
+	ResponseTypeOpaqueredirect ResponseType = "opaqueredirect"
+)
+
+// SVGBoundingBoxOptions is a set of options. A zero field takes the default value.
+type SVGBoundingBoxOptions struct {
+	Fill    *bool // boolean = true
+	Stroke  bool  // boolean = false
+	Markers bool  // boolean = false
+	Clipped bool  // boolean = false
+}
+
+func (d SVGBoundingBoxOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Fill != nil {
+		f.Add(n_fill, core.Bool(*d.Fill))
+	}
+	if d.Stroke {
+		f.Add(n_stroke, core.Bool(d.Stroke))
+	}
+	if d.Markers {
+		f.Add(n_markers, core.Bool(d.Markers))
+	}
+	if d.Clipped {
+		f.Add(n_clipped, core.Bool(d.Clipped))
+	}
+	return f.Arg()
+}
+
+// SanitizerAttributeNamespace is a set of options. A zero field takes the default value.
+type SanitizerAttributeNamespace struct {
+	Name      string // required DOMString
+	Namespace string // DOMString? = null
+}
+
+func (d SanitizerAttributeNamespace) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	if d.Namespace != "" {
+		f.Add(n_namespace, core.String(d.Namespace))
+	}
+	return f.Arg()
+}
+
+func (d *SanitizerAttributeNamespace) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.Namespace, err = read(r, n_namespace, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// SanitizerConfig is a set of options. A zero field takes the default value.
+type SanitizerConfig struct {
+	Elements                     []SanitizerElementNamespaceWithAttributes // sequence<SanitizerElementWithAttributes>
+	RemoveElements               []SanitizerElementNamespace               // sequence<SanitizerElement>
+	ReplaceWithChildrenElements  []SanitizerElementNamespace               // sequence<SanitizerElement>
+	ProcessingInstructions       []SanitizerProcessingInstruction          // sequence<SanitizerPI>
+	RemoveProcessingInstructions []SanitizerProcessingInstruction          // sequence<SanitizerPI>
+	Attributes                   []SanitizerAttributeNamespace             // sequence<SanitizerAttribute>
+	RemoveAttributes             []SanitizerAttributeNamespace             // sequence<SanitizerAttribute>
+	Comments                     *bool                                     // boolean
+	DataAttributes               *bool                                     // boolean
+	JavascriptURLs               *bool                                     // boolean
+}
+
+func (d SanitizerConfig) arg() core.Arg {
+	var f core.Fields
+	if d.Elements != nil {
+		f.Add(n_elements, listArg(d.Elements, func(v SanitizerElementNamespaceWithAttributes) core.Arg { return v.arg() }))
+	}
+	if d.RemoveElements != nil {
+		f.Add(n_removeElements, listArg(d.RemoveElements, func(v SanitizerElementNamespace) core.Arg { return v.arg() }))
+	}
+	if d.ReplaceWithChildrenElements != nil {
+		f.Add(n_replaceWithChildrenElements, listArg(d.ReplaceWithChildrenElements, func(v SanitizerElementNamespace) core.Arg { return v.arg() }))
+	}
+	if d.ProcessingInstructions != nil {
+		f.Add(n_processingInstructions, listArg(d.ProcessingInstructions, func(v SanitizerProcessingInstruction) core.Arg { return v.arg() }))
+	}
+	if d.RemoveProcessingInstructions != nil {
+		f.Add(n_removeProcessingInstructions, listArg(d.RemoveProcessingInstructions, func(v SanitizerProcessingInstruction) core.Arg { return v.arg() }))
+	}
+	if d.Attributes != nil {
+		f.Add(n_attributes, listArg(d.Attributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
+	}
+	if d.RemoveAttributes != nil {
+		f.Add(n_removeAttributes, listArg(d.RemoveAttributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
+	}
+	if d.Comments != nil {
+		f.Add(n_comments, core.Bool(*d.Comments))
+	}
+	if d.DataAttributes != nil {
+		f.Add(n_dataAttributes, core.Bool(*d.DataAttributes))
+	}
+	if d.JavascriptURLs != nil {
+		f.Add(n_javascriptURLs, core.Bool(*d.JavascriptURLs))
+	}
+	return f.Arg()
+}
+
+func (d *SanitizerConfig) decode(r core.Ref) (err error) {
+	if d.Elements, err = read(r, n_elements, func(r core.Ref) ([]SanitizerElementNamespaceWithAttributes, error) {
+		return list(r, nil, toDict[SanitizerElementNamespaceWithAttributes])
+	}); err != nil {
+		return err
+	}
+	if d.RemoveElements, err = read(r, n_removeElements, func(r core.Ref) ([]SanitizerElementNamespace, error) {
+		return list(r, nil, toDict[SanitizerElementNamespace])
+	}); err != nil {
+		return err
+	}
+	if d.ReplaceWithChildrenElements, err = read(r, n_replaceWithChildrenElements, func(r core.Ref) ([]SanitizerElementNamespace, error) {
+		return list(r, nil, toDict[SanitizerElementNamespace])
+	}); err != nil {
+		return err
+	}
+	if d.ProcessingInstructions, err = read(r, n_processingInstructions, func(r core.Ref) ([]SanitizerProcessingInstruction, error) {
+		return list(r, nil, toDict[SanitizerProcessingInstruction])
+	}); err != nil {
+		return err
+	}
+	if d.RemoveProcessingInstructions, err = read(r, n_removeProcessingInstructions, func(r core.Ref) ([]SanitizerProcessingInstruction, error) {
+		return list(r, nil, toDict[SanitizerProcessingInstruction])
+	}); err != nil {
+		return err
+	}
+	if d.Attributes, err = read(r, n_attributes, func(r core.Ref) ([]SanitizerAttributeNamespace, error) {
+		return list(r, nil, toDict[SanitizerAttributeNamespace])
+	}); err != nil {
+		return err
+	}
+	if d.RemoveAttributes, err = read(r, n_removeAttributes, func(r core.Ref) ([]SanitizerAttributeNamespace, error) {
+		return list(r, nil, toDict[SanitizerAttributeNamespace])
+	}); err != nil {
+		return err
+	}
+	if d.Comments, err = readPointer(r, n_comments, toBool); err != nil {
+		return err
+	}
+	if d.DataAttributes, err = readPointer(r, n_dataAttributes, toBool); err != nil {
+		return err
+	}
+	if d.JavascriptURLs, err = readPointer(r, n_javascriptURLs, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// SanitizerElementNamespace is a set of options. A zero field takes the default value.
+type SanitizerElementNamespace struct {
+	Name      string // required DOMString
+	Namespace string // DOMString? = "http://www.w3.org/1999/xhtml"
+}
+
+func (d SanitizerElementNamespace) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	if d.Namespace != "" {
+		f.Add(n_namespace, core.String(d.Namespace))
+	}
+	return f.Arg()
+}
+
+func (d *SanitizerElementNamespace) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.Namespace, err = read(r, n_namespace, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// SanitizerElementNamespaceWithAttributes is a set of options. A zero field takes the default value.
+type SanitizerElementNamespaceWithAttributes struct {
+	Name             string                        // required DOMString
+	Namespace        string                        // DOMString? = "http://www.w3.org/1999/xhtml"
+	Attributes       []SanitizerAttributeNamespace // sequence<SanitizerAttribute>
+	RemoveAttributes []SanitizerAttributeNamespace // sequence<SanitizerAttribute>
+}
+
+func (d SanitizerElementNamespaceWithAttributes) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_name, core.String(d.Name))
+	if d.Namespace != "" {
+		f.Add(n_namespace, core.String(d.Namespace))
+	}
+	if d.Attributes != nil {
+		f.Add(n_attributes, listArg(d.Attributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
+	}
+	if d.RemoveAttributes != nil {
+		f.Add(n_removeAttributes, listArg(d.RemoveAttributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
+	}
+	return f.Arg()
+}
+
+func (d *SanitizerElementNamespaceWithAttributes) decode(r core.Ref) (err error) {
+	if d.Name, err = read(r, n_name, toString); err != nil {
+		return err
+	}
+	if d.Namespace, err = read(r, n_namespace, toString); err != nil {
+		return err
+	}
+	if d.Attributes, err = read(r, n_attributes, func(r core.Ref) ([]SanitizerAttributeNamespace, error) {
+		return list(r, nil, toDict[SanitizerAttributeNamespace])
+	}); err != nil {
+		return err
+	}
+	if d.RemoveAttributes, err = read(r, n_removeAttributes, func(r core.Ref) ([]SanitizerAttributeNamespace, error) {
+		return list(r, nil, toDict[SanitizerAttributeNamespace])
+	}); err != nil {
+		return err
+	}
+	return nil
+}
+
+// SanitizerProcessingInstruction is a set of options. A zero field takes the default value.
+type SanitizerProcessingInstruction struct {
+	Target string // required DOMString
+}
+
+func (d SanitizerProcessingInstruction) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_target, core.String(d.Target))
+	return f.Arg()
+}
+
+func (d *SanitizerProcessingInstruction) decode(r core.Ref) (err error) {
+	if d.Target, err = read(r, n_target, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ScrollAxis is an enumeration.
+type ScrollAxis string
+
+const (
+	ScrollAxisBlock  ScrollAxis = "block"
+	ScrollAxisInline ScrollAxis = "inline"
+	ScrollAxisX      ScrollAxis = "x"
+	ScrollAxisY      ScrollAxis = "y"
+)
+
+// ScrollBehavior is an enumeration.
+type ScrollBehavior string
+
+const (
+	ScrollBehaviorAuto    ScrollBehavior = "auto"
+	ScrollBehaviorInstant ScrollBehavior = "instant"
+	ScrollBehaviorSmooth  ScrollBehavior = "smooth"
+)
+
+// ScrollIntoViewContainer is an enumeration.
+type ScrollIntoViewContainer string
+
+const (
+	ScrollIntoViewContainerAll     ScrollIntoViewContainer = "all"
+	ScrollIntoViewContainerNearest ScrollIntoViewContainer = "nearest"
+)
+
+// ScrollIntoViewOptions is a set of options. A zero field takes the default value.
+type ScrollIntoViewOptions struct {
+	Behavior  ScrollBehavior          // ScrollBehavior = "auto"
+	Block     ScrollLogicalPosition   // ScrollLogicalPosition = "start"
+	Inline    ScrollLogicalPosition   // ScrollLogicalPosition = "nearest"
+	Container ScrollIntoViewContainer // ScrollIntoViewContainer = "all"
+}
+
+func (d ScrollIntoViewOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Behavior != "" {
+		f.Add(n_behavior, enumArg(d.Behavior))
+	}
+	if d.Block != "" {
+		f.Add(n_block, enumArg(d.Block))
+	}
+	if d.Inline != "" {
+		f.Add(n_inline, enumArg(d.Inline))
+	}
+	if d.Container != "" {
+		f.Add(n_container, enumArg(d.Container))
+	}
+	return f.Arg()
+}
+
+// ScrollLogicalPosition is an enumeration.
+type ScrollLogicalPosition string
+
+const (
+	ScrollLogicalPositionStart   ScrollLogicalPosition = "start"
+	ScrollLogicalPositionCenter  ScrollLogicalPosition = "center"
+	ScrollLogicalPositionEnd     ScrollLogicalPosition = "end"
+	ScrollLogicalPositionNearest ScrollLogicalPosition = "nearest"
+)
+
+// ScrollRestoration is an enumeration.
+type ScrollRestoration string
+
+const (
+	ScrollRestorationAuto   ScrollRestoration = "auto"
+	ScrollRestorationManual ScrollRestoration = "manual"
+)
+
+// ScrollTimelineOptions is a set of options. A zero field takes the default value.
+type ScrollTimelineOptions struct {
+	Source AnyElement // Element?
+	Axis   ScrollAxis // ScrollAxis = "block"
+}
+
+func (d ScrollTimelineOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Source != nil {
+		f.Add(n_source, argOf(d.Source))
+	}
+	if d.Axis != "" {
+		f.Add(n_axis, enumArg(d.Axis))
+	}
+	return f.Arg()
+}
+
+// ScrollToOptions is a set of options. A zero field takes the default value.
+type ScrollToOptions struct {
+	Behavior ScrollBehavior // ScrollBehavior = "auto"
+	Left     *float64       // unrestricted double
+	Top      *float64       // unrestricted double
+}
+
+func (d ScrollToOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Behavior != "" {
+		f.Add(n_behavior, enumArg(d.Behavior))
+	}
+	if d.Left != nil {
+		f.Add(n_left, core.Float(*d.Left))
+	}
+	if d.Top != nil {
+		f.Add(n_top, core.Float(*d.Top))
+	}
+	return f.Arg()
+}
+
+// SecurityPolicyViolationEventDisposition is an enumeration.
+type SecurityPolicyViolationEventDisposition string
+
+const (
+	SecurityPolicyViolationEventDispositionEnforce SecurityPolicyViolationEventDisposition = "enforce"
+	SecurityPolicyViolationEventDispositionReport  SecurityPolicyViolationEventDisposition = "report"
+)
+
+// SecurityPolicyViolationEventInit is a set of options. A zero field takes the default value.
+type SecurityPolicyViolationEventInit struct {
+	Bubbles            bool                                    // boolean = false
+	Cancelable         bool                                    // boolean = false
+	Composed           bool                                    // boolean = false
+	DocumentURI        string                                  // USVString = ""
+	Referrer           string                                  // USVString = ""
+	BlockedURI         string                                  // USVString = ""
+	ViolatedDirective  string                                  // DOMString = ""
+	EffectiveDirective string                                  // DOMString = ""
+	OriginalPolicy     string                                  // DOMString = ""
+	SourceFile         string                                  // USVString = ""
+	Sample             string                                  // DOMString = ""
+	Disposition        SecurityPolicyViolationEventDisposition // SecurityPolicyViolationEventDisposition = "enforce"
+	StatusCode         int                                     // unsigned short = 0
+	LineNumber         int                                     // unsigned long = 0
+	ColumnNumber       int                                     // unsigned long = 0
+}
+
+func (d SecurityPolicyViolationEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.DocumentURI != "" {
+		f.Add(n_documentURI, core.String(d.DocumentURI))
+	}
+	if d.Referrer != "" {
+		f.Add(n_referrer, core.String(d.Referrer))
+	}
+	if d.BlockedURI != "" {
+		f.Add(n_blockedURI, core.String(d.BlockedURI))
+	}
+	if d.ViolatedDirective != "" {
+		f.Add(n_violatedDirective, core.String(d.ViolatedDirective))
+	}
+	if d.EffectiveDirective != "" {
+		f.Add(n_effectiveDirective, core.String(d.EffectiveDirective))
+	}
+	if d.OriginalPolicy != "" {
+		f.Add(n_originalPolicy, core.String(d.OriginalPolicy))
+	}
+	if d.SourceFile != "" {
+		f.Add(n_sourceFile, core.String(d.SourceFile))
+	}
+	if d.Sample != "" {
+		f.Add(n_sample, core.String(d.Sample))
+	}
+	if d.Disposition != "" {
+		f.Add(n_disposition, enumArg(d.Disposition))
+	}
+	if d.StatusCode != 0 {
+		f.Add(n_statusCode, core.Int(d.StatusCode))
+	}
+	if d.LineNumber != 0 {
+		f.Add(n_lineNumber, core.Int(d.LineNumber))
+	}
+	if d.ColumnNumber != 0 {
+		f.Add(n_columnNumber, core.Int(d.ColumnNumber))
+	}
+	return f.Arg()
+}
+
+// SelectionMode is an enumeration.
+type SelectionMode string
+
+const (
+	SelectionModeSelect   SelectionMode = "select"
+	SelectionModeStart    SelectionMode = "start"
+	SelectionModeEnd      SelectionMode = "end"
+	SelectionModePreserve SelectionMode = "preserve"
+)
+
+// ServiceWorkerState is an enumeration.
+type ServiceWorkerState string
+
+const (
+	ServiceWorkerStateParsed     ServiceWorkerState = "parsed"
+	ServiceWorkerStateInstalling ServiceWorkerState = "installing"
+	ServiceWorkerStateInstalled  ServiceWorkerState = "installed"
+	ServiceWorkerStateActivating ServiceWorkerState = "activating"
+	ServiceWorkerStateActivated  ServiceWorkerState = "activated"
+	ServiceWorkerStateRedundant  ServiceWorkerState = "redundant"
+)
+
+// ServiceWorkerUpdateViaCache is an enumeration.
+type ServiceWorkerUpdateViaCache string
+
+const (
+	ServiceWorkerUpdateViaCacheImports ServiceWorkerUpdateViaCache = "imports"
+	ServiceWorkerUpdateViaCacheAll     ServiceWorkerUpdateViaCache = "all"
+	ServiceWorkerUpdateViaCacheNone    ServiceWorkerUpdateViaCache = "none"
+)
+
+// SetHTMLOptions is a set of options. A zero field takes the default value.
+type SetHTMLOptions struct {
+	Sanitizer *SanitizerConfig // (Sanitizer or SanitizerConfig or SanitizerPresets) = "default"
+}
+
+func (d SetHTMLOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Sanitizer != nil {
+		f.Add(n_sanitizer, d.Sanitizer.arg())
+	}
+	return f.Arg()
+}
+
+// SetHTMLUnsafeOptions is a set of options. A zero field takes the default value.
+type SetHTMLUnsafeOptions struct {
+	Sanitizer  *SanitizerConfig // (Sanitizer or SanitizerConfig or SanitizerPresets)
+	RunScripts bool             // boolean = false
+}
+
+func (d SetHTMLUnsafeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Sanitizer != nil {
+		f.Add(n_sanitizer, d.Sanitizer.arg())
+	}
+	if d.RunScripts {
+		f.Add(n_runScripts, core.Bool(d.RunScripts))
+	}
+	return f.Arg()
+}
+
+func (d *SetHTMLUnsafeOptions) decode(r core.Ref) (err error) {
+	if d.Sanitizer, err = readPointer(r, n_sanitizer, toDict[SanitizerConfig]); err != nil {
+		return err
+	}
+	if d.RunScripts, err = read(r, n_runScripts, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// ShadowRootInit is a set of options. A zero field takes the default value.
+type ShadowRootInit struct {
+	Mode                  ShadowRootMode        // required ShadowRootMode
+	DelegatesFocus        bool                  // boolean = false
+	Serializable          bool                  // boolean = false
+	SlotAssignment        SlotAssignmentMode    // SlotAssignmentMode = "named"
+	Clonable              bool                  // boolean = false
+	CustomElementRegistry CustomElementRegistry // CustomElementRegistry?
+}
+
+func (d ShadowRootInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_mode, enumArg(d.Mode))
+	if d.DelegatesFocus {
+		f.Add(n_delegatesFocus, core.Bool(d.DelegatesFocus))
+	}
+	if d.Serializable {
+		f.Add(n_serializable, core.Bool(d.Serializable))
+	}
+	if d.SlotAssignment != "" {
+		f.Add(n_slotAssignment, enumArg(d.SlotAssignment))
+	}
+	if d.Clonable {
+		f.Add(n_clonable, core.Bool(d.Clonable))
+	}
+	if !d.CustomElementRegistry.IsNull() {
+		f.Add(n_customElementRegistry, argOf(d.CustomElementRegistry))
+	}
+	return f.Arg()
+}
+
+// ShadowRootMode is an enumeration.
+type ShadowRootMode string
+
+const (
+	ShadowRootModeOpen   ShadowRootMode = "open"
+	ShadowRootModeClosed ShadowRootMode = "closed"
+)
+
+// ShareData is a set of options. A zero field takes the default value.
+type ShareData struct {
+	Files []File // sequence<File>
+	Title string // USVString
+	Text  string // USVString
+	URL   string // USVString
+}
+
+func (d ShareData) arg() core.Arg {
+	var f core.Fields
+	if d.Files != nil {
+		f.Add(n_files, listArg(d.Files, func(v File) core.Arg { return argOf(v) }))
+	}
+	if d.Title != "" {
+		f.Add(n_title, core.String(d.Title))
+	}
+	if d.Text != "" {
+		f.Add(n_text, core.String(d.Text))
+	}
+	if d.URL != "" {
+		f.Add(n_url, core.String(d.URL))
+	}
+	return f.Arg()
+}
+
+// SharedWorkerOptions is a set of options. A zero field takes the default value.
+type SharedWorkerOptions struct {
+	Name             string             // DOMString = ""
+	Type             WorkerType         // WorkerType = "classic"
+	Credentials      RequestCredentials // RequestCredentials = "same-origin"
+	ExtendedLifetime bool               // boolean = false
+}
+
+func (d SharedWorkerOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
+	}
+	if d.Credentials != "" {
+		f.Add(n_credentials, enumArg(d.Credentials))
+	}
+	if d.ExtendedLifetime {
+		f.Add(n_extendedLifetime, core.Bool(d.ExtendedLifetime))
+	}
+	return f.Arg()
+}
+
+// ShowPopoverOptions is a set of options. A zero field takes the default value.
+type ShowPopoverOptions struct {
+	Source AnyHTMLElement // HTMLElement
+}
+
+func (d ShowPopoverOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Source != nil {
+		f.Add(n_source, argOf(d.Source))
+	}
+	return f.Arg()
+}
+
+// SlotAssignmentMode is an enumeration.
+type SlotAssignmentMode string
+
+const (
+	SlotAssignmentModeManual SlotAssignmentMode = "manual"
+	SlotAssignmentModeNamed  SlotAssignmentMode = "named"
+)
+
+// SpeechRecognitionAvailabilityStatus is an enumeration.
+type SpeechRecognitionAvailabilityStatus string
+
+const (
+	SpeechRecognitionAvailabilityStatusUnavailable  SpeechRecognitionAvailabilityStatus = "unavailable"
+	SpeechRecognitionAvailabilityStatusDownloadable SpeechRecognitionAvailabilityStatus = "downloadable"
+	SpeechRecognitionAvailabilityStatusDownloading  SpeechRecognitionAvailabilityStatus = "downloading"
+	SpeechRecognitionAvailabilityStatusAvailable    SpeechRecognitionAvailabilityStatus = "available"
+)
+
+// SpeechRecognitionErrorCode is an enumeration.
+type SpeechRecognitionErrorCode string
+
+const (
+	SpeechRecognitionErrorCodeNoSpeech             SpeechRecognitionErrorCode = "no-speech"
+	SpeechRecognitionErrorCodeAborted              SpeechRecognitionErrorCode = "aborted"
+	SpeechRecognitionErrorCodeAudioCapture         SpeechRecognitionErrorCode = "audio-capture"
+	SpeechRecognitionErrorCodeNetwork              SpeechRecognitionErrorCode = "network"
+	SpeechRecognitionErrorCodeNotAllowed           SpeechRecognitionErrorCode = "not-allowed"
+	SpeechRecognitionErrorCodeServiceNotAllowed    SpeechRecognitionErrorCode = "service-not-allowed"
+	SpeechRecognitionErrorCodeLanguageNotSupported SpeechRecognitionErrorCode = "language-not-supported"
+	SpeechRecognitionErrorCodePhrasesNotSupported  SpeechRecognitionErrorCode = "phrases-not-supported"
+)
+
+// SpeechRecognitionErrorEventInit is a set of options. A zero field takes the default value.
+type SpeechRecognitionErrorEventInit struct {
+	Bubbles    bool                       // boolean = false
+	Cancelable bool                       // boolean = false
+	Composed   bool                       // boolean = false
+	Error      SpeechRecognitionErrorCode // required SpeechRecognitionErrorCode
+	Message    string                     // DOMString = ""
+}
+
+func (d SpeechRecognitionErrorEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_error, enumArg(d.Error))
+	if d.Message != "" {
+		f.Add(n_message, core.String(d.Message))
+	}
+	return f.Arg()
+}
+
+// SpeechRecognitionEventInit is a set of options. A zero field takes the default value.
+type SpeechRecognitionEventInit struct {
+	Bubbles     bool                        // boolean = false
+	Cancelable  bool                        // boolean = false
+	Composed    bool                        // boolean = false
+	ResultIndex int                         // unsigned long = 0
+	Results     SpeechRecognitionResultList // required SpeechRecognitionResultList
+}
+
+func (d SpeechRecognitionEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.ResultIndex != 0 {
+		f.Add(n_resultIndex, core.Int(d.ResultIndex))
+	}
+	f.Add(n_results, argOf(d.Results))
+	return f.Arg()
+}
+
+// SpeechRecognitionOptions is a set of options. A zero field takes the default value.
+type SpeechRecognitionOptions struct {
+	Langs          []string                 // required sequence<DOMString>
+	ProcessLocally bool                     // boolean = false
+	Quality        SpeechRecognitionQuality // SpeechRecognitionQuality = "command"
+}
+
+func (d SpeechRecognitionOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_langs, listArg(d.Langs, func(v string) core.Arg { return core.String(v) }))
+	if d.ProcessLocally {
+		f.Add(n_processLocally, core.Bool(d.ProcessLocally))
+	}
+	if d.Quality != "" {
+		f.Add(n_quality, enumArg(d.Quality))
+	}
+	return f.Arg()
+}
+
+// SpeechRecognitionQuality is an enumeration.
+type SpeechRecognitionQuality string
+
+const (
+	SpeechRecognitionQualityCommand      SpeechRecognitionQuality = "command"
+	SpeechRecognitionQualityDictation    SpeechRecognitionQuality = "dictation"
+	SpeechRecognitionQualityConversation SpeechRecognitionQuality = "conversation"
+)
+
+// SpeechSynthesisErrorCode is an enumeration.
+type SpeechSynthesisErrorCode string
+
+const (
+	SpeechSynthesisErrorCodeCanceled             SpeechSynthesisErrorCode = "canceled"
+	SpeechSynthesisErrorCodeInterrupted          SpeechSynthesisErrorCode = "interrupted"
+	SpeechSynthesisErrorCodeAudioBusy            SpeechSynthesisErrorCode = "audio-busy"
+	SpeechSynthesisErrorCodeAudioHardware        SpeechSynthesisErrorCode = "audio-hardware"
+	SpeechSynthesisErrorCodeNetwork              SpeechSynthesisErrorCode = "network"
+	SpeechSynthesisErrorCodeSynthesisUnavailable SpeechSynthesisErrorCode = "synthesis-unavailable"
+	SpeechSynthesisErrorCodeSynthesisFailed      SpeechSynthesisErrorCode = "synthesis-failed"
+	SpeechSynthesisErrorCodeLanguageUnavailable  SpeechSynthesisErrorCode = "language-unavailable"
+	SpeechSynthesisErrorCodeVoiceUnavailable     SpeechSynthesisErrorCode = "voice-unavailable"
+	SpeechSynthesisErrorCodeTextTooLong          SpeechSynthesisErrorCode = "text-too-long"
+	SpeechSynthesisErrorCodeInvalidArgument      SpeechSynthesisErrorCode = "invalid-argument"
+	SpeechSynthesisErrorCodeNotAllowed           SpeechSynthesisErrorCode = "not-allowed"
+)
+
+// SpeechSynthesisErrorEventInit is a set of options. A zero field takes the default value.
+type SpeechSynthesisErrorEventInit struct {
+	Bubbles     bool                     // boolean = false
+	Cancelable  bool                     // boolean = false
+	Composed    bool                     // boolean = false
+	Utterance   SpeechSynthesisUtterance // required SpeechSynthesisUtterance
+	CharIndex   int                      // unsigned long = 0
+	CharLength  int                      // unsigned long = 0
+	ElapsedTime float64                  // float = 0
+	Name        string                   // DOMString = ""
+	Error       SpeechSynthesisErrorCode // required SpeechSynthesisErrorCode
+}
+
+func (d SpeechSynthesisErrorEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_utterance, argOf(d.Utterance))
+	if d.CharIndex != 0 {
+		f.Add(n_charIndex, core.Int(d.CharIndex))
+	}
+	if d.CharLength != 0 {
+		f.Add(n_charLength, core.Int(d.CharLength))
+	}
+	if d.ElapsedTime != 0 {
+		f.Add(n_elapsedTime, core.Float(d.ElapsedTime))
+	}
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	f.Add(n_error, enumArg(d.Error))
+	return f.Arg()
+}
+
+// SpeechSynthesisEventInit is a set of options. A zero field takes the default value.
+type SpeechSynthesisEventInit struct {
+	Bubbles     bool                     // boolean = false
+	Cancelable  bool                     // boolean = false
+	Composed    bool                     // boolean = false
+	Utterance   SpeechSynthesisUtterance // required SpeechSynthesisUtterance
+	CharIndex   int                      // unsigned long = 0
+	CharLength  int                      // unsigned long = 0
+	ElapsedTime float64                  // float = 0
+	Name        string                   // DOMString = ""
+}
+
+func (d SpeechSynthesisEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	f.Add(n_utterance, argOf(d.Utterance))
+	if d.CharIndex != 0 {
+		f.Add(n_charIndex, core.Int(d.CharIndex))
+	}
+	if d.CharLength != 0 {
+		f.Add(n_charLength, core.Int(d.CharLength))
+	}
+	if d.ElapsedTime != 0 {
+		f.Add(n_elapsedTime, core.Float(d.ElapsedTime))
+	}
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
+	}
+	return f.Arg()
+}
+
+// StartViewTransitionOptions is a set of options. A zero field takes the default value.
+type StartViewTransitionOptions struct {
+	Update      func() core.Arg // ViewTransitionUpdateCallback? = null
+	Types       []string        // sequence<DOMString>? = null
+	ShadowRoots []ShadowRoot    // sequence<ShadowRoot> = []
+}
+
+func (d StartViewTransitionOptions) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	if d.Update != nil {
+		f.Add(n_update, fn.arg(d.Update == nil, func(a []core.Ref) core.Arg {
+			return d.Update()
+		}))
+	}
+	if d.Types != nil {
+		f.Add(n_types, listArg(d.Types, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.ShadowRoots != nil {
+		f.Add(n_shadowRoots, listArg(d.ShadowRoots, func(v ShadowRoot) core.Arg { return argOf(v) }))
+	}
+	return f.Arg()
+}
+
+// StaticRangeInit is a set of options. A zero field takes the default value.
+type StaticRangeInit struct {
+	StartContainer AnyNode // required Node
+	StartOffset    int     // required unsigned long
+	EndContainer   AnyNode // required Node
+	EndOffset      int     // required unsigned long
+}
+
+func (d StaticRangeInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_startContainer, argOf(d.StartContainer))
+	f.Add(n_startOffset, core.Int(d.StartOffset))
+	f.Add(n_endContainer, argOf(d.EndContainer))
+	f.Add(n_endOffset, core.Int(d.EndOffset))
+	return f.Arg()
+}
+
+// StereoPannerOptions is a set of options. A zero field takes the default value.
+type StereoPannerOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Pan                   float64               // float = 0
+}
+
+func (d StereoPannerOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.Pan != 0 {
+		f.Add(n_pan, core.Float(d.Pan))
+	}
+	return f.Arg()
+}
+
+// StorageEstimate is a set of options. A zero field takes the default value.
+type StorageEstimate struct {
+	Usage *int64 // unsigned long long
+	Quota *int64 // unsigned long long
+}
+
+func (d StorageEstimate) arg() core.Arg {
+	var f core.Fields
+	if d.Usage != nil {
+		f.Add(n_usage, core.Float(float64(*d.Usage)))
+	}
+	if d.Quota != nil {
+		f.Add(n_quota, core.Float(float64(*d.Quota)))
+	}
+	return f.Arg()
+}
+
+func (d *StorageEstimate) decode(r core.Ref) (err error) {
+	if d.Usage, err = readPointer(r, n_usage, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.Quota, err = readPointer(r, n_quota, toNumber[int64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// StorageEventInit is a set of options. A zero field takes the default value.
+type StorageEventInit struct {
+	Bubbles     bool    // boolean = false
+	Cancelable  bool    // boolean = false
+	Composed    bool    // boolean = false
+	Key         string  // DOMString? = null
+	OldValue    string  // DOMString? = null
+	NewValue    string  // DOMString? = null
+	URL         string  // USVString = ""
+	StorageArea Storage // Storage? = null
+}
+
+func (d StorageEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Key != "" {
+		f.Add(n_key, core.String(d.Key))
+	}
+	if d.OldValue != "" {
+		f.Add(n_oldValue, core.String(d.OldValue))
+	}
+	if d.NewValue != "" {
+		f.Add(n_newValue, core.String(d.NewValue))
+	}
+	if d.URL != "" {
+		f.Add(n_url, core.String(d.URL))
+	}
+	if !d.StorageArea.IsNull() {
+		f.Add(n_storageArea, argOf(d.StorageArea))
+	}
+	return f.Arg()
+}
+
+// StreamPipeOptions is a set of options. A zero field takes the default value.
+type StreamPipeOptions struct {
+	PreventClose  bool        // boolean = false
+	PreventAbort  bool        // boolean = false
+	PreventCancel bool        // boolean = false
+	Signal        AbortSignal // AbortSignal
+}
+
+func (d StreamPipeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.PreventClose {
+		f.Add(n_preventClose, core.Bool(d.PreventClose))
+	}
+	if d.PreventAbort {
+		f.Add(n_preventAbort, core.Bool(d.PreventAbort))
+	}
+	if d.PreventCancel {
+		f.Add(n_preventCancel, core.Bool(d.PreventCancel))
+	}
+	if !d.Signal.IsNull() {
+		f.Add(n_signal, argOf(d.Signal))
+	}
+	return f.Arg()
+}
+
+// StructuredSerializeOptions is a set of options. A zero field takes the default value.
+type StructuredSerializeOptions struct {
+	Transfer []core.Arg // sequence<object> = []
+}
+
+func (d StructuredSerializeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Transfer != nil {
+		f.Add(n_transfer, listArg(d.Transfer, func(v core.Arg) core.Arg { return v }))
+	}
+	return f.Arg()
+}
+
+// SubmitEventInit is a set of options. A zero field takes the default value.
+type SubmitEventInit struct {
+	Bubbles    bool           // boolean = false
+	Cancelable bool           // boolean = false
+	Composed   bool           // boolean = false
+	Submitter  AnyHTMLElement // HTMLElement? = null
+}
+
+func (d SubmitEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Submitter != nil {
+		f.Add(n_submitter, argOf(d.Submitter))
+	}
+	return f.Arg()
+}
+
+// SvcOutputMetadata is a set of options. A zero field takes the default value.
+type SvcOutputMetadata struct {
+	TemporalLayerID *int // unsigned long
+}
+
+func (d SvcOutputMetadata) arg() core.Arg {
+	var f core.Fields
+	if d.TemporalLayerID != nil {
+		f.Add(n_temporalLayerId, core.Int(*d.TemporalLayerID))
+	}
+	return f.Arg()
+}
+
+func (d *SvcOutputMetadata) decode(r core.Ref) (err error) {
+	if d.TemporalLayerID, err = readPointer(r, n_temporalLayerId, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// TextDecodeOptions is a set of options. A zero field takes the default value.
+type TextDecodeOptions struct {
+	Stream bool // boolean = false
+}
+
+func (d TextDecodeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Stream {
+		f.Add(n_stream, core.Bool(d.Stream))
+	}
+	return f.Arg()
+}
+
+// TextDecoderOptions is a set of options. A zero field takes the default value.
+type TextDecoderOptions struct {
+	Fatal     bool // boolean = false
+	IgnoreBOM bool // boolean = false
+}
+
+func (d TextDecoderOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Fatal {
+		f.Add(n_fatal, core.Bool(d.Fatal))
+	}
+	if d.IgnoreBOM {
+		f.Add(n_ignoreBOM, core.Bool(d.IgnoreBOM))
+	}
+	return f.Arg()
+}
+
+// TextEncoderEncodeIntoResult is a set of options. A zero field takes the default value.
+type TextEncoderEncodeIntoResult struct {
+	Read    *int64 // unsigned long long
+	Written *int64 // unsigned long long
+}
+
+func (d TextEncoderEncodeIntoResult) arg() core.Arg {
+	var f core.Fields
+	if d.Read != nil {
+		f.Add(n_read, core.Float(float64(*d.Read)))
+	}
+	if d.Written != nil {
+		f.Add(n_written, core.Float(float64(*d.Written)))
+	}
+	return f.Arg()
+}
+
+func (d *TextEncoderEncodeIntoResult) decode(r core.Ref) (err error) {
+	if d.Read, err = readPointer(r, n_read, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.Written, err = readPointer(r, n_written, toNumber[int64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// TextTrackKind is an enumeration.
+type TextTrackKind string
+
+const (
+	TextTrackKindSubtitles    TextTrackKind = "subtitles"
+	TextTrackKindCaptions     TextTrackKind = "captions"
+	TextTrackKindDescriptions TextTrackKind = "descriptions"
+	TextTrackKindChapters     TextTrackKind = "chapters"
+	TextTrackKindMetadata     TextTrackKind = "metadata"
+)
+
+// TextTrackMode is an enumeration.
+type TextTrackMode string
+
+const (
+	TextTrackModeDisabled TextTrackMode = "disabled"
+	TextTrackModeHidden   TextTrackMode = "hidden"
+	TextTrackModeShowing  TextTrackMode = "showing"
+)
+
+// TimelineRangeOffset is a set of options. A zero field takes the default value.
+type TimelineRangeOffset struct {
+	RangeName string             // CSSOMString?
+	Offset    AnyCSSNumericValue // CSSNumericValue
+}
+
+func (d TimelineRangeOffset) arg() core.Arg {
+	var f core.Fields
+	if d.RangeName != "" {
+		f.Add(n_rangeName, core.String(d.RangeName))
+	}
+	if d.Offset != nil {
+		f.Add(n_offset, argOf(d.Offset))
+	}
+	return f.Arg()
+}
+
+// ToggleEventInit is a set of options. A zero field takes the default value.
+type ToggleEventInit struct {
+	Bubbles    bool       // boolean = false
+	Cancelable bool       // boolean = false
+	Composed   bool       // boolean = false
+	OldState   string     // DOMString = ""
+	NewState   string     // DOMString = ""
+	Source     AnyElement // Element? = null
+}
+
+func (d ToggleEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.OldState != "" {
+		f.Add(n_oldState, core.String(d.OldState))
+	}
+	if d.NewState != "" {
+		f.Add(n_newState, core.String(d.NewState))
+	}
+	if d.Source != nil {
+		f.Add(n_source, argOf(d.Source))
+	}
+	return f.Arg()
+}
+
+// TogglePopoverOptions is a set of options. A zero field takes the default value.
+type TogglePopoverOptions struct {
+	Source AnyHTMLElement // HTMLElement
+	Force  *bool          // boolean
+}
+
+func (d TogglePopoverOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Source != nil {
+		f.Add(n_source, argOf(d.Source))
+	}
+	if d.Force != nil {
+		f.Add(n_force, core.Bool(*d.Force))
+	}
+	return f.Arg()
+}
+
+// TouchEventInit is a set of options. A zero field takes the default value.
+type TouchEventInit struct {
+	Bubbles            bool    // boolean = false
+	Cancelable         bool    // boolean = false
+	Composed           bool    // boolean = false
+	View               Window  // Window? = null
+	Detail             int     // long = 0
+	Which              int     // unsigned long = 0
+	CtrlKey            bool    // boolean = false
+	ShiftKey           bool    // boolean = false
+	AltKey             bool    // boolean = false
+	MetaKey            bool    // boolean = false
+	ModifierAltGraph   bool    // boolean = false
+	ModifierCapsLock   bool    // boolean = false
+	ModifierFn         bool    // boolean = false
+	ModifierFnLock     bool    // boolean = false
+	ModifierHyper      bool    // boolean = false
+	ModifierNumLock    bool    // boolean = false
+	ModifierScrollLock bool    // boolean = false
+	ModifierSuper      bool    // boolean = false
+	ModifierSymbol     bool    // boolean = false
+	ModifierSymbolLock bool    // boolean = false
+	Touches            []Touch // sequence<Touch> = []
+	TargetTouches      []Touch // sequence<Touch> = []
+	ChangedTouches     []Touch // sequence<Touch> = []
+}
+
+func (d TouchEventInit) arg() core.Arg {
 	var f core.Fields
 	if d.Bubbles {
 		f.Add(n_bubbles, core.Bool(d.Bubbles))
@@ -1401,28 +13246,1621 @@ func (d MouseEventInit) arg() core.Arg {
 	if d.ModifierSymbolLock {
 		f.Add(n_modifierSymbolLock, core.Bool(d.ModifierSymbolLock))
 	}
-	if d.ScreenX != 0 {
-		f.Add(n_screenX, core.Int(d.ScreenX))
+	if d.Touches != nil {
+		f.Add(n_touches, listArg(d.Touches, func(v Touch) core.Arg { return argOf(v) }))
 	}
-	if d.ScreenY != 0 {
-		f.Add(n_screenY, core.Int(d.ScreenY))
+	if d.TargetTouches != nil {
+		f.Add(n_targetTouches, listArg(d.TargetTouches, func(v Touch) core.Arg { return argOf(v) }))
 	}
-	if d.ClientX != 0 {
-		f.Add(n_clientX, core.Int(d.ClientX))
-	}
-	if d.ClientY != 0 {
-		f.Add(n_clientY, core.Int(d.ClientY))
-	}
-	if d.Button != 0 {
-		f.Add(n_button, core.Int(d.Button))
-	}
-	if d.Buttons != 0 {
-		f.Add(n_buttons, core.Int(d.Buttons))
-	}
-	if d.RelatedTarget != nil {
-		f.Add(n_relatedTarget, argOf(d.RelatedTarget))
+	if d.ChangedTouches != nil {
+		f.Add(n_changedTouches, listArg(d.ChangedTouches, func(v Touch) core.Arg { return argOf(v) }))
 	}
 	return f.Arg()
+}
+
+// TouchInit is a set of options. A zero field takes the default value.
+type TouchInit struct {
+	Identifier    int            // required long
+	Target        AnyEventTarget // required EventTarget
+	ClientX       float64        // double = 0
+	ClientY       float64        // double = 0
+	ScreenX       float64        // double = 0
+	ScreenY       float64        // double = 0
+	PageX         float64        // double = 0
+	PageY         float64        // double = 0
+	RadiusX       float64        // float = 0
+	RadiusY       float64        // float = 0
+	RotationAngle float64        // float = 0
+	Force         float64        // float = 0
+	AltitudeAngle float64        // double = 0
+	AzimuthAngle  float64        // double = 0
+	TouchType     TouchType      // TouchType = "direct"
+}
+
+func (d TouchInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_identifier, core.Int(d.Identifier))
+	f.Add(n_target, argOf(d.Target))
+	if d.ClientX != 0 {
+		f.Add(n_clientX, core.Float(d.ClientX))
+	}
+	if d.ClientY != 0 {
+		f.Add(n_clientY, core.Float(d.ClientY))
+	}
+	if d.ScreenX != 0 {
+		f.Add(n_screenX, core.Float(d.ScreenX))
+	}
+	if d.ScreenY != 0 {
+		f.Add(n_screenY, core.Float(d.ScreenY))
+	}
+	if d.PageX != 0 {
+		f.Add(n_pageX, core.Float(d.PageX))
+	}
+	if d.PageY != 0 {
+		f.Add(n_pageY, core.Float(d.PageY))
+	}
+	if d.RadiusX != 0 {
+		f.Add(n_radiusX, core.Float(d.RadiusX))
+	}
+	if d.RadiusY != 0 {
+		f.Add(n_radiusY, core.Float(d.RadiusY))
+	}
+	if d.RotationAngle != 0 {
+		f.Add(n_rotationAngle, core.Float(d.RotationAngle))
+	}
+	if d.Force != 0 {
+		f.Add(n_force, core.Float(d.Force))
+	}
+	if d.AltitudeAngle != 0 {
+		f.Add(n_altitudeAngle, core.Float(d.AltitudeAngle))
+	}
+	if d.AzimuthAngle != 0 {
+		f.Add(n_azimuthAngle, core.Float(d.AzimuthAngle))
+	}
+	if d.TouchType != "" {
+		f.Add(n_touchType, enumArg(d.TouchType))
+	}
+	return f.Arg()
+}
+
+// TouchType is an enumeration.
+type TouchType string
+
+const (
+	TouchTypeDirect TouchType = "direct"
+	TouchTypeStylus TouchType = "stylus"
+)
+
+// TrackEventInit is a set of options. A zero field takes the default value.
+type TrackEventInit struct {
+	Bubbles    bool // boolean = false
+	Cancelable bool // boolean = false
+	Composed   bool // boolean = false
+}
+
+func (d TrackEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	return f.Arg()
+}
+
+// TransferFunction is an enumeration.
+type TransferFunction string
+
+const (
+	TransferFunctionSrgb TransferFunction = "srgb"
+	TransferFunctionPq   TransferFunction = "pq"
+	TransferFunctionHlg  TransferFunction = "hlg"
+)
+
+// TransitionEventInit is a set of options. A zero field takes the default value.
+type TransitionEventInit struct {
+	Bubbles       bool          // boolean = false
+	Cancelable    bool          // boolean = false
+	Composed      bool          // boolean = false
+	PropertyName  string        // CSSOMString = ""
+	ElapsedTime   float64       // double = 0.0
+	PseudoElement string        // CSSOMString = ""
+	Animation     CSSTransition // CSSTransition? = null
+}
+
+func (d TransitionEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.PropertyName != "" {
+		f.Add(n_propertyName, core.String(d.PropertyName))
+	}
+	if d.ElapsedTime != 0 {
+		f.Add(n_elapsedTime, core.Float(d.ElapsedTime))
+	}
+	if d.PseudoElement != "" {
+		f.Add(n_pseudoElement, core.String(d.PseudoElement))
+	}
+	if !d.Animation.IsNull() {
+		f.Add(n_animation, argOf(d.Animation))
+	}
+	return f.Arg()
+}
+
+// TrustedTypePolicyOptions is a set of options. A zero field takes the default value.
+type TrustedTypePolicyOptions struct {
+	CreateHTML          func(input string, arguments ...core.Ref) string                               // CreateHTMLCallback
+	CreateScript        func(input string, arguments ...core.Ref) string                               // CreateScriptCallback
+	CreateScriptURL     func(input string, arguments ...core.Ref) string                               // CreateScriptURLCallback
+	CreateParserOptions func(options SetHTMLUnsafeOptions, arguments ...core.Ref) SetHTMLUnsafeOptions // CreateParserOptionsCallback
+}
+
+func (d TrustedTypePolicyOptions) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	if d.CreateHTML != nil {
+		f.Add(n_createHTML, fn.arg(d.CreateHTML == nil, func(a []core.Ref) core.Arg {
+			return core.String(d.CreateHTML(argAt(a, 0, toString), restOf(a, 1, toRef)...))
+		}))
+	}
+	if d.CreateScript != nil {
+		f.Add(n_createScript, fn.arg(d.CreateScript == nil, func(a []core.Ref) core.Arg {
+			return core.String(d.CreateScript(argAt(a, 0, toString), restOf(a, 1, toRef)...))
+		}))
+	}
+	if d.CreateScriptURL != nil {
+		f.Add(n_createScriptURL, fn.arg(d.CreateScriptURL == nil, func(a []core.Ref) core.Arg {
+			return core.String(d.CreateScriptURL(argAt(a, 0, toString), restOf(a, 1, toRef)...))
+		}))
+	}
+	if d.CreateParserOptions != nil {
+		f.Add(n_createParserOptions, fn.arg(d.CreateParserOptions == nil, func(a []core.Ref) core.Arg {
+			return d.CreateParserOptions(argAt(a, 0, toDict[SetHTMLUnsafeOptions]), restOf(a, 1, toRef)...).arg()
+		}))
+	}
+	return f.Arg()
+}
+
+// UIEventInit is a set of options. A zero field takes the default value.
+type UIEventInit struct {
+	Bubbles    bool   // boolean = false
+	Cancelable bool   // boolean = false
+	Composed   bool   // boolean = false
+	View       Window // Window? = null
+	Detail     int    // long = 0
+	Which      int    // unsigned long = 0
+}
+
+func (d UIEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if !d.View.IsNull() {
+		f.Add(n_view, argOf(d.View))
+	}
+	if d.Detail != 0 {
+		f.Add(n_detail, core.Int(d.Detail))
+	}
+	if d.Which != 0 {
+		f.Add(n_which, core.Int(d.Which))
+	}
+	return f.Arg()
+}
+
+// ULongRange is a set of options. A zero field takes the default value.
+type ULongRange struct {
+	Max *int // unsigned long
+	Min *int // unsigned long
+}
+
+func (d ULongRange) arg() core.Arg {
+	var f core.Fields
+	if d.Max != nil {
+		f.Add(n_max, core.Int(*d.Max))
+	}
+	if d.Min != nil {
+		f.Add(n_min, core.Int(*d.Min))
+	}
+	return f.Arg()
+}
+
+func (d *ULongRange) decode(r core.Ref) (err error) {
+	if d.Max, err = readPointer(r, n_max, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Min, err = readPointer(r, n_min, toNumber[int]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// URLPatternComponentResult is a set of options. A zero field takes the default value.
+type URLPatternComponentResult struct {
+	Input  string            // USVString
+	Groups map[string]string // record<USVString, (USVString or undefined)>
+}
+
+func (d URLPatternComponentResult) arg() core.Arg {
+	var f core.Fields
+	if d.Input != "" {
+		f.Add(n_input, core.String(d.Input))
+	}
+	if d.Groups != nil {
+		f.Add(n_groups, recordArg(d.Groups, func(v string) core.Arg { return core.String(v) }))
+	}
+	return f.Arg()
+}
+
+func (d *URLPatternComponentResult) decode(r core.Ref) (err error) {
+	if d.Input, err = read(r, n_input, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// URLPatternInit is a set of options. A zero field takes the default value.
+type URLPatternInit struct {
+	Protocol string // USVString
+	Username string // USVString
+	Password string // USVString
+	Hostname string // USVString
+	Port     string // USVString
+	Pathname string // USVString
+	Search   string // USVString
+	Hash     string // USVString
+	BaseURL  string // USVString
+}
+
+func (d URLPatternInit) arg() core.Arg {
+	var f core.Fields
+	if d.Protocol != "" {
+		f.Add(n_protocol, core.String(d.Protocol))
+	}
+	if d.Username != "" {
+		f.Add(n_username, core.String(d.Username))
+	}
+	if d.Password != "" {
+		f.Add(n_password, core.String(d.Password))
+	}
+	if d.Hostname != "" {
+		f.Add(n_hostname, core.String(d.Hostname))
+	}
+	if d.Port != "" {
+		f.Add(n_port, core.String(d.Port))
+	}
+	if d.Pathname != "" {
+		f.Add(n_pathname, core.String(d.Pathname))
+	}
+	if d.Search != "" {
+		f.Add(n_search, core.String(d.Search))
+	}
+	if d.Hash != "" {
+		f.Add(n_hash, core.String(d.Hash))
+	}
+	if d.BaseURL != "" {
+		f.Add(n_baseURL, core.String(d.BaseURL))
+	}
+	return f.Arg()
+}
+
+func (d *URLPatternInit) decode(r core.Ref) (err error) {
+	if d.Protocol, err = read(r, n_protocol, toString); err != nil {
+		return err
+	}
+	if d.Username, err = read(r, n_username, toString); err != nil {
+		return err
+	}
+	if d.Password, err = read(r, n_password, toString); err != nil {
+		return err
+	}
+	if d.Hostname, err = read(r, n_hostname, toString); err != nil {
+		return err
+	}
+	if d.Port, err = read(r, n_port, toString); err != nil {
+		return err
+	}
+	if d.Pathname, err = read(r, n_pathname, toString); err != nil {
+		return err
+	}
+	if d.Search, err = read(r, n_search, toString); err != nil {
+		return err
+	}
+	if d.Hash, err = read(r, n_hash, toString); err != nil {
+		return err
+	}
+	if d.BaseURL, err = read(r, n_baseURL, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// URLPatternOptions is a set of options. A zero field takes the default value.
+type URLPatternOptions struct {
+	IgnoreCase bool // boolean = false
+}
+
+func (d URLPatternOptions) arg() core.Arg {
+	var f core.Fields
+	if d.IgnoreCase {
+		f.Add(n_ignoreCase, core.Bool(d.IgnoreCase))
+	}
+	return f.Arg()
+}
+
+// URLPatternResult is a set of options. A zero field takes the default value.
+type URLPatternResult struct {
+	Inputs   []URLPatternInit           // sequence<URLPatternInput>
+	Protocol *URLPatternComponentResult // URLPatternComponentResult
+	Username *URLPatternComponentResult // URLPatternComponentResult
+	Password *URLPatternComponentResult // URLPatternComponentResult
+	Hostname *URLPatternComponentResult // URLPatternComponentResult
+	Port     *URLPatternComponentResult // URLPatternComponentResult
+	Pathname *URLPatternComponentResult // URLPatternComponentResult
+	Search   *URLPatternComponentResult // URLPatternComponentResult
+	Hash     *URLPatternComponentResult // URLPatternComponentResult
+}
+
+func (d URLPatternResult) arg() core.Arg {
+	var f core.Fields
+	if d.Inputs != nil {
+		f.Add(n_inputs, listArg(d.Inputs, func(v URLPatternInit) core.Arg { return v.arg() }))
+	}
+	if d.Protocol != nil {
+		f.Add(n_protocol, d.Protocol.arg())
+	}
+	if d.Username != nil {
+		f.Add(n_username, d.Username.arg())
+	}
+	if d.Password != nil {
+		f.Add(n_password, d.Password.arg())
+	}
+	if d.Hostname != nil {
+		f.Add(n_hostname, d.Hostname.arg())
+	}
+	if d.Port != nil {
+		f.Add(n_port, d.Port.arg())
+	}
+	if d.Pathname != nil {
+		f.Add(n_pathname, d.Pathname.arg())
+	}
+	if d.Search != nil {
+		f.Add(n_search, d.Search.arg())
+	}
+	if d.Hash != nil {
+		f.Add(n_hash, d.Hash.arg())
+	}
+	return f.Arg()
+}
+
+func (d *URLPatternResult) decode(r core.Ref) (err error) {
+	if d.Inputs, err = read(r, n_inputs, func(r core.Ref) ([]URLPatternInit, error) { return list(r, nil, toDict[URLPatternInit]) }); err != nil {
+		return err
+	}
+	if d.Protocol, err = readPointer(r, n_protocol, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	if d.Username, err = readPointer(r, n_username, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	if d.Password, err = readPointer(r, n_password, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	if d.Hostname, err = readPointer(r, n_hostname, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	if d.Port, err = readPointer(r, n_port, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	if d.Pathname, err = readPointer(r, n_pathname, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	if d.Search, err = readPointer(r, n_search, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	if d.Hash, err = readPointer(r, n_hash, toDict[URLPatternComponentResult]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// UnknownCredentialOptions is a set of options. A zero field takes the default value.
+type UnknownCredentialOptions struct {
+	RpID         string // required DOMString
+	CredentialID string // required Base64URLString
+}
+
+func (d UnknownCredentialOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_rpId, core.String(d.RpID))
+	f.Add(n_credentialId, core.String(d.CredentialID))
+	return f.Arg()
+}
+
+// ValidityStateFlags is a set of options. A zero field takes the default value.
+type ValidityStateFlags struct {
+	ValueMissing    bool // boolean = false
+	TypeMismatch    bool // boolean = false
+	PatternMismatch bool // boolean = false
+	TooLong         bool // boolean = false
+	TooShort        bool // boolean = false
+	RangeUnderflow  bool // boolean = false
+	RangeOverflow   bool // boolean = false
+	StepMismatch    bool // boolean = false
+	BadInput        bool // boolean = false
+	CustomError     bool // boolean = false
+}
+
+func (d ValidityStateFlags) arg() core.Arg {
+	var f core.Fields
+	if d.ValueMissing {
+		f.Add(n_valueMissing, core.Bool(d.ValueMissing))
+	}
+	if d.TypeMismatch {
+		f.Add(n_typeMismatch, core.Bool(d.TypeMismatch))
+	}
+	if d.PatternMismatch {
+		f.Add(n_patternMismatch, core.Bool(d.PatternMismatch))
+	}
+	if d.TooLong {
+		f.Add(n_tooLong, core.Bool(d.TooLong))
+	}
+	if d.TooShort {
+		f.Add(n_tooShort, core.Bool(d.TooShort))
+	}
+	if d.RangeUnderflow {
+		f.Add(n_rangeUnderflow, core.Bool(d.RangeUnderflow))
+	}
+	if d.RangeOverflow {
+		f.Add(n_rangeOverflow, core.Bool(d.RangeOverflow))
+	}
+	if d.StepMismatch {
+		f.Add(n_stepMismatch, core.Bool(d.StepMismatch))
+	}
+	if d.BadInput {
+		f.Add(n_badInput, core.Bool(d.BadInput))
+	}
+	if d.CustomError {
+		f.Add(n_customError, core.Bool(d.CustomError))
+	}
+	return f.Arg()
+}
+
+// VideoColorPrimaries is an enumeration.
+type VideoColorPrimaries string
+
+const (
+	VideoColorPrimariesBt709     VideoColorPrimaries = "bt709"
+	VideoColorPrimariesBt470bg   VideoColorPrimaries = "bt470bg"
+	VideoColorPrimariesSmpte170m VideoColorPrimaries = "smpte170m"
+	VideoColorPrimariesBt2020    VideoColorPrimaries = "bt2020"
+	VideoColorPrimariesSmpte432  VideoColorPrimaries = "smpte432"
+)
+
+// VideoColorSpaceInit is a set of options. A zero field takes the default value.
+type VideoColorSpaceInit struct {
+	Primaries VideoColorPrimaries          // VideoColorPrimaries? = null
+	Transfer  VideoTransferCharacteristics // VideoTransferCharacteristics? = null
+	Matrix    VideoMatrixCoefficients      // VideoMatrixCoefficients? = null
+	FullRange *bool                        // boolean? = null
+}
+
+func (d VideoColorSpaceInit) arg() core.Arg {
+	var f core.Fields
+	if d.Primaries != "" {
+		f.Add(n_primaries, enumArg(d.Primaries))
+	}
+	if d.Transfer != "" {
+		f.Add(n_transfer, enumArg(d.Transfer))
+	}
+	if d.Matrix != "" {
+		f.Add(n_matrix, enumArg(d.Matrix))
+	}
+	if d.FullRange != nil {
+		f.Add(n_fullRange, core.Bool(*d.FullRange))
+	}
+	return f.Arg()
+}
+
+func (d *VideoColorSpaceInit) decode(r core.Ref) (err error) {
+	if d.Primaries, err = read(r, n_primaries, toEnum[VideoColorPrimaries]); err != nil {
+		return err
+	}
+	if d.Transfer, err = read(r, n_transfer, toEnum[VideoTransferCharacteristics]); err != nil {
+		return err
+	}
+	if d.Matrix, err = read(r, n_matrix, toEnum[VideoMatrixCoefficients]); err != nil {
+		return err
+	}
+	if d.FullRange, err = readPointer(r, n_fullRange, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// VideoConfiguration is a set of options. A zero field takes the default value.
+type VideoConfiguration struct {
+	ContentType        string           // required DOMString
+	Width              int              // required unsigned long
+	Height             int              // required unsigned long
+	Bitrate            int64            // required unsigned long long
+	Framerate          float64          // required double
+	HasAlphaChannel    *bool            // boolean
+	HdrMetadataType    HdrMetadataType  // HdrMetadataType
+	ColorGamut         ColorGamut       // ColorGamut
+	TransferFunction   TransferFunction // TransferFunction
+	ScalabilityMode    string           // DOMString
+	SpatialScalability *bool            // boolean
+}
+
+func (d VideoConfiguration) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_contentType, core.String(d.ContentType))
+	f.Add(n_width, core.Int(d.Width))
+	f.Add(n_height, core.Int(d.Height))
+	f.Add(n_bitrate, core.Float(float64(d.Bitrate)))
+	f.Add(n_framerate, core.Float(d.Framerate))
+	if d.HasAlphaChannel != nil {
+		f.Add(n_hasAlphaChannel, core.Bool(*d.HasAlphaChannel))
+	}
+	if d.HdrMetadataType != "" {
+		f.Add(n_hdrMetadataType, enumArg(d.HdrMetadataType))
+	}
+	if d.ColorGamut != "" {
+		f.Add(n_colorGamut, enumArg(d.ColorGamut))
+	}
+	if d.TransferFunction != "" {
+		f.Add(n_transferFunction, enumArg(d.TransferFunction))
+	}
+	if d.ScalabilityMode != "" {
+		f.Add(n_scalabilityMode, core.String(d.ScalabilityMode))
+	}
+	if d.SpatialScalability != nil {
+		f.Add(n_spatialScalability, core.Bool(*d.SpatialScalability))
+	}
+	return f.Arg()
+}
+
+func (d *VideoConfiguration) decode(r core.Ref) (err error) {
+	if d.ContentType, err = read(r, n_contentType, toString); err != nil {
+		return err
+	}
+	if d.Width, err = read(r, n_width, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Height, err = read(r, n_height, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Bitrate, err = read(r, n_bitrate, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.Framerate, err = read(r, n_framerate, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.HasAlphaChannel, err = readPointer(r, n_hasAlphaChannel, toBool); err != nil {
+		return err
+	}
+	if d.HdrMetadataType, err = read(r, n_hdrMetadataType, toEnum[HdrMetadataType]); err != nil {
+		return err
+	}
+	if d.ColorGamut, err = read(r, n_colorGamut, toEnum[ColorGamut]); err != nil {
+		return err
+	}
+	if d.TransferFunction, err = read(r, n_transferFunction, toEnum[TransferFunction]); err != nil {
+		return err
+	}
+	if d.ScalabilityMode, err = read(r, n_scalabilityMode, toString); err != nil {
+		return err
+	}
+	if d.SpatialScalability, err = readPointer(r, n_spatialScalability, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// VideoDecoderConfig is a set of options. A zero field takes the default value.
+type VideoDecoderConfig struct {
+	Codec                string               // required DOMString
+	Description          []byte               // AllowSharedBufferSource
+	CodedWidth           *int                 // unsigned long
+	CodedHeight          *int                 // unsigned long
+	DisplayAspectWidth   *int                 // unsigned long
+	DisplayAspectHeight  *int                 // unsigned long
+	ColorSpace           *VideoColorSpaceInit // VideoColorSpaceInit
+	HardwareAcceleration HardwareAcceleration // HardwareAcceleration = "no-preference"
+	OptimizeForLatency   bool                 // boolean = false
+	Rotation             float64              // double = 0
+	Flip                 bool                 // boolean = false
+}
+
+func (d VideoDecoderConfig) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_codec, core.String(d.Codec))
+	if d.Description != nil {
+		f.Add(n_description, core.Bytes(d.Description))
+	}
+	if d.CodedWidth != nil {
+		f.Add(n_codedWidth, core.Int(*d.CodedWidth))
+	}
+	if d.CodedHeight != nil {
+		f.Add(n_codedHeight, core.Int(*d.CodedHeight))
+	}
+	if d.DisplayAspectWidth != nil {
+		f.Add(n_displayAspectWidth, core.Int(*d.DisplayAspectWidth))
+	}
+	if d.DisplayAspectHeight != nil {
+		f.Add(n_displayAspectHeight, core.Int(*d.DisplayAspectHeight))
+	}
+	if d.ColorSpace != nil {
+		f.Add(n_colorSpace, d.ColorSpace.arg())
+	}
+	if d.HardwareAcceleration != "" {
+		f.Add(n_hardwareAcceleration, enumArg(d.HardwareAcceleration))
+	}
+	if d.OptimizeForLatency {
+		f.Add(n_optimizeForLatency, core.Bool(d.OptimizeForLatency))
+	}
+	if d.Rotation != 0 {
+		f.Add(n_rotation, core.Float(d.Rotation))
+	}
+	if d.Flip {
+		f.Add(n_flip, core.Bool(d.Flip))
+	}
+	return f.Arg()
+}
+
+func (d *VideoDecoderConfig) decode(r core.Ref) (err error) {
+	if d.Codec, err = read(r, n_codec, toString); err != nil {
+		return err
+	}
+	if d.Description, err = read(r, n_description, toBytes); err != nil {
+		return err
+	}
+	if d.CodedWidth, err = readPointer(r, n_codedWidth, toNumber[int]); err != nil {
+		return err
+	}
+	if d.CodedHeight, err = readPointer(r, n_codedHeight, toNumber[int]); err != nil {
+		return err
+	}
+	if d.DisplayAspectWidth, err = readPointer(r, n_displayAspectWidth, toNumber[int]); err != nil {
+		return err
+	}
+	if d.DisplayAspectHeight, err = readPointer(r, n_displayAspectHeight, toNumber[int]); err != nil {
+		return err
+	}
+	if d.ColorSpace, err = readPointer(r, n_colorSpace, toDict[VideoColorSpaceInit]); err != nil {
+		return err
+	}
+	if d.HardwareAcceleration, err = read(r, n_hardwareAcceleration, toEnum[HardwareAcceleration]); err != nil {
+		return err
+	}
+	if d.OptimizeForLatency, err = read(r, n_optimizeForLatency, toBool); err != nil {
+		return err
+	}
+	if d.Rotation, err = read(r, n_rotation, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Flip, err = read(r, n_flip, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// VideoDecoderInit is a set of options. A zero field takes the default value.
+type VideoDecoderInit struct {
+	Output func(output VideoFrame)  // required VideoFrameOutputCallback
+	Error  func(error DOMException) // required WebCodecsErrorCallback
+}
+
+func (d VideoDecoderInit) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	f.Add(n_output, fn.arg(d.Output == nil, func(a []core.Ref) core.Arg {
+		d.Output(argAt(a, 0, to[VideoFrame]))
+		return core.Arg{}
+	}))
+	f.Add(n_error, fn.arg(d.Error == nil, func(a []core.Ref) core.Arg {
+		d.Error(argAt(a, 0, to[DOMException]))
+		return core.Arg{}
+	}))
+	return f.Arg()
+}
+
+// VideoDecoderSupport is a set of options. A zero field takes the default value.
+type VideoDecoderSupport struct {
+	Supported *bool               // boolean
+	Config    *VideoDecoderConfig // VideoDecoderConfig
+}
+
+func (d VideoDecoderSupport) arg() core.Arg {
+	var f core.Fields
+	if d.Supported != nil {
+		f.Add(n_supported, core.Bool(*d.Supported))
+	}
+	if d.Config != nil {
+		f.Add(n_config, d.Config.arg())
+	}
+	return f.Arg()
+}
+
+func (d *VideoDecoderSupport) decode(r core.Ref) (err error) {
+	if d.Supported, err = readPointer(r, n_supported, toBool); err != nil {
+		return err
+	}
+	if d.Config, err = readPointer(r, n_config, toDict[VideoDecoderConfig]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// VideoEncoderBitrateMode is an enumeration.
+type VideoEncoderBitrateMode string
+
+const (
+	VideoEncoderBitrateModeConstant  VideoEncoderBitrateMode = "constant"
+	VideoEncoderBitrateModeVariable  VideoEncoderBitrateMode = "variable"
+	VideoEncoderBitrateModeQuantizer VideoEncoderBitrateMode = "quantizer"
+)
+
+// VideoEncoderConfig is a set of options. A zero field takes the default value.
+type VideoEncoderConfig struct {
+	Codec                string                  // required DOMString
+	Width                int                     // required unsigned long
+	Height               int                     // required unsigned long
+	DisplayWidth         *int                    // unsigned long
+	DisplayHeight        *int                    // unsigned long
+	Bitrate              *int64                  // unsigned long long
+	Framerate            *float64                // double
+	HardwareAcceleration HardwareAcceleration    // HardwareAcceleration = "no-preference"
+	Alpha                AlphaOption             // AlphaOption = "discard"
+	ScalabilityMode      string                  // DOMString
+	BitrateMode          VideoEncoderBitrateMode // VideoEncoderBitrateMode = "variable"
+	LatencyMode          LatencyMode             // LatencyMode = "quality"
+	ContentHint          string                  // DOMString
+}
+
+func (d VideoEncoderConfig) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_codec, core.String(d.Codec))
+	f.Add(n_width, core.Int(d.Width))
+	f.Add(n_height, core.Int(d.Height))
+	if d.DisplayWidth != nil {
+		f.Add(n_displayWidth, core.Int(*d.DisplayWidth))
+	}
+	if d.DisplayHeight != nil {
+		f.Add(n_displayHeight, core.Int(*d.DisplayHeight))
+	}
+	if d.Bitrate != nil {
+		f.Add(n_bitrate, core.Float(float64(*d.Bitrate)))
+	}
+	if d.Framerate != nil {
+		f.Add(n_framerate, core.Float(*d.Framerate))
+	}
+	if d.HardwareAcceleration != "" {
+		f.Add(n_hardwareAcceleration, enumArg(d.HardwareAcceleration))
+	}
+	if d.Alpha != "" {
+		f.Add(n_alpha, enumArg(d.Alpha))
+	}
+	if d.ScalabilityMode != "" {
+		f.Add(n_scalabilityMode, core.String(d.ScalabilityMode))
+	}
+	if d.BitrateMode != "" {
+		f.Add(n_bitrateMode, enumArg(d.BitrateMode))
+	}
+	if d.LatencyMode != "" {
+		f.Add(n_latencyMode, enumArg(d.LatencyMode))
+	}
+	if d.ContentHint != "" {
+		f.Add(n_contentHint, core.String(d.ContentHint))
+	}
+	return f.Arg()
+}
+
+func (d *VideoEncoderConfig) decode(r core.Ref) (err error) {
+	if d.Codec, err = read(r, n_codec, toString); err != nil {
+		return err
+	}
+	if d.Width, err = read(r, n_width, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Height, err = read(r, n_height, toNumber[int]); err != nil {
+		return err
+	}
+	if d.DisplayWidth, err = readPointer(r, n_displayWidth, toNumber[int]); err != nil {
+		return err
+	}
+	if d.DisplayHeight, err = readPointer(r, n_displayHeight, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Bitrate, err = readPointer(r, n_bitrate, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.Framerate, err = readPointer(r, n_framerate, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.HardwareAcceleration, err = read(r, n_hardwareAcceleration, toEnum[HardwareAcceleration]); err != nil {
+		return err
+	}
+	if d.Alpha, err = read(r, n_alpha, toEnum[AlphaOption]); err != nil {
+		return err
+	}
+	if d.ScalabilityMode, err = read(r, n_scalabilityMode, toString); err != nil {
+		return err
+	}
+	if d.BitrateMode, err = read(r, n_bitrateMode, toEnum[VideoEncoderBitrateMode]); err != nil {
+		return err
+	}
+	if d.LatencyMode, err = read(r, n_latencyMode, toEnum[LatencyMode]); err != nil {
+		return err
+	}
+	if d.ContentHint, err = read(r, n_contentHint, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// VideoEncoderEncodeOptions is a set of options. A zero field takes the default value.
+type VideoEncoderEncodeOptions struct {
+	KeyFrame bool // boolean = false
+}
+
+func (d VideoEncoderEncodeOptions) arg() core.Arg {
+	var f core.Fields
+	if d.KeyFrame {
+		f.Add(n_keyFrame, core.Bool(d.KeyFrame))
+	}
+	return f.Arg()
+}
+
+// VideoEncoderInit is a set of options. A zero field takes the default value.
+type VideoEncoderInit struct {
+	Output func(chunk EncodedVideoChunk, metadata EncodedVideoChunkMetadata) // required EncodedVideoChunkOutputCallback
+	Error  func(error DOMException)                                          // required WebCodecsErrorCallback
+}
+
+func (d VideoEncoderInit) arg(fn *funcs) core.Arg {
+	var f core.Fields
+	f.Add(n_output, fn.arg(d.Output == nil, func(a []core.Ref) core.Arg {
+		d.Output(argAt(a, 0, to[EncodedVideoChunk]), argAt(a, 1, toDict[EncodedVideoChunkMetadata]))
+		return core.Arg{}
+	}))
+	f.Add(n_error, fn.arg(d.Error == nil, func(a []core.Ref) core.Arg {
+		d.Error(argAt(a, 0, to[DOMException]))
+		return core.Arg{}
+	}))
+	return f.Arg()
+}
+
+// VideoEncoderSupport is a set of options. A zero field takes the default value.
+type VideoEncoderSupport struct {
+	Supported *bool               // boolean
+	Config    *VideoEncoderConfig // VideoEncoderConfig
+}
+
+func (d VideoEncoderSupport) arg() core.Arg {
+	var f core.Fields
+	if d.Supported != nil {
+		f.Add(n_supported, core.Bool(*d.Supported))
+	}
+	if d.Config != nil {
+		f.Add(n_config, d.Config.arg())
+	}
+	return f.Arg()
+}
+
+func (d *VideoEncoderSupport) decode(r core.Ref) (err error) {
+	if d.Supported, err = readPointer(r, n_supported, toBool); err != nil {
+		return err
+	}
+	if d.Config, err = readPointer(r, n_config, toDict[VideoEncoderConfig]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// VideoFrameBufferInit is a set of options. A zero field takes the default value.
+type VideoFrameBufferInit struct {
+	Format        VideoPixelFormat     // required VideoPixelFormat
+	CodedWidth    int                  // required unsigned long
+	CodedHeight   int                  // required unsigned long
+	Timestamp     int64                // required long long
+	Duration      *int64               // unsigned long long
+	Layout        []PlaneLayout        // sequence<PlaneLayout>
+	VisibleRect   *DOMRectInit         // DOMRectInit
+	Rotation      float64              // double = 0
+	Flip          bool                 // boolean = false
+	DisplayWidth  *int                 // unsigned long
+	DisplayHeight *int                 // unsigned long
+	ColorSpace    *VideoColorSpaceInit // VideoColorSpaceInit
+	Transfer      [][]byte             // sequence<ArrayBuffer> = []
+	Metadata      *VideoFrameMetadata  // VideoFrameMetadata
+}
+
+func (d VideoFrameBufferInit) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_format, enumArg(d.Format))
+	f.Add(n_codedWidth, core.Int(d.CodedWidth))
+	f.Add(n_codedHeight, core.Int(d.CodedHeight))
+	f.Add(n_timestamp, core.Float(float64(d.Timestamp)))
+	if d.Duration != nil {
+		f.Add(n_duration, core.Float(float64(*d.Duration)))
+	}
+	if d.Layout != nil {
+		f.Add(n_layout, listArg(d.Layout, func(v PlaneLayout) core.Arg { return v.arg() }))
+	}
+	if d.VisibleRect != nil {
+		f.Add(n_visibleRect, d.VisibleRect.arg())
+	}
+	if d.Rotation != 0 {
+		f.Add(n_rotation, core.Float(d.Rotation))
+	}
+	if d.Flip {
+		f.Add(n_flip, core.Bool(d.Flip))
+	}
+	if d.DisplayWidth != nil {
+		f.Add(n_displayWidth, core.Int(*d.DisplayWidth))
+	}
+	if d.DisplayHeight != nil {
+		f.Add(n_displayHeight, core.Int(*d.DisplayHeight))
+	}
+	if d.ColorSpace != nil {
+		f.Add(n_colorSpace, d.ColorSpace.arg())
+	}
+	if d.Transfer != nil {
+		f.Add(n_transfer, listArg(d.Transfer, func(v []byte) core.Arg { return core.Bytes(v) }))
+	}
+	if d.Metadata != nil {
+		f.Add(n_metadata, d.Metadata.arg())
+	}
+	return f.Arg()
+}
+
+// VideoFrameCopyToOptions is a set of options. A zero field takes the default value.
+type VideoFrameCopyToOptions struct {
+	Rect       *DOMRectInit         // DOMRectInit
+	Layout     []PlaneLayout        // sequence<PlaneLayout>
+	Format     VideoPixelFormat     // VideoPixelFormat
+	ColorSpace PredefinedColorSpace // PredefinedColorSpace
+}
+
+func (d VideoFrameCopyToOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Rect != nil {
+		f.Add(n_rect, d.Rect.arg())
+	}
+	if d.Layout != nil {
+		f.Add(n_layout, listArg(d.Layout, func(v PlaneLayout) core.Arg { return v.arg() }))
+	}
+	if d.Format != "" {
+		f.Add(n_format, enumArg(d.Format))
+	}
+	if d.ColorSpace != "" {
+		f.Add(n_colorSpace, enumArg(d.ColorSpace))
+	}
+	return f.Arg()
+}
+
+// VideoFrameMetadata is a set of options. A zero field takes the default value.
+type VideoFrameMetadata struct {
+}
+
+func (d VideoFrameMetadata) arg() core.Arg {
+	var f core.Fields
+	return f.Arg()
+}
+
+func (d *VideoFrameMetadata) decode(r core.Ref) (err error) {
+	return nil
+}
+
+// VideoMatrixCoefficients is an enumeration.
+type VideoMatrixCoefficients string
+
+const (
+	VideoMatrixCoefficientsRgb       VideoMatrixCoefficients = "rgb"
+	VideoMatrixCoefficientsBt709     VideoMatrixCoefficients = "bt709"
+	VideoMatrixCoefficientsBt470bg   VideoMatrixCoefficients = "bt470bg"
+	VideoMatrixCoefficientsSmpte170m VideoMatrixCoefficients = "smpte170m"
+	VideoMatrixCoefficientsBt2020Ncl VideoMatrixCoefficients = "bt2020-ncl"
+)
+
+// VideoPixelFormat is an enumeration.
+type VideoPixelFormat string
+
+const (
+	VideoPixelFormatI420     VideoPixelFormat = "I420"
+	VideoPixelFormatI420P10  VideoPixelFormat = "I420P10"
+	VideoPixelFormatI420P12  VideoPixelFormat = "I420P12"
+	VideoPixelFormatI420A    VideoPixelFormat = "I420A"
+	VideoPixelFormatI420AP10 VideoPixelFormat = "I420AP10"
+	VideoPixelFormatI420AP12 VideoPixelFormat = "I420AP12"
+	VideoPixelFormatI422     VideoPixelFormat = "I422"
+	VideoPixelFormatI422P10  VideoPixelFormat = "I422P10"
+	VideoPixelFormatI422P12  VideoPixelFormat = "I422P12"
+	VideoPixelFormatI422A    VideoPixelFormat = "I422A"
+	VideoPixelFormatI422AP10 VideoPixelFormat = "I422AP10"
+	VideoPixelFormatI422AP12 VideoPixelFormat = "I422AP12"
+	VideoPixelFormatI444     VideoPixelFormat = "I444"
+	VideoPixelFormatI444P10  VideoPixelFormat = "I444P10"
+	VideoPixelFormatI444P12  VideoPixelFormat = "I444P12"
+	VideoPixelFormatI444A    VideoPixelFormat = "I444A"
+	VideoPixelFormatI444AP10 VideoPixelFormat = "I444AP10"
+	VideoPixelFormatI444AP12 VideoPixelFormat = "I444AP12"
+	VideoPixelFormatNV12     VideoPixelFormat = "NV12"
+	VideoPixelFormatRGBA     VideoPixelFormat = "RGBA"
+	VideoPixelFormatRGBX     VideoPixelFormat = "RGBX"
+	VideoPixelFormatBGRA     VideoPixelFormat = "BGRA"
+	VideoPixelFormatBGRX     VideoPixelFormat = "BGRX"
+)
+
+// VideoTransferCharacteristics is an enumeration.
+type VideoTransferCharacteristics string
+
+const (
+	VideoTransferCharacteristicsBt709      VideoTransferCharacteristics = "bt709"
+	VideoTransferCharacteristicsSmpte170m  VideoTransferCharacteristics = "smpte170m"
+	VideoTransferCharacteristicsIec6196621 VideoTransferCharacteristics = "iec61966-2-1"
+	VideoTransferCharacteristicsLinear     VideoTransferCharacteristics = "linear"
+	VideoTransferCharacteristicsPq         VideoTransferCharacteristics = "pq"
+	VideoTransferCharacteristicsHlg        VideoTransferCharacteristics = "hlg"
+)
+
+// ViewTimelineOptions is a set of options. A zero field takes the default value.
+type ViewTimelineOptions struct {
+	Subject AnyElement // required Element
+	Axis    ScrollAxis // ScrollAxis = "block"
+	Inset   core.Arg   // (DOMString or sequence<(CSSNumericValue or CSSKeywordValue)>) = "auto"
+}
+
+func (d ViewTimelineOptions) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_subject, argOf(d.Subject))
+	if d.Axis != "" {
+		f.Add(n_axis, enumArg(d.Axis))
+	}
+	if d.Inset != (core.Arg{}) {
+		f.Add(n_inset, d.Inset)
+	}
+	return f.Arg()
+}
+
+// WakeLockType is an enumeration.
+type WakeLockType string
+
+const (
+	WakeLockTypeScreen WakeLockType = "screen"
+)
+
+// WaveShaperOptions is a set of options. A zero field takes the default value.
+type WaveShaperOptions struct {
+	ChannelCount          *int                  // unsigned long
+	ChannelCountMode      ChannelCountMode      // ChannelCountMode
+	ChannelInterpretation ChannelInterpretation // ChannelInterpretation
+	Curve                 []float64             // sequence<float>
+	Oversample            OverSampleType        // OverSampleType = "none"
+}
+
+func (d WaveShaperOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ChannelCount != nil {
+		f.Add(n_channelCount, core.Int(*d.ChannelCount))
+	}
+	if d.ChannelCountMode != "" {
+		f.Add(n_channelCountMode, enumArg(d.ChannelCountMode))
+	}
+	if d.ChannelInterpretation != "" {
+		f.Add(n_channelInterpretation, enumArg(d.ChannelInterpretation))
+	}
+	if d.Curve != nil {
+		f.Add(n_curve, listArg(d.Curve, func(v float64) core.Arg { return core.Float(v) }))
+	}
+	if d.Oversample != "" {
+		f.Add(n_oversample, enumArg(d.Oversample))
+	}
+	return f.Arg()
+}
+
+// WebGLContextAttributes is a set of options. A zero field takes the default value.
+type WebGLContextAttributes struct {
+	Alpha                        *bool                // boolean = true
+	Depth                        *bool                // boolean = true
+	Stencil                      bool                 // boolean = false
+	Antialias                    *bool                // boolean = true
+	PremultipliedAlpha           *bool                // boolean = true
+	PreserveDrawingBuffer        bool                 // boolean = false
+	PowerPreference              WebGLPowerPreference // WebGLPowerPreference = "default"
+	FailIfMajorPerformanceCaveat bool                 // boolean = false
+	Desynchronized               bool                 // boolean = false
+}
+
+func (d WebGLContextAttributes) arg() core.Arg {
+	var f core.Fields
+	if d.Alpha != nil {
+		f.Add(n_alpha, core.Bool(*d.Alpha))
+	}
+	if d.Depth != nil {
+		f.Add(n_depth, core.Bool(*d.Depth))
+	}
+	if d.Stencil {
+		f.Add(n_stencil, core.Bool(d.Stencil))
+	}
+	if d.Antialias != nil {
+		f.Add(n_antialias, core.Bool(*d.Antialias))
+	}
+	if d.PremultipliedAlpha != nil {
+		f.Add(n_premultipliedAlpha, core.Bool(*d.PremultipliedAlpha))
+	}
+	if d.PreserveDrawingBuffer {
+		f.Add(n_preserveDrawingBuffer, core.Bool(d.PreserveDrawingBuffer))
+	}
+	if d.PowerPreference != "" {
+		f.Add(n_powerPreference, enumArg(d.PowerPreference))
+	}
+	if d.FailIfMajorPerformanceCaveat {
+		f.Add(n_failIfMajorPerformanceCaveat, core.Bool(d.FailIfMajorPerformanceCaveat))
+	}
+	if d.Desynchronized {
+		f.Add(n_desynchronized, core.Bool(d.Desynchronized))
+	}
+	return f.Arg()
+}
+
+func (d *WebGLContextAttributes) decode(r core.Ref) (err error) {
+	if d.Alpha, err = readPointer(r, n_alpha, toBool); err != nil {
+		return err
+	}
+	if d.Depth, err = readPointer(r, n_depth, toBool); err != nil {
+		return err
+	}
+	if d.Stencil, err = read(r, n_stencil, toBool); err != nil {
+		return err
+	}
+	if d.Antialias, err = readPointer(r, n_antialias, toBool); err != nil {
+		return err
+	}
+	if d.PremultipliedAlpha, err = readPointer(r, n_premultipliedAlpha, toBool); err != nil {
+		return err
+	}
+	if d.PreserveDrawingBuffer, err = read(r, n_preserveDrawingBuffer, toBool); err != nil {
+		return err
+	}
+	if d.PowerPreference, err = read(r, n_powerPreference, toEnum[WebGLPowerPreference]); err != nil {
+		return err
+	}
+	if d.FailIfMajorPerformanceCaveat, err = read(r, n_failIfMajorPerformanceCaveat, toBool); err != nil {
+		return err
+	}
+	if d.Desynchronized, err = read(r, n_desynchronized, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// WebGLContextEventInit is a set of options. A zero field takes the default value.
+type WebGLContextEventInit struct {
+	Bubbles       bool   // boolean = false
+	Cancelable    bool   // boolean = false
+	Composed      bool   // boolean = false
+	StatusMessage string // DOMString = ""
+}
+
+func (d WebGLContextEventInit) arg() core.Arg {
+	var f core.Fields
+	if d.Bubbles {
+		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	}
+	if d.Cancelable {
+		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	}
+	if d.Composed {
+		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.StatusMessage != "" {
+		f.Add(n_statusMessage, core.String(d.StatusMessage))
+	}
+	return f.Arg()
+}
+
+// WebGLPowerPreference is an enumeration.
+type WebGLPowerPreference string
+
+const (
+	WebGLPowerPreferenceDefault         WebGLPowerPreference = "default"
+	WebGLPowerPreferenceLowPower        WebGLPowerPreference = "low-power"
+	WebGLPowerPreferenceHighPerformance WebGLPowerPreference = "high-performance"
+)
+
+// WebTransportCloseInfo is a set of options. A zero field takes the default value.
+type WebTransportCloseInfo struct {
+	CloseCode int    // unsigned long = 0
+	Reason    string // USVString = ""
+}
+
+func (d WebTransportCloseInfo) arg() core.Arg {
+	var f core.Fields
+	if d.CloseCode != 0 {
+		f.Add(n_closeCode, core.Int(d.CloseCode))
+	}
+	if d.Reason != "" {
+		f.Add(n_reason, core.String(d.Reason))
+	}
+	return f.Arg()
+}
+
+func (d *WebTransportCloseInfo) decode(r core.Ref) (err error) {
+	if d.CloseCode, err = read(r, n_closeCode, toNumber[int]); err != nil {
+		return err
+	}
+	if d.Reason, err = read(r, n_reason, toString); err != nil {
+		return err
+	}
+	return nil
+}
+
+// WebTransportCongestionControl is an enumeration.
+type WebTransportCongestionControl string
+
+const (
+	WebTransportCongestionControlDefault    WebTransportCongestionControl = "default"
+	WebTransportCongestionControlThroughput WebTransportCongestionControl = "throughput"
+	WebTransportCongestionControlLowLatency WebTransportCongestionControl = "low-latency"
+)
+
+// WebTransportConnectionStats is a set of options. A zero field takes the default value.
+type WebTransportConnectionStats struct {
+	BytesSent         *int64                    // unsigned long long
+	BytesSentOverhead *int64                    // unsigned long long
+	BytesAcknowledged *int64                    // unsigned long long
+	PacketsSent       *int64                    // unsigned long long
+	BytesLost         *int64                    // unsigned long long
+	PacketsLost       *int64                    // unsigned long long
+	BytesReceived     *int64                    // unsigned long long
+	PacketsReceived   *int64                    // unsigned long long
+	SmoothedRtt       *float64                  // DOMHighResTimeStamp
+	RttVariation      *float64                  // DOMHighResTimeStamp
+	MinRtt            *float64                  // DOMHighResTimeStamp
+	Datagrams         WebTransportDatagramStats // required WebTransportDatagramStats
+	EstimatedSendRate *int64                    // unsigned long long? = null
+	AtSendCapacity    bool                      // boolean = false
+}
+
+func (d WebTransportConnectionStats) arg() core.Arg {
+	var f core.Fields
+	if d.BytesSent != nil {
+		f.Add(n_bytesSent, core.Float(float64(*d.BytesSent)))
+	}
+	if d.BytesSentOverhead != nil {
+		f.Add(n_bytesSentOverhead, core.Float(float64(*d.BytesSentOverhead)))
+	}
+	if d.BytesAcknowledged != nil {
+		f.Add(n_bytesAcknowledged, core.Float(float64(*d.BytesAcknowledged)))
+	}
+	if d.PacketsSent != nil {
+		f.Add(n_packetsSent, core.Float(float64(*d.PacketsSent)))
+	}
+	if d.BytesLost != nil {
+		f.Add(n_bytesLost, core.Float(float64(*d.BytesLost)))
+	}
+	if d.PacketsLost != nil {
+		f.Add(n_packetsLost, core.Float(float64(*d.PacketsLost)))
+	}
+	if d.BytesReceived != nil {
+		f.Add(n_bytesReceived, core.Float(float64(*d.BytesReceived)))
+	}
+	if d.PacketsReceived != nil {
+		f.Add(n_packetsReceived, core.Float(float64(*d.PacketsReceived)))
+	}
+	if d.SmoothedRtt != nil {
+		f.Add(n_smoothedRtt, core.Float(*d.SmoothedRtt))
+	}
+	if d.RttVariation != nil {
+		f.Add(n_rttVariation, core.Float(*d.RttVariation))
+	}
+	if d.MinRtt != nil {
+		f.Add(n_minRtt, core.Float(*d.MinRtt))
+	}
+	f.Add(n_datagrams, d.Datagrams.arg())
+	if d.EstimatedSendRate != nil {
+		f.Add(n_estimatedSendRate, core.Float(float64(*d.EstimatedSendRate)))
+	}
+	if d.AtSendCapacity {
+		f.Add(n_atSendCapacity, core.Bool(d.AtSendCapacity))
+	}
+	return f.Arg()
+}
+
+func (d *WebTransportConnectionStats) decode(r core.Ref) (err error) {
+	if d.BytesSent, err = readPointer(r, n_bytesSent, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BytesSentOverhead, err = readPointer(r, n_bytesSentOverhead, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BytesAcknowledged, err = readPointer(r, n_bytesAcknowledged, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.PacketsSent, err = readPointer(r, n_packetsSent, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BytesLost, err = readPointer(r, n_bytesLost, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.PacketsLost, err = readPointer(r, n_packetsLost, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BytesReceived, err = readPointer(r, n_bytesReceived, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.PacketsReceived, err = readPointer(r, n_packetsReceived, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.SmoothedRtt, err = readPointer(r, n_smoothedRtt, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.RttVariation, err = readPointer(r, n_rttVariation, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.MinRtt, err = readPointer(r, n_minRtt, toNumber[float64]); err != nil {
+		return err
+	}
+	if d.Datagrams, err = read(r, n_datagrams, toDict[WebTransportDatagramStats]); err != nil {
+		return err
+	}
+	if d.EstimatedSendRate, err = readPointer(r, n_estimatedSendRate, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.AtSendCapacity, err = read(r, n_atSendCapacity, toBool); err != nil {
+		return err
+	}
+	return nil
+}
+
+// WebTransportDatagramStats is a set of options. A zero field takes the default value.
+type WebTransportDatagramStats struct {
+	DroppedIncoming *int64 // unsigned long long
+	ExpiredIncoming *int64 // unsigned long long
+	ExpiredOutgoing *int64 // unsigned long long
+	LostOutgoing    *int64 // unsigned long long
+}
+
+func (d WebTransportDatagramStats) arg() core.Arg {
+	var f core.Fields
+	if d.DroppedIncoming != nil {
+		f.Add(n_droppedIncoming, core.Float(float64(*d.DroppedIncoming)))
+	}
+	if d.ExpiredIncoming != nil {
+		f.Add(n_expiredIncoming, core.Float(float64(*d.ExpiredIncoming)))
+	}
+	if d.ExpiredOutgoing != nil {
+		f.Add(n_expiredOutgoing, core.Float(float64(*d.ExpiredOutgoing)))
+	}
+	if d.LostOutgoing != nil {
+		f.Add(n_lostOutgoing, core.Float(float64(*d.LostOutgoing)))
+	}
+	return f.Arg()
+}
+
+func (d *WebTransportDatagramStats) decode(r core.Ref) (err error) {
+	if d.DroppedIncoming, err = readPointer(r, n_droppedIncoming, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.ExpiredIncoming, err = readPointer(r, n_expiredIncoming, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.ExpiredOutgoing, err = readPointer(r, n_expiredOutgoing, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.LostOutgoing, err = readPointer(r, n_lostOutgoing, toNumber[int64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// WebTransportErrorOptions is a set of options. A zero field takes the default value.
+type WebTransportErrorOptions struct {
+	Source          WebTransportErrorSource // WebTransportErrorSource = "stream"
+	StreamErrorCode *int                    // unsigned long? = null
+}
+
+func (d WebTransportErrorOptions) arg() core.Arg {
+	var f core.Fields
+	if d.Source != "" {
+		f.Add(n_source, enumArg(d.Source))
+	}
+	if d.StreamErrorCode != nil {
+		f.Add(n_streamErrorCode, core.Int(*d.StreamErrorCode))
+	}
+	return f.Arg()
+}
+
+// WebTransportErrorSource is an enumeration.
+type WebTransportErrorSource string
+
+const (
+	WebTransportErrorSourceStream  WebTransportErrorSource = "stream"
+	WebTransportErrorSourceSession WebTransportErrorSource = "session"
+)
+
+// WebTransportHash is a set of options. A zero field takes the default value.
+type WebTransportHash struct {
+	Algorithm string // required DOMString
+	Value     []byte // required BufferSource
+}
+
+func (d WebTransportHash) arg() core.Arg {
+	var f core.Fields
+	f.Add(n_algorithm, core.String(d.Algorithm))
+	f.Add(n_value, core.Bytes(d.Value))
+	return f.Arg()
+}
+
+// WebTransportOptions is a set of options. A zero field takes the default value.
+type WebTransportOptions struct {
+	AllowPooling                                       bool                          // boolean = false
+	RequireUnreliable                                  bool                          // boolean = false
+	Headers                                            core.Arg                      // HeadersInit = {}
+	ServerCertificateHashes                            []WebTransportHash            // sequence<WebTransportHash> = []
+	CongestionControl                                  WebTransportCongestionControl // WebTransportCongestionControl = "default"
+	AnticipatedConcurrentIncomingUnidirectionalStreams *int                          // unsigned short? = null
+	AnticipatedConcurrentIncomingBidirectionalStreams  *int                          // unsigned short? = null
+	Protocols                                          []string                      // sequence<DOMString> = []
+	DatagramsReadableType                              ReadableStreamType            // ReadableStreamType
+}
+
+func (d WebTransportOptions) arg() core.Arg {
+	var f core.Fields
+	if d.AllowPooling {
+		f.Add(n_allowPooling, core.Bool(d.AllowPooling))
+	}
+	if d.RequireUnreliable {
+		f.Add(n_requireUnreliable, core.Bool(d.RequireUnreliable))
+	}
+	if d.Headers != (core.Arg{}) {
+		f.Add(n_headers, d.Headers)
+	}
+	if d.ServerCertificateHashes != nil {
+		f.Add(n_serverCertificateHashes, listArg(d.ServerCertificateHashes, func(v WebTransportHash) core.Arg { return v.arg() }))
+	}
+	if d.CongestionControl != "" {
+		f.Add(n_congestionControl, enumArg(d.CongestionControl))
+	}
+	if d.AnticipatedConcurrentIncomingUnidirectionalStreams != nil {
+		f.Add(n_anticipatedConcurrentIncomingUnidirectionalStreams, core.Int(*d.AnticipatedConcurrentIncomingUnidirectionalStreams))
+	}
+	if d.AnticipatedConcurrentIncomingBidirectionalStreams != nil {
+		f.Add(n_anticipatedConcurrentIncomingBidirectionalStreams, core.Int(*d.AnticipatedConcurrentIncomingBidirectionalStreams))
+	}
+	if d.Protocols != nil {
+		f.Add(n_protocols, listArg(d.Protocols, func(v string) core.Arg { return core.String(v) }))
+	}
+	if d.DatagramsReadableType != "" {
+		f.Add(n_datagramsReadableType, enumArg(d.DatagramsReadableType))
+	}
+	return f.Arg()
+}
+
+// WebTransportReceiveStreamStats is a set of options. A zero field takes the default value.
+type WebTransportReceiveStreamStats struct {
+	BytesReceived *int64 // unsigned long long
+	BytesRead     *int64 // unsigned long long
+}
+
+func (d WebTransportReceiveStreamStats) arg() core.Arg {
+	var f core.Fields
+	if d.BytesReceived != nil {
+		f.Add(n_bytesReceived, core.Float(float64(*d.BytesReceived)))
+	}
+	if d.BytesRead != nil {
+		f.Add(n_bytesRead, core.Float(float64(*d.BytesRead)))
+	}
+	return f.Arg()
+}
+
+func (d *WebTransportReceiveStreamStats) decode(r core.Ref) (err error) {
+	if d.BytesReceived, err = readPointer(r, n_bytesReceived, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BytesRead, err = readPointer(r, n_bytesRead, toNumber[int64]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// WebTransportReliabilityMode is an enumeration.
+type WebTransportReliabilityMode string
+
+const (
+	WebTransportReliabilityModePending            WebTransportReliabilityMode = "pending"
+	WebTransportReliabilityModeReliableOnly       WebTransportReliabilityMode = "reliable-only"
+	WebTransportReliabilityModeSupportsUnreliable WebTransportReliabilityMode = "supports-unreliable"
+)
+
+// WebTransportSendOptions is a set of options. A zero field takes the default value.
+type WebTransportSendOptions struct {
+	SendGroup WebTransportSendGroup // WebTransportSendGroup? = null
+	SendOrder int64                 // long long = 0
+}
+
+func (d WebTransportSendOptions) arg() core.Arg {
+	var f core.Fields
+	if !d.SendGroup.IsNull() {
+		f.Add(n_sendGroup, argOf(d.SendGroup))
+	}
+	if d.SendOrder != 0 {
+		f.Add(n_sendOrder, core.Float(float64(d.SendOrder)))
+	}
+	return f.Arg()
+}
+
+// WebTransportSendStreamOptions is a set of options. A zero field takes the default value.
+type WebTransportSendStreamOptions struct {
+	SendGroup          WebTransportSendGroup // WebTransportSendGroup? = null
+	SendOrder          int64                 // long long = 0
+	WaitUntilAvailable bool                  // boolean = false
+}
+
+func (d WebTransportSendStreamOptions) arg() core.Arg {
+	var f core.Fields
+	if !d.SendGroup.IsNull() {
+		f.Add(n_sendGroup, argOf(d.SendGroup))
+	}
+	if d.SendOrder != 0 {
+		f.Add(n_sendOrder, core.Float(float64(d.SendOrder)))
+	}
+	if d.WaitUntilAvailable {
+		f.Add(n_waitUntilAvailable, core.Bool(d.WaitUntilAvailable))
+	}
+	return f.Arg()
+}
+
+// WebTransportSendStreamStats is a set of options. A zero field takes the default value.
+type WebTransportSendStreamStats struct {
+	BytesWritten      *int64 // unsigned long long
+	BytesSent         *int64 // unsigned long long
+	BytesAcknowledged *int64 // unsigned long long
+}
+
+func (d WebTransportSendStreamStats) arg() core.Arg {
+	var f core.Fields
+	if d.BytesWritten != nil {
+		f.Add(n_bytesWritten, core.Float(float64(*d.BytesWritten)))
+	}
+	if d.BytesSent != nil {
+		f.Add(n_bytesSent, core.Float(float64(*d.BytesSent)))
+	}
+	if d.BytesAcknowledged != nil {
+		f.Add(n_bytesAcknowledged, core.Float(float64(*d.BytesAcknowledged)))
+	}
+	return f.Arg()
+}
+
+func (d *WebTransportSendStreamStats) decode(r core.Ref) (err error) {
+	if d.BytesWritten, err = readPointer(r, n_bytesWritten, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BytesSent, err = readPointer(r, n_bytesSent, toNumber[int64]); err != nil {
+		return err
+	}
+	if d.BytesAcknowledged, err = readPointer(r, n_bytesAcknowledged, toNumber[int64]); err != nil {
+		return err
+	}
+	return nil
 }
 
 // WheelEventInit is a set of options. A zero field takes the default value.
@@ -1454,6 +14892,8 @@ type WheelEventInit struct {
 	Button             int            // short = 0
 	Buttons            int            // unsigned short = 0
 	RelatedTarget      AnyEventTarget // EventTarget? = null
+	MovementX          float64        // double = 0
+	MovementY          float64        // double = 0
 	DeltaX             float64        // double = 0.0
 	DeltaY             float64        // double = 0.0
 	DeltaZ             float64        // double = 0.0
@@ -1544,6 +14984,12 @@ func (d WheelEventInit) arg() core.Arg {
 	if d.RelatedTarget != nil {
 		f.Add(n_relatedTarget, argOf(d.RelatedTarget))
 	}
+	if d.MovementX != 0 {
+		f.Add(n_movementX, core.Float(d.MovementX))
+	}
+	if d.MovementY != 0 {
+		f.Add(n_movementY, core.Float(d.MovementY))
+	}
 	if d.DeltaX != 0 {
 		f.Add(n_deltaX, core.Float(d.DeltaX))
 	}
@@ -1562,279 +15008,119 @@ func (d WheelEventInit) arg() core.Arg {
 	return f.Arg()
 }
 
-// MediaQueryListEventInit is a set of options. A zero field takes the default value.
-type MediaQueryListEventInit struct {
-	Bubbles    bool   // boolean = false
-	Cancelable bool   // boolean = false
-	Composed   bool   // boolean = false
-	Media      string // CSSOMString = ""
-	Matches    bool   // boolean = false
+// WindowPostMessageOptions is a set of options. A zero field takes the default value.
+type WindowPostMessageOptions struct {
+	Transfer     []core.Arg // sequence<object> = []
+	TargetOrigin string     // USVString = "/"
 }
 
-func (d MediaQueryListEventInit) arg() core.Arg {
+func (d WindowPostMessageOptions) arg() core.Arg {
 	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	if d.Transfer != nil {
+		f.Add(n_transfer, listArg(d.Transfer, func(v core.Arg) core.Arg { return v }))
 	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.Media != "" {
-		f.Add(n_media, core.String(d.Media))
-	}
-	if d.Matches {
-		f.Add(n_matches, core.Bool(d.Matches))
+	if d.TargetOrigin != "" {
+		f.Add(n_targetOrigin, core.String(d.TargetOrigin))
 	}
 	return f.Arg()
 }
 
-// AnimationEventInit is a set of options. A zero field takes the default value.
-type AnimationEventInit struct {
-	Bubbles       bool    // boolean = false
-	Cancelable    bool    // boolean = false
-	Composed      bool    // boolean = false
-	AnimationName string  // CSSOMString = ""
-	ElapsedTime   float64 // double = 0.0
-	PseudoElement string  // CSSOMString = ""
+// WorkerAndParameters is a set of options. A zero field takes the default value.
+type WorkerAndParameters struct {
+	Worker Worker                    // required Worker
+	Type   RTCRtpScriptTransformType // RTCRtpScriptTransformType
 }
 
-func (d AnimationEventInit) arg() core.Arg {
+func (d WorkerAndParameters) arg() core.Arg {
 	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
-	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.AnimationName != "" {
-		f.Add(n_animationName, core.String(d.AnimationName))
-	}
-	if d.ElapsedTime != 0 {
-		f.Add(n_elapsedTime, core.Float(d.ElapsedTime))
-	}
-	if d.PseudoElement != "" {
-		f.Add(n_pseudoElement, core.String(d.PseudoElement))
+	f.Add(n_worker, argOf(d.Worker))
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
 	}
 	return f.Arg()
 }
 
-// TransitionEventInit is a set of options. A zero field takes the default value.
-type TransitionEventInit struct {
-	Bubbles       bool    // boolean = false
-	Cancelable    bool    // boolean = false
-	Composed      bool    // boolean = false
-	PropertyName  string  // CSSOMString = ""
-	ElapsedTime   float64 // double = 0.0
-	PseudoElement string  // CSSOMString = ""
+// WorkerOptions is a set of options. A zero field takes the default value.
+type WorkerOptions struct {
+	Name        string             // DOMString = ""
+	Type        WorkerType         // WorkerType = "classic"
+	Credentials RequestCredentials // RequestCredentials = "same-origin"
 }
 
-func (d TransitionEventInit) arg() core.Arg {
+func (d WorkerOptions) arg() core.Arg {
 	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
+	if d.Name != "" {
+		f.Add(n_name, core.String(d.Name))
 	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
+	if d.Type != "" {
+		f.Add(n_type, enumArg(d.Type))
 	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if d.PropertyName != "" {
-		f.Add(n_propertyName, core.String(d.PropertyName))
-	}
-	if d.ElapsedTime != 0 {
-		f.Add(n_elapsedTime, core.Float(d.ElapsedTime))
-	}
-	if d.PseudoElement != "" {
-		f.Add(n_pseudoElement, core.String(d.PseudoElement))
+	if d.Credentials != "" {
+		f.Add(n_credentials, enumArg(d.Credentials))
 	}
 	return f.Arg()
 }
 
-// ClipboardEventInit is a set of options. A zero field takes the default value.
-type ClipboardEventInit struct {
-	Bubbles       bool         // boolean = false
-	Cancelable    bool         // boolean = false
-	Composed      bool         // boolean = false
-	ClipboardData DataTransfer // DataTransfer? = null
-}
-
-func (d ClipboardEventInit) arg() core.Arg {
-	var f core.Fields
-	if d.Bubbles {
-		f.Add(n_bubbles, core.Bool(d.Bubbles))
-	}
-	if d.Cancelable {
-		f.Add(n_cancelable, core.Bool(d.Cancelable))
-	}
-	if d.Composed {
-		f.Add(n_composed, core.Bool(d.Composed))
-	}
-	if !d.ClipboardData.IsNull() {
-		f.Add(n_clipboardData, argOf(d.ClipboardData))
-	}
-	return f.Arg()
-}
-
-// SanitizerConfig is a set of options. A zero field takes the default value.
-type SanitizerConfig struct {
-	Elements                     []SanitizerElementNamespaceWithAttributes // sequence<SanitizerElementWithAttributes>
-	RemoveElements               []SanitizerElementNamespace               // sequence<SanitizerElement>
-	ReplaceWithChildrenElements  []SanitizerElementNamespace               // sequence<SanitizerElement>
-	ProcessingInstructions       []SanitizerProcessingInstruction          // sequence<SanitizerPI>
-	RemoveProcessingInstructions []SanitizerProcessingInstruction          // sequence<SanitizerPI>
-	Attributes                   []SanitizerAttributeNamespace             // sequence<SanitizerAttribute>
-	RemoveAttributes             []SanitizerAttributeNamespace             // sequence<SanitizerAttribute>
-	Comments                     *bool                                     // boolean
-	DataAttributes               *bool                                     // boolean
-	JavascriptURLs               *bool                                     // boolean
-}
-
-func (d SanitizerConfig) arg() core.Arg {
-	var f core.Fields
-	if d.Elements != nil {
-		f.Add(n_elements, listArg(d.Elements, func(v SanitizerElementNamespaceWithAttributes) core.Arg { return v.arg() }))
-	}
-	if d.RemoveElements != nil {
-		f.Add(n_removeElements, listArg(d.RemoveElements, func(v SanitizerElementNamespace) core.Arg { return v.arg() }))
-	}
-	if d.ReplaceWithChildrenElements != nil {
-		f.Add(n_replaceWithChildrenElements, listArg(d.ReplaceWithChildrenElements, func(v SanitizerElementNamespace) core.Arg { return v.arg() }))
-	}
-	if d.ProcessingInstructions != nil {
-		f.Add(n_processingInstructions, listArg(d.ProcessingInstructions, func(v SanitizerProcessingInstruction) core.Arg { return v.arg() }))
-	}
-	if d.RemoveProcessingInstructions != nil {
-		f.Add(n_removeProcessingInstructions, listArg(d.RemoveProcessingInstructions, func(v SanitizerProcessingInstruction) core.Arg { return v.arg() }))
-	}
-	if d.Attributes != nil {
-		f.Add(n_attributes, listArg(d.Attributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
-	}
-	if d.RemoveAttributes != nil {
-		f.Add(n_removeAttributes, listArg(d.RemoveAttributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
-	}
-	if d.Comments != nil {
-		f.Add(n_comments, core.Bool(*d.Comments))
-	}
-	if d.DataAttributes != nil {
-		f.Add(n_dataAttributes, core.Bool(*d.DataAttributes))
-	}
-	if d.JavascriptURLs != nil {
-		f.Add(n_javascriptURLs, core.Bool(*d.JavascriptURLs))
-	}
-	return f.Arg()
-}
-
-// ScrollBehavior is an enumeration.
-type ScrollBehavior string
+// WorkerType is an enumeration.
+type WorkerType string
 
 const (
-	ScrollBehaviorAuto    ScrollBehavior = "auto"
-	ScrollBehaviorInstant ScrollBehavior = "instant"
-	ScrollBehaviorSmooth  ScrollBehavior = "smooth"
+	WorkerTypeClassic WorkerType = "classic"
+	WorkerTypeModule  WorkerType = "module"
 )
 
-// ScrollLogicalPosition is an enumeration.
-type ScrollLogicalPosition string
-
-const (
-	ScrollLogicalPositionStart   ScrollLogicalPosition = "start"
-	ScrollLogicalPositionCenter  ScrollLogicalPosition = "center"
-	ScrollLogicalPositionEnd     ScrollLogicalPosition = "end"
-	ScrollLogicalPositionNearest ScrollLogicalPosition = "nearest"
-)
-
-// ScrollIntoViewContainer is an enumeration.
-type ScrollIntoViewContainer string
-
-const (
-	ScrollIntoViewContainerAll     ScrollIntoViewContainer = "all"
-	ScrollIntoViewContainerNearest ScrollIntoViewContainer = "nearest"
-)
-
-// FullscreenKeyboardLock is an enumeration.
-type FullscreenKeyboardLock string
-
-const (
-	FullscreenKeyboardLockBrowser FullscreenKeyboardLock = "browser"
-	FullscreenKeyboardLockNone    FullscreenKeyboardLock = "none"
-)
-
-// FullscreenNavigationUI is an enumeration.
-type FullscreenNavigationUI string
-
-const (
-	FullscreenNavigationUIAuto FullscreenNavigationUI = "auto"
-	FullscreenNavigationUIShow FullscreenNavigationUI = "show"
-	FullscreenNavigationUIHide FullscreenNavigationUI = "hide"
-)
-
-// SanitizerElementNamespaceWithAttributes is a set of options. A zero field takes the default value.
-type SanitizerElementNamespaceWithAttributes struct {
-	Name             string                        // required DOMString
-	Namespace        string                        // DOMString? = "http://www.w3.org/1999/xhtml"
-	Attributes       []SanitizerAttributeNamespace // sequence<SanitizerAttribute>
-	RemoveAttributes []SanitizerAttributeNamespace // sequence<SanitizerAttribute>
+// WorkletOptions is a set of options. A zero field takes the default value.
+type WorkletOptions struct {
+	Credentials RequestCredentials // RequestCredentials = "same-origin"
 }
 
-func (d SanitizerElementNamespaceWithAttributes) arg() core.Arg {
+func (d WorkletOptions) arg() core.Arg {
 	var f core.Fields
-	f.Add(n_name, core.String(d.Name))
-	if d.Namespace != "" {
-		f.Add(n_namespace, core.String(d.Namespace))
-	}
-	if d.Attributes != nil {
-		f.Add(n_attributes, listArg(d.Attributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
-	}
-	if d.RemoveAttributes != nil {
-		f.Add(n_removeAttributes, listArg(d.RemoveAttributes, func(v SanitizerAttributeNamespace) core.Arg { return v.arg() }))
+	if d.Credentials != "" {
+		f.Add(n_credentials, enumArg(d.Credentials))
 	}
 	return f.Arg()
 }
 
-// SanitizerElementNamespace is a set of options. A zero field takes the default value.
-type SanitizerElementNamespace struct {
-	Name      string // required DOMString
-	Namespace string // DOMString? = "http://www.w3.org/1999/xhtml"
+// WriteCommandType is an enumeration.
+type WriteCommandType string
+
+const (
+	WriteCommandTypeWrite    WriteCommandType = "write"
+	WriteCommandTypeSeek     WriteCommandType = "seek"
+	WriteCommandTypeTruncate WriteCommandType = "truncate"
+)
+
+// WriteParams is a set of options. A zero field takes the default value.
+type WriteParams struct {
+	Type     WriteCommandType // required WriteCommandType
+	Size     *int64           // unsigned long long?
+	Position *int64           // unsigned long long?
+	Data     core.Arg         // (BufferSource or Blob or USVString)?
 }
 
-func (d SanitizerElementNamespace) arg() core.Arg {
+func (d WriteParams) arg() core.Arg {
 	var f core.Fields
-	f.Add(n_name, core.String(d.Name))
-	if d.Namespace != "" {
-		f.Add(n_namespace, core.String(d.Namespace))
+	f.Add(n_type, enumArg(d.Type))
+	if d.Size != nil {
+		f.Add(n_size, core.Float(float64(*d.Size)))
+	}
+	if d.Position != nil {
+		f.Add(n_position, core.Float(float64(*d.Position)))
+	}
+	if d.Data != (core.Arg{}) {
+		f.Add(n_data, d.Data)
 	}
 	return f.Arg()
 }
 
-// SanitizerProcessingInstruction is a set of options. A zero field takes the default value.
-type SanitizerProcessingInstruction struct {
-	Target string // required DOMString
-}
+// XMLHttpRequestResponseType is an enumeration.
+type XMLHttpRequestResponseType string
 
-func (d SanitizerProcessingInstruction) arg() core.Arg {
-	var f core.Fields
-	f.Add(n_target, core.String(d.Target))
-	return f.Arg()
-}
-
-// SanitizerAttributeNamespace is a set of options. A zero field takes the default value.
-type SanitizerAttributeNamespace struct {
-	Name      string // required DOMString
-	Namespace string // DOMString? = null
-}
-
-func (d SanitizerAttributeNamespace) arg() core.Arg {
-	var f core.Fields
-	f.Add(n_name, core.String(d.Name))
-	if d.Namespace != "" {
-		f.Add(n_namespace, core.String(d.Namespace))
-	}
-	return f.Arg()
-}
+const (
+	XMLHttpRequestResponseTypeArraybuffer XMLHttpRequestResponseType = "arraybuffer"
+	XMLHttpRequestResponseTypeBlob        XMLHttpRequestResponseType = "blob"
+	XMLHttpRequestResponseTypeDocument    XMLHttpRequestResponseType = "document"
+	XMLHttpRequestResponseTypeJSON        XMLHttpRequestResponseType = "json"
+	XMLHttpRequestResponseTypeText        XMLHttpRequestResponseType = "text"
+)

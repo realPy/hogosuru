@@ -69,6 +69,10 @@ var (
 	nCount       = core.N("count")
 	nIndex       = core.N("index")
 	nLength      = core.N("length")
+	nKeyRange    = core.N("IDBKeyRange")
+	nBound       = core.N("bound")
+	nLowerBound  = core.N("lowerBound")
+	nUpperBound  = core.N("upperBound")
 )
 
 // DB is an open database.
@@ -378,7 +382,8 @@ func (t Table[T, P]) Put(records ...T) error {
 	})
 }
 
-// Delete deletes the record having a key, if it exists.
+// Delete deletes the record having a key, if it exists, or the ones of the Arg of
+// a Range.
 func (t Table[T, P]) Delete(key core.Arg) error {
 	return t.write(func(store core.Ref) error { return store.Call(nRemove, key) })
 }
@@ -429,7 +434,11 @@ func (t Table[T, P]) Get(key core.Arg) (v T, found bool, err error) {
 // All returns the records, by increasing key.
 func (t Table[T, P]) All() ([]T, error) { return t.list("", nil) }
 
-// Where returns the records having a value in an index.
+// Range returns the records whose keys are in r.
+func (t Table[T, P]) Range(r Range) ([]T, error) { return t.list("", []core.Arg{r.Arg()}) }
+
+// Where returns the records having a value in an index. The value may be the Arg
+// of a Range.
 func (t Table[T, P]) Where(index string, value core.Arg) ([]T, error) {
 	return t.list(index, []core.Arg{value})
 }
@@ -464,6 +473,38 @@ func (t Table[T, P]) Count() (n int, err error) {
 		return err
 	})
 	return n, err
+}
+
+// Range is a set of keys, given with Arg to Where or Delete. It must be released.
+type Range struct{ ref core.Ref }
+
+// Arg converts the range to a key.
+func (r Range) Arg() core.Arg { return r.ref.Arg() }
+
+// Release frees the range.
+func (r Range) Release() { r.ref.Release() }
+
+func keyRange(method *core.Name, args ...core.Arg) (Range, error) {
+	c, err := core.Global.GetOwned(nKeyRange)
+	if err != nil {
+		return Range{}, err
+	}
+	r, err := c.CallRef(method, args...)
+	return Range{r}, err
+}
+
+// Between returns the keys from first to last, both included.
+func Between(first, last core.Arg) (Range, error) { return keyRange(nBound, first, last) }
+
+// AtLeast returns the keys from first, included.
+func AtLeast(first core.Arg) (Range, error) { return keyRange(nLowerBound, first) }
+
+// AtMost returns the keys until last, included.
+func AtMost(last core.Arg) (Range, error) { return keyRange(nUpperBound, last) }
+
+// Prefix returns the texts starting with s.
+func Prefix(s string) (Range, error) {
+	return keyRange(nBound, core.String(s), core.String(s+"\uffff"))
 }
 
 // The functions below are called by the generated code. A field missing from an

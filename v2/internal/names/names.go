@@ -9,7 +9,7 @@ import (
 // split cuts a camelCase, kebab-case or SNAKE_CASE name in words.
 func split(s string) []string {
 	var out []string
-	for _, part := range strings.FieldsFunc(s, func(r rune) bool { return r == '-' || r == '_' || r == ' ' || r == '/' || r == '.' }) {
+	for _, part := range strings.FieldsFunc(s, func(r rune) bool { return r == '-' || r == '_' || r == ' ' || r == '/' || r == '.' || r == '+' }) {
 		if strings.ToUpper(part) == part && strings.Contains(s, "_") {
 			out = append(out, strings.ToLower(part))
 			continue
@@ -85,16 +85,23 @@ var initialisms = map[string]string{
 
 // words splits the names of events, all in lower case.
 var words = set(
-	"abort", "after", "animation", "aux", "before", "begin", "blur", "cancel", "can", "capture", "change", "changed",
-	"changing", "click", "close", "command", "composition", "context", "copy", "cue", "cut", "data", "dbl",
-	"down", "drag", "drop", "duration", "emptied", "end", "ended", "enter", "error", "focus", "form",
-	"fullscreen", "got", "handled", "hash", "hide", "in", "input", "invalid", "iteration", "key", "language",
-	"leave", "load", "loaded", "lost", "match", "menu", "message", "meta", "mouse", "move", "offline", "online",
-	"out", "over", "page", "paste", "pause", "play", "playing", "pointer", "policy", "pop", "press", "print",
-	"progress", "rate", "raw", "ready", "rejection", "reset", "resize", "restored", "reveal", "run", "scroll",
-	"security", "seeked", "seeking", "select", "selection", "show", "slot", "snap", "stalled", "start", "state",
-	"storage", "submit", "suspend", "swap", "through", "time", "toggle", "transition", "unhandled", "unload",
-	"up", "update", "violation", "visibility", "volume", "waiting", "wheel",
+	"abort", "absolute", "add", "after", "amount", "animation", "audio", "aux", "available", "before", "begin",
+	"blur", "boundary", "buffer", "buffered", "can", "cancel", "candidate", "capture", "change", "changed",
+	"changing", "channel", "click", "close", "closed", "closing", "command", "complete", "composition",
+	"connected", "connection", "context", "controller", "copy", "cue", "current", "cut", "data", "dbl", "dequeue",
+	"device", "disconnected", "dispose", "done", "down", "drag", "drop", "duration", "emptied", "encrypted",
+	"end", "ended", "enter", "entry", "error", "exit", "finish", "focus", "for", "form", "found", "full",
+	"fullscreen", "gamepad", "gathering", "got", "handled", "hash", "hide", "ice", "in", "input", "invalid",
+	"iteration", "key", "language", "leave", "load", "loaded", "loading", "lock", "lost", "low", "mark", "match",
+	"menu", "message", "meta", "motion", "mouse", "move", "mute", "navigate", "needed", "negotiation", "no",
+	"offline", "online", "open", "orientation", "out", "over", "page", "pair", "paste", "pause", "picture",
+	"play", "playing", "pointer", "policy", "pop", "press", "print", "processor", "progress", "rate", "raw",
+	"ready", "rejection", "release", "remove", "removed", "repeat", "reset", "resize", "resource", "restored",
+	"result", "resume", "reveal", "run", "scroll", "security", "seeked", "seeking", "select", "selected",
+	"selection", "show", "signaling", "sink", "slot", "snap", "sound", "source", "speech", "stalled", "start",
+	"state", "statuses", "stop", "storage", "submit", "success", "suspend", "swap", "through", "time", "timing",
+	"toggle", "tone", "touch", "track", "transition", "uncaptured", "unhandled", "unload", "unmute", "up",
+	"update", "violation", "visibility", "voices", "volume", "waiting", "wheel",
 )
 
 func set(names ...string) map[string]bool {

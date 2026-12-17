@@ -182,7 +182,11 @@ func (b *Batch) Release(r Ref) {
 	if recycle(r) {
 		b.ops = append(b.ops, opRelease, uint32(r))
 		for _, c := range disown(r) {
-			b.Release(c.r)
+			if c.f != nil {
+				c.f()
+			} else {
+				b.Release(c.r)
+			}
 		}
 	}
 }

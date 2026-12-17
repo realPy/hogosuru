@@ -136,6 +136,79 @@ func (o EventTarget) DispatchEvent(event AnyEvent) (bool, error) {
 	return o.Ref.CallBool(n_dispatchEvent, argOf(event))
 }
 
+// AbortController is documented at https://developer.mozilla.org/docs/Web/API/AbortController.
+type AbortController struct{ object }
+
+func (*AbortController) ctor() *core.Name { return n_AbortController }
+
+// Signal: readonly attribute AbortSignal signal
+func (o AbortController) Signal() (v AbortSignal) {
+	v.Ref = getOwned(o.Ref, n_signal)
+	return
+}
+
+// NewAbortController: constructor()
+func NewAbortController() (v AbortController, err error) {
+	v.Ref, err = construct(n_AbortController)
+	return
+}
+
+// Abort: undefined abort(optional any reason)
+func (o AbortController) Abort(reason ...core.Arg) error {
+	args := []core.Arg{}
+	for _, reason := range reason[:min(1, len(reason))] {
+		args = append(args, reason)
+	}
+	return o.Ref.Call(n_abort, args...)
+}
+
+// AbortSignal is documented at https://developer.mozilla.org/docs/Web/API/AbortSignal.
+type AbortSignal struct{ EventTarget }
+
+func (*AbortSignal) ctor() *core.Name { return n_AbortSignal }
+
+// Aborted: readonly attribute boolean aborted
+func (o AbortSignal) Aborted() bool { return getBool(o.Ref, n_aborted) }
+
+// Reason: readonly attribute any reason
+func (o AbortSignal) Reason() core.Ref { return getOwned(o.Ref, n_reason) }
+
+// OnAbort listens to "abort". The event is only valid during the call.
+func (o AbortSignal) OnAbort(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_abort, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// AbortSignalAbort: static AbortSignal abort(optional any reason)
+func AbortSignalAbort(reason ...core.Arg) (v AbortSignal, err error) {
+	args := []core.Arg{}
+	for _, reason := range reason[:min(1, len(reason))] {
+		args = append(args, reason)
+	}
+	v.Ref, err = static(n_AbortSignal).CallRef(n_abort, args...)
+	return
+}
+
+// AbortSignalTimeout: static AbortSignal timeout(unsigned long long milliseconds)
+func AbortSignalTimeout(milliseconds int64) (v AbortSignal, err error) {
+	v.Ref, err = static(n_AbortSignal).CallRef(n_timeout, core.Float(float64(milliseconds)))
+	return
+}
+
+// AbortSignalAny: static AbortSignal any(sequence<AbortSignal> signals)
+func AbortSignalAny(signals []AbortSignal) (v AbortSignal, err error) {
+	v.Ref, err = static(n_AbortSignal).CallRef(n_any, listArg(signals, func(v AbortSignal) core.Arg { return argOf(v) }))
+	return
+}
+
+// ThrowIfAborted: undefined throwIfAborted()
+func (o AbortSignal) ThrowIfAborted() error {
+	return o.Ref.Call(n_throwIfAborted)
+}
+
 // NodeList is documented at https://developer.mozilla.org/docs/Web/API/NodeList.
 type NodeList struct{ object }
 
@@ -193,6 +266,91 @@ func (o HTMLCollection) NamedItem(name string) (v Element, err error) {
 // All iterates over the items. The items belong to it,
 // and are released with it.
 func (o HTMLCollection) All() iter.Seq2[int, Element] { return all(o.Ref, to[Element]) }
+
+// MutationObserver is documented at https://developer.mozilla.org/docs/Web/API/MutationObserver.
+type MutationObserver struct{ object }
+
+func (*MutationObserver) ctor() *core.Name { return n_MutationObserver }
+
+// NewMutationObserver: constructor(MutationCallback callback)
+func NewMutationObserver(callback func(mutations []MutationRecord, observer MutationObserver)) (v MutationObserver, err error) {
+	fn := &funcs{}
+	v.Ref, err = construct(n_MutationObserver, fn.arg(callback == nil, func(a []core.Ref) core.Arg {
+		callback(argAt(a, 0, itemsOf(to[MutationRecord])), argAt(a, 1, to[MutationObserver]))
+		return core.Arg{}
+	}))
+	fn.keep(v.Ref, err)
+	return
+}
+
+// Observe: undefined observe(Node target, optional MutationObserverInit options = {})
+func (o MutationObserver) Observe(target AnyNode, options ...MutationObserverInit) error {
+	args := []core.Arg{argOf(target)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	return o.Ref.Call(n_observe, args...)
+}
+
+// Disconnect: undefined disconnect()
+func (o MutationObserver) Disconnect() error {
+	return o.Ref.Call(n_disconnect)
+}
+
+// TakeRecords: sequence<MutationRecord> takeRecords()
+func (o MutationObserver) TakeRecords() ([]MutationRecord, error) {
+	r, err := o.Ref.CallRef(n_takeRecords)
+	return list(r, err, to[MutationRecord])
+}
+
+// MutationRecord is documented at https://developer.mozilla.org/docs/Web/API/MutationRecord.
+type MutationRecord struct{ object }
+
+func (*MutationRecord) ctor() *core.Name { return n_MutationRecord }
+
+// Type: readonly attribute DOMString type
+func (o MutationRecord) Type() string { return getString(o.Ref, n_type) }
+
+// Target: readonly attribute Node target
+func (o MutationRecord) Target() (v Node) {
+	v.Ref = getOwned(o.Ref, n_target)
+	return
+}
+
+// AddedNodes: readonly attribute NodeList addedNodes
+func (o MutationRecord) AddedNodes() (v NodeList) {
+	v.Ref = getOwned(o.Ref, n_addedNodes)
+	return
+}
+
+// RemovedNodes: readonly attribute NodeList removedNodes
+func (o MutationRecord) RemovedNodes() (v NodeList) {
+	v.Ref = getOwned(o.Ref, n_removedNodes)
+	return
+}
+
+// PreviousSibling: readonly attribute Node? previousSibling
+func (o MutationRecord) PreviousSibling() (v Node) {
+	v.Ref = getOwned(o.Ref, n_previousSibling)
+	return
+}
+
+// NextSibling: readonly attribute Node? nextSibling
+func (o MutationRecord) NextSibling() (v Node) {
+	v.Ref = getOwned(o.Ref, n_nextSibling)
+	return
+}
+
+// AttributeName: readonly attribute DOMString? attributeName
+func (o MutationRecord) AttributeName() (string, bool) { return getStringOK(o.Ref, n_attributeName) }
+
+// AttributeNamespace: readonly attribute DOMString? attributeNamespace
+func (o MutationRecord) AttributeNamespace() (string, bool) {
+	return getStringOK(o.Ref, n_attributeNamespace)
+}
+
+// OldValue: readonly attribute DOMString? oldValue
+func (o MutationRecord) OldValue() (string, bool) { return getStringOK(o.Ref, n_oldValue) }
 
 // Node is documented at https://developer.mozilla.org/docs/Web/API/Node.
 type Node struct{ EventTarget }
@@ -386,6 +544,20 @@ type Document struct{ Node }
 
 func (*Document) ctor() *core.Name { return n_Document }
 
+// AnyDocument is a Document, or a type derived from it.
+type AnyDocument interface {
+	Object
+	isDocument()
+}
+
+func (Document) isDocument() {}
+
+// Implementation: readonly attribute DOMImplementation implementation
+func (o Document) Implementation() (v DOMImplementation) {
+	v.Ref = getOwned(o.Ref, n_implementation)
+	return
+}
+
 // URL: readonly attribute USVString URL
 func (o Document) URL() string { return getString(o.Ref, n_URL) }
 
@@ -400,6 +572,12 @@ func (o Document) CharacterSet() string { return getString(o.Ref, n_characterSet
 
 // ContentType: readonly attribute DOMString contentType
 func (o Document) ContentType() string { return getString(o.Ref, n_contentType) }
+
+// Doctype: readonly attribute DocumentType? doctype
+func (o Document) Doctype() (v DocumentType) {
+	v.Ref = getOwned(o.Ref, n_doctype)
+	return
+}
 
 // DocumentElement: readonly attribute Element? documentElement
 func (o Document) DocumentElement() (v Element) {
@@ -606,15 +784,94 @@ func (o Document) OnFullscreenError(f func(Event), opts ...core.ListenOption) co
 	})
 }
 
+// Timeline: readonly attribute DocumentTimeline timeline
+func (o Document) Timeline() (v DocumentTimeline) {
+	v.Ref = getOwned(o.Ref, n_timeline)
+	return
+}
+
+// ActiveViewTransition: readonly attribute ViewTransition? activeViewTransition
+func (o Document) ActiveViewTransition() (v ViewTransition) {
+	v.Ref = getOwned(o.Ref, n_activeViewTransition)
+	return
+}
+
+// RootElement: readonly attribute SVGSVGElement? rootElement
+func (o Document) RootElement() (v SVGSVGElement) {
+	v.Ref = getOwned(o.Ref, n_rootElement)
+	return
+}
+
+// OnPointerLockChange listens to "pointerlockchange". The event is only valid during the call.
+func (o Document) OnPointerLockChange(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_pointerlockchange, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnPointerLockError listens to "pointerlockerror". The event is only valid during the call.
+func (o Document) OnPointerLockError(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_pointerlockerror, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// PictureInPictureEnabled: readonly attribute boolean pictureInPictureEnabled
+func (o Document) PictureInPictureEnabled() bool { return getBool(o.Ref, n_pictureInPictureEnabled) }
+
+// FragmentDirective: readonly attribute FragmentDirective fragmentDirective
+func (o Document) FragmentDirective() (v FragmentDirective) {
+	v.Ref = getOwned(o.Ref, n_fragmentDirective)
+	return
+}
+
+// CustomElementRegistry: readonly attribute CustomElementRegistry? customElementRegistry
+func (o Document) CustomElementRegistry() (v CustomElementRegistry) {
+	v.Ref = getOwned(o.Ref, n_customElementRegistry)
+	return
+}
+
 // ActiveElement: readonly attribute Element? activeElement
 func (o Document) ActiveElement() (v Element) {
 	v.Ref = getOwned(o.Ref, n_activeElement)
 	return
 }
 
+// StyleSheets: readonly attribute StyleSheetList styleSheets
+func (o Document) StyleSheets() (v StyleSheetList) {
+	v.Ref = getOwned(o.Ref, n_styleSheets)
+	return
+}
+
+// AdoptedStyleSheets: attribute ObservableArray<CSSStyleSheet> adoptedStyleSheets
+func (o Document) AdoptedStyleSheets() []CSSStyleSheet {
+	return getList(o.Ref, n_adoptedStyleSheets, to[CSSStyleSheet])
+}
+
+// SetAdoptedStyleSheets sets adoptedStyleSheets.
+func (o Document) SetAdoptedStyleSheets(v []CSSStyleSheet) error {
+	return o.Ref.Set(n_adoptedStyleSheets, listArg(v, func(v CSSStyleSheet) core.Arg { return argOf(v) }))
+}
+
 // FullscreenElement: readonly attribute Element? fullscreenElement
 func (o Document) FullscreenElement() (v Element) {
 	v.Ref = getOwned(o.Ref, n_fullscreenElement)
+	return
+}
+
+// PointerLockElement: readonly attribute Element? pointerLockElement
+func (o Document) PointerLockElement() (v Element) {
+	v.Ref = getOwned(o.Ref, n_pointerLockElement)
+	return
+}
+
+// PictureInPictureElement: readonly attribute Element? pictureInPictureElement
+func (o Document) PictureInPictureElement() (v Element) {
+	v.Ref = getOwned(o.Ref, n_pictureInPictureElement)
 	return
 }
 
@@ -1170,6 +1427,15 @@ func (o Document) OnScrollEnd(f func(Event), opts ...core.ListenOption) core.Lis
 	})
 }
 
+// OnSecurityPolicyViolation listens to "securitypolicyviolation". The event is only valid during the call.
+func (o Document) OnSecurityPolicyViolation(f func(SecurityPolicyViolationEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_securitypolicyviolation, opts, func(r core.Ref) {
+		var e SecurityPolicyViolationEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
 // OnSeeked listens to "seeked". The event is only valid during the call.
 func (o Document) OnSeeked(f func(Event), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_seeked, opts, func(r core.Ref) {
@@ -1377,6 +1643,60 @@ func (o Document) OnLostPointerCapture(f func(PointerEvent), opts ...core.Listen
 	})
 }
 
+// OnTouchStart listens to "touchstart". The event is only valid during the call.
+func (o Document) OnTouchStart(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchstart, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchEnd listens to "touchend". The event is only valid during the call.
+func (o Document) OnTouchEnd(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchend, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchMove listens to "touchmove". The event is only valid during the call.
+func (o Document) OnTouchMove(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchmove, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchCancel listens to "touchcancel". The event is only valid during the call.
+func (o Document) OnTouchCancel(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchcancel, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnSelectStart listens to "selectstart". The event is only valid during the call.
+func (o Document) OnSelectStart(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_selectstart, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnSelectionChange listens to "selectionchange". The event is only valid during the call.
+func (o Document) OnSelectionChange(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_selectionchange, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
 // OnAnimationStart listens to "animationstart". The event is only valid during the call.
 func (o Document) OnAnimationStart(f func(AnimationEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_animationstart, opts, func(r core.Ref) {
@@ -1449,6 +1769,12 @@ func (o Document) OnTransitionCancel(f func(TransitionEvent), opts ...core.Liste
 	})
 }
 
+// Fonts: readonly attribute FontFaceSet fonts
+func (o Document) Fonts() (v FontFaceSet) {
+	v.Ref = getOwned(o.Ref, n_fonts)
+	return
+}
+
 // NewDocument: constructor()
 func NewDocument() (v Document, err error) {
 	v.Ref, err = construct(n_Document)
@@ -1505,9 +1831,21 @@ func (o Document) CreateTextNode(data string) (v Text, err error) {
 	return
 }
 
+// CreateCDATASection: CDATASection createCDATASection(DOMString data)
+func (o Document) CreateCDATASection(data string) (v CDATASection, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createCDATASection, core.String(data))
+	return
+}
+
 // CreateComment: Comment createComment(DOMString data)
 func (o Document) CreateComment(data string) (v Comment, err error) {
 	v.Ref, err = o.Ref.CallRef(n_createComment, core.String(data))
+	return
+}
+
+// CreateProcessingInstruction: ProcessingInstruction createProcessingInstruction(DOMString target, DOMString data)
+func (o Document) CreateProcessingInstruction(target string, data string) (v ProcessingInstruction, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createProcessingInstruction, core.String(target), core.String(data))
 	return
 }
 
@@ -1536,6 +1874,62 @@ func (o Document) CreateAttribute(localName string) (v Attr, err error) {
 // CreateAttributeNS: Attr createAttributeNS(DOMString? namespace, DOMString qualifiedName)
 func (o Document) CreateAttributeNS(namespace string, qualifiedName string) (v Attr, err error) {
 	v.Ref, err = o.Ref.CallRef(n_createAttributeNS, core.String(namespace), core.String(qualifiedName))
+	return
+}
+
+// CreateRange: Range createRange()
+func (o Document) CreateRange() (v Range, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createRange)
+	return
+}
+
+// CreateNodeIterator: NodeIterator createNodeIterator(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null)
+func (o Document) CreateNodeIterator(root AnyNode) (v NodeIterator, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createNodeIterator, argOf(root))
+	return
+}
+
+// CreateNodeIteratorWith: NodeIterator createNodeIterator(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null)
+func (o Document) CreateNodeIteratorWith(root AnyNode, whatToShow int, filter func(node Node) int) (v NodeIterator, err error) {
+	fn := &funcs{owner: o.Ref}
+	v.Ref, err = o.Ref.CallRef(n_createNodeIterator, argOf(root), core.Int(whatToShow), fn.arg(filter == nil, func(a []core.Ref) core.Arg {
+		return core.Int(filter(argAt(a, 0, to[Node])))
+	}))
+	return
+}
+
+// CreateTreeWalker: TreeWalker createTreeWalker(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null)
+func (o Document) CreateTreeWalker(root AnyNode) (v TreeWalker, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createTreeWalker, argOf(root))
+	return
+}
+
+// CreateTreeWalkerWith: TreeWalker createTreeWalker(Node root, optional unsigned long whatToShow = 0xFFFFFFFF, optional NodeFilter? filter = null)
+func (o Document) CreateTreeWalkerWith(root AnyNode, whatToShow int, filter func(node Node) int) (v TreeWalker, err error) {
+	fn := &funcs{owner: o.Ref}
+	v.Ref, err = o.Ref.CallRef(n_createTreeWalker, argOf(root), core.Int(whatToShow), fn.arg(filter == nil, func(a []core.Ref) core.Arg {
+		return core.Int(filter(argAt(a, 0, to[Node])))
+	}))
+	return
+}
+
+// DocumentParseHTMLUnsafe: static Document parseHTMLUnsafe((TrustedHTML or DOMString) html, optional (ParseHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func DocumentParseHTMLUnsafe(html string, options ...ParseHTMLUnsafeOptions) (v Document, err error) {
+	args := []core.Arg{core.String(html)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = static(n_Document).CallRef(n_parseHTMLUnsafe, args...)
+	return
+}
+
+// DocumentParseHTML: static Document parseHTML(DOMString html, optional SetHTMLOptions options = {})
+func DocumentParseHTML(html string, options ...SetHTMLOptions) (v Document, err error) {
+	args := []core.Arg{core.String(html)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = static(n_Document).CallRef(n_parseHTML, args...)
 	return
 }
 
@@ -1653,9 +2047,47 @@ func (o Document) ElementsFromPoint(x float64, y float64) ([]Element, error) {
 	return list(r, err, to[Element])
 }
 
+// CaretPositionFromPoint: CaretPosition? caretPositionFromPoint(double x, double y, optional CaretPositionFromPointOptions options = {})
+func (o Document) CaretPositionFromPoint(x float64, y float64, options ...CaretPositionFromPointOptions) (v CaretPosition, err error) {
+	args := []core.Arg{core.Float(x), core.Float(y)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_caretPositionFromPoint, args...)
+	return
+}
+
 // ExitFullscreen: Promise<undefined> exitFullscreen()
 func (o Document) ExitFullscreen() (Promise[struct{}], error) {
 	r, err := o.Ref.CallRef(n_exitFullscreen)
+	return Promise[struct{}]{r, toVoid}, err
+}
+
+// GetSelection: Selection? getSelection()
+func (o Document) GetSelection() (v Selection, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getSelection)
+	return
+}
+
+// StartViewTransition: ViewTransition startViewTransition(optional (ViewTransitionUpdateCallback or StartViewTransitionOptions) callbackOptions = {})
+func (o Document) StartViewTransition(callbackOptions ...StartViewTransitionOptions) (v ViewTransition, err error) {
+	fn := &funcs{once: true}
+	args := []core.Arg{}
+	for _, callbackOptions := range callbackOptions[:min(1, len(callbackOptions))] {
+		args = append(args, callbackOptions.arg(fn))
+	}
+	v.Ref, err = o.Ref.CallRef(n_startViewTransition, args...)
+	return
+}
+
+// ExitPointerLock: undefined exitPointerLock()
+func (o Document) ExitPointerLock() error {
+	return o.Ref.Call(n_exitPointerLock)
+}
+
+// ExitPictureInPicture: Promise<undefined> exitPictureInPicture()
+func (o Document) ExitPictureInPicture() (Promise[struct{}], error) {
+	r, err := o.Ref.CallRef(n_exitPictureInPicture)
 	return Promise[struct{}]{r, toVoid}, err
 }
 
@@ -1663,6 +2095,12 @@ func (o Document) ExitFullscreen() (Promise[struct{}], error) {
 func (o Document) GetElementByID(elementId string) (v Element, err error) {
 	v.Ref, err = o.Ref.CallRef(n_getElementById, core.String(elementId))
 	return
+}
+
+// GetAnimations: sequence<Animation> getAnimations()
+func (o Document) GetAnimations() ([]Animation, error) {
+	r, err := o.Ref.CallRef(n_getAnimations)
+	return list(r, err, to[Animation])
 }
 
 // Prepend: undefined prepend((Node or DOMString)... nodes)
@@ -1709,6 +2147,44 @@ func (o Document) QuerySelectorAll(selectors string) (v NodeList, err error) {
 	return
 }
 
+// CreateExpression: XPathExpression createExpression(DOMString expression, optional XPathNSResolver? resolver = null)
+func (o Document) CreateExpression(expression string, resolver ...func(prefix string) string) (v XPathExpression, err error) {
+	fn := &funcs{owner: o.Ref}
+	args := []core.Arg{core.String(expression)}
+	for _, resolver := range resolver[:min(1, len(resolver))] {
+		args = append(args, fn.arg(resolver == nil, func(a []core.Ref) core.Arg {
+			return core.String(resolver(argAt(a, 0, toString)))
+		}))
+	}
+	v.Ref, err = o.Ref.CallRef(n_createExpression, args...)
+	return
+}
+
+// Evaluate: XPathResult evaluate(DOMString expression, Node contextNode, optional XPathNSResolver? resolver = null, optional unsigned short type = 0, optional XPathResult? result = null)
+func (o Document) Evaluate(expression string, contextNode AnyNode) (v XPathResult, err error) {
+	v.Ref, err = o.Ref.CallRef(n_evaluate, core.String(expression), argOf(contextNode))
+	return
+}
+
+// EvaluateWith: XPathResult evaluate(DOMString expression, Node contextNode, optional XPathNSResolver? resolver = null, optional unsigned short type = 0, optional XPathResult? result = null)
+func (o Document) EvaluateWith(expression string, contextNode AnyNode, resolver func(prefix string) string, type_ int, result XPathResult) (v XPathResult, err error) {
+	fn := &funcs{owner: o.Ref}
+	v.Ref, err = o.Ref.CallRef(n_evaluate, core.String(expression), argOf(contextNode), fn.arg(resolver == nil, func(a []core.Ref) core.Arg {
+		return core.String(resolver(argAt(a, 0, toString)))
+	}), core.Int(type_), argOf(result))
+	return
+}
+
+// GetBoxQuads: sequence<DOMQuad> getBoxQuads(optional BoxQuadOptions options = {})
+func (o Document) GetBoxQuads(options ...BoxQuadOptions) ([]DOMQuad, error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_getBoxQuads, args...)
+	return list(r, err, to[DOMQuad])
+}
+
 // OnDOMContentLoaded listens to "DOMContentLoaded". The event is only valid during the call.
 func (o Document) OnDOMContentLoaded(f func(Event), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_DOMContentLoaded, opts, func(r core.Ref) {
@@ -1716,6 +2192,88 @@ func (o Document) OnDOMContentLoaded(f func(Event), opts ...core.ListenOption) c
 		e.Ref = r
 		f(e)
 	})
+}
+
+// XMLDocument is documented at https://developer.mozilla.org/docs/Web/API/XMLDocument.
+type XMLDocument struct{ Document }
+
+func (*XMLDocument) ctor() *core.Name { return n_XMLDocument }
+
+// DOMImplementation is documented at https://developer.mozilla.org/docs/Web/API/DOMImplementation.
+type DOMImplementation struct{ object }
+
+func (*DOMImplementation) ctor() *core.Name { return n_DOMImplementation }
+
+// CreateDocumentType: DocumentType createDocumentType(DOMString name, DOMString publicId, DOMString systemId)
+func (o DOMImplementation) CreateDocumentType(name string, publicId string, systemId string) (v DocumentType, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createDocumentType, core.String(name), core.String(publicId), core.String(systemId))
+	return
+}
+
+// CreateDocument: XMLDocument createDocument(DOMString? namespace, DOMString qualifiedName, optional DocumentType? doctype = null)
+func (o DOMImplementation) CreateDocument(namespace string, qualifiedName string, doctype ...DocumentType) (v XMLDocument, err error) {
+	args := []core.Arg{core.String(namespace), core.String(qualifiedName)}
+	for _, doctype := range doctype[:min(1, len(doctype))] {
+		args = append(args, argOf(doctype))
+	}
+	v.Ref, err = o.Ref.CallRef(n_createDocument, args...)
+	return
+}
+
+// CreateHTMLDocument: Document createHTMLDocument(optional DOMString title)
+func (o DOMImplementation) CreateHTMLDocument(title ...string) (v Document, err error) {
+	args := []core.Arg{}
+	for _, title := range title[:min(1, len(title))] {
+		args = append(args, core.String(title))
+	}
+	v.Ref, err = o.Ref.CallRef(n_createHTMLDocument, args...)
+	return
+}
+
+// DocumentType is documented at https://developer.mozilla.org/docs/Web/API/DocumentType.
+type DocumentType struct{ Node }
+
+func (*DocumentType) ctor() *core.Name { return n_DocumentType }
+
+// Name: readonly attribute DOMString name
+func (o DocumentType) Name() string { return getString(o.Ref, n_name) }
+
+// PublicID: readonly attribute DOMString publicId
+func (o DocumentType) PublicID() string { return getString(o.Ref, n_publicId) }
+
+// SystemID: readonly attribute DOMString systemId
+func (o DocumentType) SystemID() string { return getString(o.Ref, n_systemId) }
+
+// Before: undefined before((Node or DOMString)... nodes)
+func (o DocumentType) Before(nodes ...NodeOrText) error {
+	args := []core.Arg{}
+	for _, v := range nodes {
+		args = append(args, v.nodeOrText())
+	}
+	return o.Ref.Call(n_before, args...)
+}
+
+// After: undefined after((Node or DOMString)... nodes)
+func (o DocumentType) After(nodes ...NodeOrText) error {
+	args := []core.Arg{}
+	for _, v := range nodes {
+		args = append(args, v.nodeOrText())
+	}
+	return o.Ref.Call(n_after, args...)
+}
+
+// ReplaceWith: undefined replaceWith((Node or DOMString)... nodes)
+func (o DocumentType) ReplaceWith(nodes ...NodeOrText) error {
+	args := []core.Arg{}
+	for _, v := range nodes {
+		args = append(args, v.nodeOrText())
+	}
+	return o.Ref.Call(n_replaceWith, args...)
+}
+
+// Remove: undefined remove()
+func (o DocumentType) Remove() error {
+	return o.Ref.Call(n_remove)
 }
 
 // DocumentFragment is documented at https://developer.mozilla.org/docs/Web/API/DocumentFragment.
@@ -1851,15 +2409,49 @@ func (o ShadowRoot) InnerHTML() string { return getString(o.Ref, n_innerHTML) }
 // SetInnerHTML sets innerHTML.
 func (o ShadowRoot) SetInnerHTML(v string) error { return o.Ref.SetString(n_innerHTML, v) }
 
+// CustomElementRegistry: readonly attribute CustomElementRegistry? customElementRegistry
+func (o ShadowRoot) CustomElementRegistry() (v CustomElementRegistry) {
+	v.Ref = getOwned(o.Ref, n_customElementRegistry)
+	return
+}
+
 // ActiveElement: readonly attribute Element? activeElement
 func (o ShadowRoot) ActiveElement() (v Element) {
 	v.Ref = getOwned(o.Ref, n_activeElement)
 	return
 }
 
+// StyleSheets: readonly attribute StyleSheetList styleSheets
+func (o ShadowRoot) StyleSheets() (v StyleSheetList) {
+	v.Ref = getOwned(o.Ref, n_styleSheets)
+	return
+}
+
+// AdoptedStyleSheets: attribute ObservableArray<CSSStyleSheet> adoptedStyleSheets
+func (o ShadowRoot) AdoptedStyleSheets() []CSSStyleSheet {
+	return getList(o.Ref, n_adoptedStyleSheets, to[CSSStyleSheet])
+}
+
+// SetAdoptedStyleSheets sets adoptedStyleSheets.
+func (o ShadowRoot) SetAdoptedStyleSheets(v []CSSStyleSheet) error {
+	return o.Ref.Set(n_adoptedStyleSheets, listArg(v, func(v CSSStyleSheet) core.Arg { return argOf(v) }))
+}
+
 // FullscreenElement: readonly attribute Element? fullscreenElement
 func (o ShadowRoot) FullscreenElement() (v Element) {
 	v.Ref = getOwned(o.Ref, n_fullscreenElement)
+	return
+}
+
+// PointerLockElement: readonly attribute Element? pointerLockElement
+func (o ShadowRoot) PointerLockElement() (v Element) {
+	v.Ref = getOwned(o.Ref, n_pointerLockElement)
+	return
+}
+
+// PictureInPictureElement: readonly attribute Element? pictureInPictureElement
+func (o ShadowRoot) PictureInPictureElement() (v Element) {
+	v.Ref = getOwned(o.Ref, n_pictureInPictureElement)
 	return
 }
 
@@ -1890,6 +2482,36 @@ func (o ShadowRoot) PrependHTML(html string, options ...SetHTMLOptions) error {
 	return o.Ref.Call(n_prependHTML, args...)
 }
 
+// StreamHTML: WritableStream streamHTML(optional SetHTMLOptions options = {})
+func (o ShadowRoot) StreamHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamHTML, args...)
+	return
+}
+
+// StreamAppendHTML: WritableStream streamAppendHTML(optional SetHTMLOptions options = {})
+func (o ShadowRoot) StreamAppendHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAppendHTML, args...)
+	return
+}
+
+// StreamPrependHTML: WritableStream streamPrependHTML(optional SetHTMLOptions options = {})
+func (o ShadowRoot) StreamPrependHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamPrependHTML, args...)
+	return
+}
+
 // SetHTMLUnsafe: undefined setHTMLUnsafe((TrustedHTML or DOMString) html, optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
 func (o ShadowRoot) SetHTMLUnsafe(html string, options ...SetHTMLUnsafeOptions) error {
 	args := []core.Arg{core.String(html)}
@@ -1917,6 +2539,36 @@ func (o ShadowRoot) PrependHTMLUnsafe(html string, options ...SetHTMLUnsafeOptio
 	return o.Ref.Call(n_prependHTMLUnsafe, args...)
 }
 
+// StreamHTMLUnsafe: WritableStream streamHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o ShadowRoot) StreamHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamHTMLUnsafe, args...)
+	return
+}
+
+// StreamAppendHTMLUnsafe: WritableStream streamAppendHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o ShadowRoot) StreamAppendHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAppendHTMLUnsafe, args...)
+	return
+}
+
+// StreamPrependHTMLUnsafe: WritableStream streamPrependHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o ShadowRoot) StreamPrependHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamPrependHTMLUnsafe, args...)
+	return
+}
+
 // GetHTML: DOMString getHTML(optional GetHTMLOptions options = {})
 func (o ShadowRoot) GetHTML(options ...GetHTMLOptions) (string, error) {
 	args := []core.Arg{}
@@ -1924,6 +2576,12 @@ func (o ShadowRoot) GetHTML(options ...GetHTMLOptions) (string, error) {
 		args = append(args, options.arg())
 	}
 	return o.Ref.CallString(n_getHTML, args...)
+}
+
+// GetAnimations: sequence<Animation> getAnimations()
+func (o ShadowRoot) GetAnimations() ([]Animation, error) {
+	r, err := o.Ref.CallRef(n_getAnimations)
+	return list(r, err, to[Animation])
 }
 
 // Element is documented at https://developer.mozilla.org/docs/Web/API/Element.
@@ -1984,6 +2642,12 @@ func (o Element) Attributes() (v NamedNodeMap) {
 // ShadowRoot: readonly attribute ShadowRoot? shadowRoot
 func (o Element) ShadowRoot() (v ShadowRoot) {
 	v.Ref = getOwned(o.Ref, n_shadowRoot)
+	return
+}
+
+// CustomElementRegistry: readonly attribute CustomElementRegistry? customElementRegistry
+func (o Element) CustomElementRegistry() (v CustomElementRegistry) {
+	v.Ref = getOwned(o.Ref, n_customElementRegistry)
 	return
 }
 
@@ -2048,6 +2712,12 @@ func (o Element) OnFullscreenError(f func(Event), opts ...core.ListenOption) cor
 		e.Ref = r
 		f(e)
 	})
+}
+
+// ActiveViewTransition: readonly attribute ViewTransition? activeViewTransition
+func (o Element) ActiveViewTransition() (v ViewTransition) {
+	v.Ref = getOwned(o.Ref, n_activeViewTransition)
+	return
 }
 
 // Children: readonly attribute HTMLCollection children
@@ -2620,6 +3290,15 @@ func (o Element) OnScrollEnd(f func(Event), opts ...core.ListenOption) core.List
 	})
 }
 
+// OnSecurityPolicyViolation listens to "securitypolicyviolation". The event is only valid during the call.
+func (o Element) OnSecurityPolicyViolation(f func(SecurityPolicyViolationEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_securitypolicyviolation, opts, func(r core.Ref) {
+		var e SecurityPolicyViolationEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
 // OnSeeked listens to "seeked". The event is only valid during the call.
 func (o Element) OnSeeked(f func(Event), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_seeked, opts, func(r core.Ref) {
@@ -2827,6 +3506,60 @@ func (o Element) OnLostPointerCapture(f func(PointerEvent), opts ...core.ListenO
 	})
 }
 
+// OnTouchStart listens to "touchstart". The event is only valid during the call.
+func (o Element) OnTouchStart(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchstart, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchEnd listens to "touchend". The event is only valid during the call.
+func (o Element) OnTouchEnd(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchend, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchMove listens to "touchmove". The event is only valid during the call.
+func (o Element) OnTouchMove(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchmove, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnTouchCancel listens to "touchcancel". The event is only valid during the call.
+func (o Element) OnTouchCancel(f func(TouchEvent), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_touchcancel, opts, func(r core.Ref) {
+		var e TouchEvent
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnSelectStart listens to "selectstart". The event is only valid during the call.
+func (o Element) OnSelectStart(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_selectstart, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
+// OnSelectionChange listens to "selectionchange". The event is only valid during the call.
+func (o Element) OnSelectionChange(f func(Event), opts ...core.ListenOption) core.Listener {
+	return listen(o.Ref, n_selectionchange, opts, func(r core.Ref) {
+		var e Event
+		e.Ref = r
+		f(e)
+	})
+}
+
 // OnAnimationStart listens to "animationstart". The event is only valid during the call.
 func (o Element) OnAnimationStart(f func(AnimationEvent), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_animationstart, opts, func(r core.Ref) {
@@ -3023,6 +3756,17 @@ func (o Element) GetElementsByClassName(classNames string) (v HTMLCollection, er
 	return
 }
 
+// InsertAdjacentElement: Element? insertAdjacentElement(DOMString where, Element element)
+func (o Element) InsertAdjacentElement(where string, element AnyElement) (v Element, err error) {
+	v.Ref, err = o.Ref.CallRef(n_insertAdjacentElement, core.String(where), argOf(element))
+	return
+}
+
+// InsertAdjacentText: undefined insertAdjacentText(DOMString where, DOMString data)
+func (o Element) InsertAdjacentText(where string, data string) error {
+	return o.Ref.Call(n_insertAdjacentText, core.String(where), core.String(data))
+}
+
 // SetHTML: undefined setHTML(DOMString html, optional SetHTMLOptions options = {})
 func (o Element) SetHTML(html string, options ...SetHTMLOptions) error {
 	args := []core.Arg{core.String(html)}
@@ -3050,6 +3794,36 @@ func (o Element) PrependHTML(html string, options ...SetHTMLOptions) error {
 	return o.Ref.Call(n_prependHTML, args...)
 }
 
+// StreamHTML: WritableStream streamHTML(optional SetHTMLOptions options = {})
+func (o Element) StreamHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamHTML, args...)
+	return
+}
+
+// StreamAppendHTML: WritableStream streamAppendHTML(optional SetHTMLOptions options = {})
+func (o Element) StreamAppendHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAppendHTML, args...)
+	return
+}
+
+// StreamPrependHTML: WritableStream streamPrependHTML(optional SetHTMLOptions options = {})
+func (o Element) StreamPrependHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamPrependHTML, args...)
+	return
+}
+
 // SetHTMLUnsafe: undefined setHTMLUnsafe((TrustedHTML or DOMString) html, optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
 func (o Element) SetHTMLUnsafe(html string, options ...SetHTMLUnsafeOptions) error {
 	args := []core.Arg{core.String(html)}
@@ -3075,6 +3849,36 @@ func (o Element) PrependHTMLUnsafe(html string, options ...SetHTMLUnsafeOptions)
 		args = append(args, options.arg())
 	}
 	return o.Ref.Call(n_prependHTMLUnsafe, args...)
+}
+
+// StreamHTMLUnsafe: WritableStream streamHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o Element) StreamHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamHTMLUnsafe, args...)
+	return
+}
+
+// StreamAppendHTMLUnsafe: WritableStream streamAppendHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o Element) StreamAppendHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAppendHTMLUnsafe, args...)
+	return
+}
+
+// StreamPrependHTMLUnsafe: WritableStream streamPrependHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o Element) StreamPrependHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamPrependHTMLUnsafe, args...)
+	return
 }
 
 // GetHTML: DOMString getHTML(optional GetHTMLOptions options = {})
@@ -3188,6 +3992,33 @@ func (o Element) RequestFullscreen(options ...FullscreenOptions) (Promise[struct
 	return Promise[struct{}]{r, toVoid}, err
 }
 
+// StartViewTransition: ViewTransition startViewTransition(optional (ViewTransitionUpdateCallback or StartViewTransitionOptions) callbackOptions = {})
+func (o Element) StartViewTransition(callbackOptions ...StartViewTransitionOptions) (v ViewTransition, err error) {
+	fn := &funcs{owner: o.Ref}
+	args := []core.Arg{}
+	for _, callbackOptions := range callbackOptions[:min(1, len(callbackOptions))] {
+		args = append(args, callbackOptions.arg(fn))
+	}
+	v.Ref, err = o.Ref.CallRef(n_startViewTransition, args...)
+	return
+}
+
+// ComputedStyleMap: StylePropertyMapReadOnly computedStyleMap()
+func (o Element) ComputedStyleMap() (v StylePropertyMapReadOnly, err error) {
+	v.Ref, err = o.Ref.CallRef(n_computedStyleMap)
+	return
+}
+
+// RequestPointerLock: Promise<undefined> requestPointerLock(optional PointerLockOptions options = {})
+func (o Element) RequestPointerLock(options ...PointerLockOptions) (Promise[struct{}], error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_requestPointerLock, args...)
+	return Promise[struct{}]{r, toVoid}, err
+}
+
 // Prepend: undefined prepend((Node or DOMString)... nodes)
 func (o Element) Prepend(nodes ...NodeOrText) error {
 	args := []core.Arg{}
@@ -3259,6 +4090,36 @@ func (o Element) ReplaceWithHTML(html string, options ...SetHTMLOptions) error {
 	return o.Ref.Call(n_replaceWithHTML, args...)
 }
 
+// StreamBeforeHTML: WritableStream streamBeforeHTML(optional SetHTMLOptions options = {})
+func (o Element) StreamBeforeHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamBeforeHTML, args...)
+	return
+}
+
+// StreamAfterHTML: WritableStream streamAfterHTML(optional SetHTMLOptions options = {})
+func (o Element) StreamAfterHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAfterHTML, args...)
+	return
+}
+
+// StreamReplaceWithHTML: WritableStream streamReplaceWithHTML(optional SetHTMLOptions options = {})
+func (o Element) StreamReplaceWithHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamReplaceWithHTML, args...)
+	return
+}
+
 // BeforeHTMLUnsafe: undefined beforeHTMLUnsafe((TrustedHTML or DOMString) html, optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
 func (o Element) BeforeHTMLUnsafe(html string, options ...SetHTMLUnsafeOptions) error {
 	args := []core.Arg{core.String(html)}
@@ -3284,6 +4145,36 @@ func (o Element) ReplaceWithHTMLUnsafe(html string, options ...SetHTMLUnsafeOpti
 		args = append(args, options.arg())
 	}
 	return o.Ref.Call(n_replaceWithHTMLUnsafe, args...)
+}
+
+// StreamBeforeHTMLUnsafe: WritableStream streamBeforeHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o Element) StreamBeforeHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamBeforeHTMLUnsafe, args...)
+	return
+}
+
+// StreamAfterHTMLUnsafe: WritableStream streamAfterHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o Element) StreamAfterHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAfterHTMLUnsafe, args...)
+	return
+}
+
+// StreamReplaceWithHTMLUnsafe: WritableStream streamReplaceWithHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o Element) StreamReplaceWithHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamReplaceWithHTMLUnsafe, args...)
+	return
 }
 
 // Before: undefined before((Node or DOMString)... nodes)
@@ -3316,6 +4207,36 @@ func (o Element) ReplaceWith(nodes ...NodeOrText) error {
 // Remove: undefined remove()
 func (o Element) Remove() error {
 	return o.Ref.Call(n_remove)
+}
+
+// GetBoxQuads: sequence<DOMQuad> getBoxQuads(optional BoxQuadOptions options = {})
+func (o Element) GetBoxQuads(options ...BoxQuadOptions) ([]DOMQuad, error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_getBoxQuads, args...)
+	return list(r, err, to[DOMQuad])
+}
+
+// Animate: Animation animate(object? keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {})
+func (o Element) Animate(keyframes core.Arg, options ...KeyframeAnimationOptions) (v Animation, err error) {
+	args := []core.Arg{keyframes}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_animate, args...)
+	return
+}
+
+// GetAnimations: sequence<Animation> getAnimations(optional GetAnimationsOptions options = {})
+func (o Element) GetAnimations(options ...GetAnimationsOptions) ([]Animation, error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_getAnimations, args...)
+	return list(r, err, to[Animation])
 }
 
 // OnFocusIn listens to "focusin". The event is only valid during the call.
@@ -3532,6 +4453,36 @@ func (o CharacterData) ReplaceWithHTML(html string, options ...SetHTMLOptions) e
 	return o.Ref.Call(n_replaceWithHTML, args...)
 }
 
+// StreamBeforeHTML: WritableStream streamBeforeHTML(optional SetHTMLOptions options = {})
+func (o CharacterData) StreamBeforeHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamBeforeHTML, args...)
+	return
+}
+
+// StreamAfterHTML: WritableStream streamAfterHTML(optional SetHTMLOptions options = {})
+func (o CharacterData) StreamAfterHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAfterHTML, args...)
+	return
+}
+
+// StreamReplaceWithHTML: WritableStream streamReplaceWithHTML(optional SetHTMLOptions options = {})
+func (o CharacterData) StreamReplaceWithHTML(options ...SetHTMLOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamReplaceWithHTML, args...)
+	return
+}
+
 // BeforeHTMLUnsafe: undefined beforeHTMLUnsafe((TrustedHTML or DOMString) html, optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
 func (o CharacterData) BeforeHTMLUnsafe(html string, options ...SetHTMLUnsafeOptions) error {
 	args := []core.Arg{core.String(html)}
@@ -3557,6 +4508,36 @@ func (o CharacterData) ReplaceWithHTMLUnsafe(html string, options ...SetHTMLUnsa
 		args = append(args, options.arg())
 	}
 	return o.Ref.Call(n_replaceWithHTMLUnsafe, args...)
+}
+
+// StreamBeforeHTMLUnsafe: WritableStream streamBeforeHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o CharacterData) StreamBeforeHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamBeforeHTMLUnsafe, args...)
+	return
+}
+
+// StreamAfterHTMLUnsafe: WritableStream streamAfterHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o CharacterData) StreamAfterHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamAfterHTMLUnsafe, args...)
+	return
+}
+
+// StreamReplaceWithHTMLUnsafe: WritableStream streamReplaceWithHTMLUnsafe(optional (SetHTMLUnsafeOptions or TrustedHTMLParserOptions) options = {})
+func (o CharacterData) StreamReplaceWithHTMLUnsafe(options ...SetHTMLUnsafeOptions) (v WritableStream, err error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_streamReplaceWithHTMLUnsafe, args...)
+	return
 }
 
 // Before: undefined before((Node or DOMString)... nodes)
@@ -3596,6 +4577,14 @@ type Text struct{ CharacterData }
 
 func (*Text) ctor() *core.Name { return n_Text }
 
+// AnyText is a Text, or a type derived from it.
+type AnyText interface {
+	Object
+	isText()
+}
+
+func (Text) isText() {}
+
 // WholeText: readonly attribute DOMString wholeText
 func (o Text) WholeText() string { return getString(o.Ref, n_wholeText) }
 
@@ -3621,6 +4610,85 @@ func (o Text) SplitText(offset int) (v Text, err error) {
 	return
 }
 
+// GetBoxQuads: sequence<DOMQuad> getBoxQuads(optional BoxQuadOptions options = {})
+func (o Text) GetBoxQuads(options ...BoxQuadOptions) ([]DOMQuad, error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_getBoxQuads, args...)
+	return list(r, err, to[DOMQuad])
+}
+
+// CDATASection is documented at https://developer.mozilla.org/docs/Web/API/CDATASection.
+type CDATASection struct{ Text }
+
+func (*CDATASection) ctor() *core.Name { return n_CDATASection }
+
+// ProcessingInstruction is documented at https://developer.mozilla.org/docs/Web/API/ProcessingInstruction.
+type ProcessingInstruction struct{ CharacterData }
+
+func (*ProcessingInstruction) ctor() *core.Name { return n_ProcessingInstruction }
+
+// Target: readonly attribute DOMString target
+func (o ProcessingInstruction) Target() string { return getString(o.Ref, n_target) }
+
+// Sheet: readonly attribute CSSStyleSheet? sheet
+func (o ProcessingInstruction) Sheet() (v CSSStyleSheet) {
+	v.Ref = getOwned(o.Ref, n_sheet)
+	return
+}
+
+// NewProcessingInstruction: constructor(DOMString target, optional DOMString data = "")
+func NewProcessingInstruction(target string, data ...string) (v ProcessingInstruction, err error) {
+	args := []core.Arg{core.String(target)}
+	for _, data := range data[:min(1, len(data))] {
+		args = append(args, core.String(data))
+	}
+	v.Ref, err = construct(n_ProcessingInstruction, args...)
+	return
+}
+
+// HasAttributes: boolean hasAttributes()
+func (o ProcessingInstruction) HasAttributes() (bool, error) {
+	return o.Ref.CallBool(n_hasAttributes)
+}
+
+// GetAttributeNames: sequence<DOMString> getAttributeNames()
+func (o ProcessingInstruction) GetAttributeNames() ([]string, error) {
+	r, err := o.Ref.CallRef(n_getAttributeNames)
+	return list(r, err, toString)
+}
+
+// GetAttribute: DOMString? getAttribute(DOMString name)
+func (o ProcessingInstruction) GetAttribute(name string) (string, bool, error) {
+	return orNull(o.Ref.CallString(n_getAttribute, core.String(name)))
+}
+
+// SetAttribute: undefined setAttribute(DOMString name, DOMString value)
+func (o ProcessingInstruction) SetAttribute(name string, value string) error {
+	return o.Ref.Call(n_setAttribute, core.String(name), core.String(value))
+}
+
+// RemoveAttribute: undefined removeAttribute(DOMString name)
+func (o ProcessingInstruction) RemoveAttribute(name string) error {
+	return o.Ref.Call(n_removeAttribute, core.String(name))
+}
+
+// ToggleAttribute: boolean toggleAttribute(DOMString name, optional boolean force)
+func (o ProcessingInstruction) ToggleAttribute(name string, force ...bool) (bool, error) {
+	args := []core.Arg{core.String(name)}
+	for _, force := range force[:min(1, len(force))] {
+		args = append(args, core.Bool(force))
+	}
+	return o.Ref.CallBool(n_toggleAttribute, args...)
+}
+
+// HasAttribute: boolean hasAttribute(DOMString name)
+func (o ProcessingInstruction) HasAttribute(name string) (bool, error) {
+	return o.Ref.CallBool(n_hasAttribute, core.String(name))
+}
+
 // Comment is documented at https://developer.mozilla.org/docs/Web/API/Comment.
 type Comment struct{ CharacterData }
 
@@ -3633,6 +4701,322 @@ func NewComment(data ...string) (v Comment, err error) {
 		args = append(args, core.String(data))
 	}
 	v.Ref, err = construct(n_Comment, args...)
+	return
+}
+
+// AbstractRange is documented at https://developer.mozilla.org/docs/Web/API/AbstractRange.
+type AbstractRange struct{ object }
+
+func (*AbstractRange) ctor() *core.Name { return n_AbstractRange }
+
+// AnyAbstractRange is a AbstractRange, or a type derived from it.
+type AnyAbstractRange interface {
+	Object
+	isAbstractRange()
+}
+
+func (AbstractRange) isAbstractRange() {}
+
+// StartOffset: readonly attribute unsigned long startOffset
+func (o AbstractRange) StartOffset() int { return int(getFloat(o.Ref, n_startOffset)) }
+
+// EndOffset: readonly attribute unsigned long endOffset
+func (o AbstractRange) EndOffset() int { return int(getFloat(o.Ref, n_endOffset)) }
+
+// Collapsed: readonly attribute boolean collapsed
+func (o AbstractRange) Collapsed() bool { return getBool(o.Ref, n_collapsed) }
+
+// NodeRange is documented at https://developer.mozilla.org/docs/Web/API/NodeRange.
+type NodeRange struct{ AbstractRange }
+
+func (*NodeRange) ctor() *core.Name { return n_NodeRange }
+
+// AnyNodeRange is a NodeRange, or a type derived from it.
+type AnyNodeRange interface {
+	Object
+	isNodeRange()
+}
+
+func (NodeRange) isNodeRange() {}
+
+// StartContainer: readonly attribute Node startContainer
+func (o NodeRange) StartContainer() (v Node) {
+	v.Ref = getOwned(o.Ref, n_startContainer)
+	return
+}
+
+// EndContainer: readonly attribute Node endContainer
+func (o NodeRange) EndContainer() (v Node) {
+	v.Ref = getOwned(o.Ref, n_endContainer)
+	return
+}
+
+// StaticRange is documented at https://developer.mozilla.org/docs/Web/API/StaticRange.
+type StaticRange struct{ NodeRange }
+
+func (*StaticRange) ctor() *core.Name { return n_StaticRange }
+
+// NewStaticRange: constructor(StaticRangeInit init)
+func NewStaticRange(init StaticRangeInit) (v StaticRange, err error) {
+	v.Ref, err = construct(n_StaticRange, init.arg())
+	return
+}
+
+// Range is documented at https://developer.mozilla.org/docs/Web/API/Range.
+type Range struct{ NodeRange }
+
+func (*Range) ctor() *core.Name { return n_Range }
+
+// CommonAncestorContainer: readonly attribute Node commonAncestorContainer
+func (o Range) CommonAncestorContainer() (v Node) {
+	v.Ref = getOwned(o.Ref, n_commonAncestorContainer)
+	return
+}
+
+// NewRange: constructor()
+func NewRange() (v Range, err error) {
+	v.Ref, err = construct(n_Range)
+	return
+}
+
+// SetStart: undefined setStart(Node node, unsigned long offset)
+func (o Range) SetStart(node AnyNode, offset int) error {
+	return o.Ref.Call(n_setStart, argOf(node), core.Int(offset))
+}
+
+// SetEnd: undefined setEnd(Node node, unsigned long offset)
+func (o Range) SetEnd(node AnyNode, offset int) error {
+	return o.Ref.Call(n_setEnd, argOf(node), core.Int(offset))
+}
+
+// SetStartBefore: undefined setStartBefore(Node node)
+func (o Range) SetStartBefore(node AnyNode) error {
+	return o.Ref.Call(n_setStartBefore, argOf(node))
+}
+
+// SetStartAfter: undefined setStartAfter(Node node)
+func (o Range) SetStartAfter(node AnyNode) error {
+	return o.Ref.Call(n_setStartAfter, argOf(node))
+}
+
+// SetEndBefore: undefined setEndBefore(Node node)
+func (o Range) SetEndBefore(node AnyNode) error {
+	return o.Ref.Call(n_setEndBefore, argOf(node))
+}
+
+// SetEndAfter: undefined setEndAfter(Node node)
+func (o Range) SetEndAfter(node AnyNode) error {
+	return o.Ref.Call(n_setEndAfter, argOf(node))
+}
+
+// Collapse: undefined collapse(optional boolean toStart = false)
+func (o Range) Collapse(toStart ...bool) error {
+	args := []core.Arg{}
+	for _, toStart := range toStart[:min(1, len(toStart))] {
+		args = append(args, core.Bool(toStart))
+	}
+	return o.Ref.Call(n_collapse, args...)
+}
+
+// SelectNode: undefined selectNode(Node node)
+func (o Range) SelectNode(node AnyNode) error {
+	return o.Ref.Call(n_selectNode, argOf(node))
+}
+
+// SelectNodeContents: undefined selectNodeContents(Node node)
+func (o Range) SelectNodeContents(node AnyNode) error {
+	return o.Ref.Call(n_selectNodeContents, argOf(node))
+}
+
+// CompareBoundaryPoints: short compareBoundaryPoints(unsigned short how, Range sourceRange)
+func (o Range) CompareBoundaryPoints(how int, sourceRange Range) (int, error) {
+	v, err := o.Ref.CallFloat(n_compareBoundaryPoints, core.Int(how), argOf(sourceRange))
+	return int(v), err
+}
+
+// DeleteContents: undefined deleteContents()
+func (o Range) DeleteContents() error {
+	return o.Ref.Call(n_deleteContents)
+}
+
+// ExtractContents: DocumentFragment extractContents()
+func (o Range) ExtractContents() (v DocumentFragment, err error) {
+	v.Ref, err = o.Ref.CallRef(n_extractContents)
+	return
+}
+
+// CloneContents: DocumentFragment cloneContents()
+func (o Range) CloneContents() (v DocumentFragment, err error) {
+	v.Ref, err = o.Ref.CallRef(n_cloneContents)
+	return
+}
+
+// InsertNode: undefined insertNode(Node node)
+func (o Range) InsertNode(node AnyNode) error {
+	return o.Ref.Call(n_insertNode, argOf(node))
+}
+
+// SurroundContents: undefined surroundContents(Node newParent)
+func (o Range) SurroundContents(newParent AnyNode) error {
+	return o.Ref.Call(n_surroundContents, argOf(newParent))
+}
+
+// CloneRange: Range cloneRange()
+func (o Range) CloneRange() (v Range, err error) {
+	v.Ref, err = o.Ref.CallRef(n_cloneRange)
+	return
+}
+
+// Detach: undefined detach()
+func (o Range) Detach() error {
+	return o.Ref.Call(n_detach)
+}
+
+// IsPointInRange: boolean isPointInRange(Node node, unsigned long offset)
+func (o Range) IsPointInRange(node AnyNode, offset int) (bool, error) {
+	return o.Ref.CallBool(n_isPointInRange, argOf(node), core.Int(offset))
+}
+
+// ComparePoint: short comparePoint(Node node, unsigned long offset)
+func (o Range) ComparePoint(node AnyNode, offset int) (int, error) {
+	v, err := o.Ref.CallFloat(n_comparePoint, argOf(node), core.Int(offset))
+	return int(v), err
+}
+
+// IntersectsNode: boolean intersectsNode(Node node)
+func (o Range) IntersectsNode(node AnyNode) (bool, error) {
+	return o.Ref.CallBool(n_intersectsNode, argOf(node))
+}
+
+// CreateContextualFragment: DocumentFragment createContextualFragment((TrustedHTML or DOMString) string)
+func (o Range) CreateContextualFragment(string_ string) (v DocumentFragment, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createContextualFragment, core.String(string_))
+	return
+}
+
+// GetClientRects: DOMRectList getClientRects()
+func (o Range) GetClientRects() (v DOMRectList, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getClientRects)
+	return
+}
+
+// GetBoundingClientRect: DOMRect getBoundingClientRect()
+func (o Range) GetBoundingClientRect() (v DOMRect, err error) {
+	v.Ref, err = o.Ref.CallRef(n_getBoundingClientRect)
+	return
+}
+
+const (
+	RangeStartToStart = 0
+	RangeStartToEnd   = 1
+	RangeEndToEnd     = 2
+	RangeEndToStart   = 3
+)
+
+// NodeIterator is documented at https://developer.mozilla.org/docs/Web/API/NodeIterator.
+type NodeIterator struct{ object }
+
+func (*NodeIterator) ctor() *core.Name { return n_NodeIterator }
+
+// Root: readonly attribute Node root
+func (o NodeIterator) Root() (v Node) {
+	v.Ref = getOwned(o.Ref, n_root)
+	return
+}
+
+// ReferenceNode: readonly attribute Node referenceNode
+func (o NodeIterator) ReferenceNode() (v Node) {
+	v.Ref = getOwned(o.Ref, n_referenceNode)
+	return
+}
+
+// PointerBeforeReferenceNode: readonly attribute boolean pointerBeforeReferenceNode
+func (o NodeIterator) PointerBeforeReferenceNode() bool {
+	return getBool(o.Ref, n_pointerBeforeReferenceNode)
+}
+
+// WhatToShow: readonly attribute unsigned long whatToShow
+func (o NodeIterator) WhatToShow() int { return int(getFloat(o.Ref, n_whatToShow)) }
+
+// NextNode: Node? nextNode()
+func (o NodeIterator) NextNode() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_nextNode)
+	return
+}
+
+// PreviousNode: Node? previousNode()
+func (o NodeIterator) PreviousNode() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_previousNode)
+	return
+}
+
+// Detach: undefined detach()
+func (o NodeIterator) Detach() error {
+	return o.Ref.Call(n_detach)
+}
+
+// TreeWalker is documented at https://developer.mozilla.org/docs/Web/API/TreeWalker.
+type TreeWalker struct{ object }
+
+func (*TreeWalker) ctor() *core.Name { return n_TreeWalker }
+
+// Root: readonly attribute Node root
+func (o TreeWalker) Root() (v Node) {
+	v.Ref = getOwned(o.Ref, n_root)
+	return
+}
+
+// WhatToShow: readonly attribute unsigned long whatToShow
+func (o TreeWalker) WhatToShow() int { return int(getFloat(o.Ref, n_whatToShow)) }
+
+// CurrentNode: attribute Node currentNode
+func (o TreeWalker) CurrentNode() (v Node) {
+	v.Ref = getOwned(o.Ref, n_currentNode)
+	return
+}
+
+// SetCurrentNode sets currentNode.
+func (o TreeWalker) SetCurrentNode(v AnyNode) error { return o.Ref.Set(n_currentNode, argOf(v)) }
+
+// ParentNode: Node? parentNode()
+func (o TreeWalker) ParentNode() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_parentNode)
+	return
+}
+
+// FirstChild: Node? firstChild()
+func (o TreeWalker) FirstChild() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_firstChild)
+	return
+}
+
+// LastChild: Node? lastChild()
+func (o TreeWalker) LastChild() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_lastChild)
+	return
+}
+
+// PreviousSibling: Node? previousSibling()
+func (o TreeWalker) PreviousSibling() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_previousSibling)
+	return
+}
+
+// NextSibling: Node? nextSibling()
+func (o TreeWalker) NextSibling() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_nextSibling)
+	return
+}
+
+// PreviousNode: Node? previousNode()
+func (o TreeWalker) PreviousNode() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_previousNode)
+	return
+}
+
+// NextNode: Node? nextNode()
+func (o TreeWalker) NextNode() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_nextNode)
 	return
 }
 
@@ -3699,3 +5083,113 @@ func (o DOMTokenList) Supports(token string) (bool, error) {
 
 // All iterates over the items. It can change during the loop.
 func (o DOMTokenList) All() iter.Seq2[int, string] { return all(o.Ref, takeString) }
+
+// XPathResult is documented at https://developer.mozilla.org/docs/Web/API/XPathResult.
+type XPathResult struct{ object }
+
+func (*XPathResult) ctor() *core.Name { return n_XPathResult }
+
+// ResultType: readonly attribute unsigned short resultType
+func (o XPathResult) ResultType() int { return int(getFloat(o.Ref, n_resultType)) }
+
+// NumberValue: readonly attribute unrestricted double numberValue
+func (o XPathResult) NumberValue() float64 { return getFloat(o.Ref, n_numberValue) }
+
+// StringValue: readonly attribute DOMString stringValue
+func (o XPathResult) StringValue() string { return getString(o.Ref, n_stringValue) }
+
+// BooleanValue: readonly attribute boolean booleanValue
+func (o XPathResult) BooleanValue() bool { return getBool(o.Ref, n_booleanValue) }
+
+// SingleNodeValue: readonly attribute Node? singleNodeValue
+func (o XPathResult) SingleNodeValue() (v Node) {
+	v.Ref = getOwned(o.Ref, n_singleNodeValue)
+	return
+}
+
+// InvalidIteratorState: readonly attribute boolean invalidIteratorState
+func (o XPathResult) InvalidIteratorState() bool { return getBool(o.Ref, n_invalidIteratorState) }
+
+// SnapshotLength: readonly attribute unsigned long snapshotLength
+func (o XPathResult) SnapshotLength() int { return int(getFloat(o.Ref, n_snapshotLength)) }
+
+// IterateNext: Node? iterateNext()
+func (o XPathResult) IterateNext() (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_iterateNext)
+	return
+}
+
+// SnapshotItem: Node? snapshotItem(unsigned long index)
+func (o XPathResult) SnapshotItem(index int) (v Node, err error) {
+	v.Ref, err = o.Ref.CallRef(n_snapshotItem, core.Int(index))
+	return
+}
+
+const (
+	XPathResultAnyType                   = 0
+	XPathResultNumberType                = 1
+	XPathResultStringType                = 2
+	XPathResultBooleanType               = 3
+	XPathResultUnorderedNodeIteratorType = 4
+	XPathResultOrderedNodeIteratorType   = 5
+	XPathResultUnorderedNodeSnapshotType = 6
+	XPathResultOrderedNodeSnapshotType   = 7
+	XPathResultAnyUnorderedNodeType      = 8
+	XPathResultFirstOrderedNodeType      = 9
+)
+
+// XPathExpression is documented at https://developer.mozilla.org/docs/Web/API/XPathExpression.
+type XPathExpression struct{ object }
+
+func (*XPathExpression) ctor() *core.Name { return n_XPathExpression }
+
+// Evaluate: XPathResult evaluate(Node contextNode, optional unsigned short type = 0, optional XPathResult? result = null)
+func (o XPathExpression) Evaluate(contextNode AnyNode) (v XPathResult, err error) {
+	v.Ref, err = o.Ref.CallRef(n_evaluate, argOf(contextNode))
+	return
+}
+
+// EvaluateWith: XPathResult evaluate(Node contextNode, optional unsigned short type = 0, optional XPathResult? result = null)
+func (o XPathExpression) EvaluateWith(contextNode AnyNode, type_ int, result XPathResult) (v XPathResult, err error) {
+	v.Ref, err = o.Ref.CallRef(n_evaluate, argOf(contextNode), core.Int(type_), argOf(result))
+	return
+}
+
+// XPathEvaluator is documented at https://developer.mozilla.org/docs/Web/API/XPathEvaluator.
+type XPathEvaluator struct{ object }
+
+func (*XPathEvaluator) ctor() *core.Name { return n_XPathEvaluator }
+
+// NewXPathEvaluator: constructor()
+func NewXPathEvaluator() (v XPathEvaluator, err error) {
+	v.Ref, err = construct(n_XPathEvaluator)
+	return
+}
+
+// CreateExpression: XPathExpression createExpression(DOMString expression, optional XPathNSResolver? resolver = null)
+func (o XPathEvaluator) CreateExpression(expression string, resolver ...func(prefix string) string) (v XPathExpression, err error) {
+	fn := &funcs{owner: o.Ref}
+	args := []core.Arg{core.String(expression)}
+	for _, resolver := range resolver[:min(1, len(resolver))] {
+		args = append(args, fn.arg(resolver == nil, func(a []core.Ref) core.Arg {
+			return core.String(resolver(argAt(a, 0, toString)))
+		}))
+	}
+	v.Ref, err = o.Ref.CallRef(n_createExpression, args...)
+	return
+}
+
+// Evaluate: XPathResult evaluate(DOMString expression, Node contextNode, optional XPathNSResolver? resolver = null, optional unsigned short type = 0, optional XPathResult? result = null)
+func (o XPathEvaluator) Evaluate(expression string, contextNode AnyNode) (v XPathResult, err error) {
+	v.Ref, err = o.Ref.CallRef(n_evaluate, core.String(expression), argOf(contextNode))
+	return
+}
+
+// EvaluateWith: XPathResult evaluate(DOMString expression, Node contextNode, optional XPathNSResolver? resolver = null, optional unsigned short type = 0, optional XPathResult? result = null)
+func (o XPathEvaluator) EvaluateWith(expression string, contextNode AnyNode, resolver func(prefix string) string, type_ int, result XPathResult) (v XPathResult, err error) {
+	fn := &funcs{owner: o.Ref}
+	v.Ref, err = o.Ref.CallRef(n_evaluate, core.String(expression), argOf(contextNode), fn.arg(resolver == nil, func(a []core.Ref) core.Arg {
+		return core.String(resolver(argAt(a, 0, toString)))
+	}), core.Int(type_), argOf(result))
+	return
+}

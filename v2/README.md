@@ -37,11 +37,15 @@ func main() {
 | `ui` | components, keyed list, router |
 | `signal` | values notifying what depends on them |
 | `bind` | fields of a struct linked to elements by tags |
-| `dom` | the DOM and its events, generated from W3C webref |
+| `dom` | the DOM, its events and most of the other APIs, generated from W3C webref |
 | `storage` | structs in IndexedDB |
 | `fetch` | HTTP requests |
+| `websocket` | messages with a server |
+| `stream` | streams of the browser as `io.Reader` and `io.Writer` |
+| `locale` | dates, numbers and lists in the language of the user |
 | `webcrypto` | hashes, signatures, encryption, with the Web Crypto API |
 | `worker` | programs in web workers |
+| `serviceworker` | offline pages and notifications |
 | `module` | other programs loaded on demand |
 | `core` | bridge to JavaScript, used by the others |
 | `glue` | JavaScript files to serve |
@@ -58,7 +62,8 @@ func main() {
 </script>
 ```
 
-`hogosuru.js` is in `glue`, with `hogosuru-worker.js` for the workers.
+`hogosuru.js` is in `glue`, with `hogosuru-worker.js` for the workers and
+`hogosuru-sw.js` for the service workers.
 `wasm_exec.js` comes from the compiler used:
 `$(go env GOROOT)/lib/wasm/wasm_exec.js`, or
 `$(tinygo env TINYGOROOT)/targets/wasm_exec.js`.
@@ -79,11 +84,13 @@ No `eval` is used: a Content-Security-Policy with `'wasm-unsafe-eval'` suffices.
 | `storage`, tag `indexeddb` | `storage`, with the same tags; it waits instead of returning a promise |
 | `LoadWasm`, `LoadCompressedWasm` | `module.Load` |
 | `worker`, `dedicatedworkerglobalscope` | `worker` |
+| `serviceworker...`, `pushmanager` | `serviceworker`, `dom` |
+| `websocket`, `stream`, `date` | `websocket`, `stream`, `locale` |
+| the other packages of `base` | `dom` |
 | `document.New()`, `div.AppendChild(x.Node)` | `dom.Doc()`, `div.AppendChild(x)` |
 
-Not yet there: service workers, WebSocket, the clipboard, streams... They remain
-reachable with `core`. [ROADMAP.md](ROADMAP.md) lists what browsers offer and v2
-lacks, by priority.
+[ROADMAP.md](ROADMAP.md) tells what is covered, what is not, and what has never
+been tested. What is missing remains reachable with `core`.
 
 ## Go or TinyGo
 
@@ -100,6 +107,10 @@ JavaScript takes about 4 to 5 ms with a template):
 `-scheduler=none` is for the programs without goroutines: not with `storage`,
 `fetch`, `webcrypto`, `module` or `ui.Loader`. The compiler refuses them.
 
+The first compilation of `dom` is long and needs about 2 GB of memory (16 s with
+Go, 40 s with TinyGo here); it is then kept in the cache. A program only contains
+what it uses.
+
 To stay small, the packages of v2 must not import `fmt`, `reflect` or
 `encoding/json`, nor compare interfaces, errors included (use
 `core.IsNull(err)`), nor call `strconv.Atoi`.
@@ -109,7 +120,7 @@ To stay small, the packages of v2 must not import `fmt`, `reflect` or
 ```sh
 go generate ./... && go test ./...
 go build -o /tmp/hogorun ./cmd/hogorun
-GOOS=js GOARCH=wasm go test -exec /tmp/hogorun ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./webcrypto ./worker ./module
+GOOS=js GOARCH=wasm go test -exec /tmp/hogorun ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./webcrypto ./websocket ./stream ./locale ./worker ./serviceworker ./module
 
 # With TinyGo, from the directory of a package:
 tinygo test -target wasm -v -c -o /tmp/test.wasm .

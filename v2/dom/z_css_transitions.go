@@ -20,6 +20,12 @@ func (o TransitionEvent) ElapsedTime() float64 { return getFloat(o.Ref, n_elapse
 // PseudoElement: readonly attribute CSSOMString pseudoElement
 func (o TransitionEvent) PseudoElement() string { return getString(o.Ref, n_pseudoElement) }
 
+// Animation: readonly attribute CSSTransition? animation
+func (o TransitionEvent) Animation() (v CSSTransition) {
+	v.Ref = getOwned(o.Ref, n_animation)
+	return
+}
+
 // NewTransitionEvent: constructor(CSSOMString type, optional TransitionEventInit transitionEventInitDict = {})
 func NewTransitionEvent(type_ string, transitionEventInitDict ...TransitionEventInit) (v TransitionEvent, err error) {
 	args := []core.Arg{core.String(type_)}
