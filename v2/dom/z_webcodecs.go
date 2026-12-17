@@ -427,6 +427,16 @@ func (o VideoFrame) ColorSpace() (v VideoColorSpace) {
 	return
 }
 
+// NewVideoFrame: constructor(CanvasImageSource image, optional VideoFrameInit init = {})
+func NewVideoFrame(image core.Arg, init ...VideoFrameInit) (v VideoFrame, err error) {
+	args := []core.Arg{image}
+	for _, init := range init[:min(1, len(init))] {
+		args = append(args, init.arg())
+	}
+	v.Ref, err = construct(n_VideoFrame, args...)
+	return
+}
+
 // NewVideoFrameDataInit: constructor(AllowSharedBufferSource data, VideoFrameBufferInit init)
 func NewVideoFrameDataInit(data []byte, init VideoFrameBufferInit) (v VideoFrame, err error) {
 	v.Ref, err = construct(n_VideoFrame, core.Bytes(data), init.arg())

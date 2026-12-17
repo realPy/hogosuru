@@ -128,6 +128,51 @@ func context[T any, O interface{ arg() core.Arg }, P Wrapper[T]](canvas core.Ref
 	return Wrap[T, P](r), err
 }
 
+// Each calls f for the files and the directories of a directory, until it
+// returns an error. It waits: call it from a goroutine. The handles must be
+// released.
+func (o FileSystemDirectoryHandle) Each(f func(name string, handle FileSystemHandle) error) error {
+	it, err := o.Ref.CallRef(n_entries)
+	if err != nil {
+		return err
+	}
+	defer it.Release()
+	for {
+		promise, err := it.CallRef(n_next)
+		if err != nil {
+			return err
+		}
+		step, err := promise.Await()
+		promise.Release()
+		if err != nil {
+			return err
+		}
+		done, err := step.GetBool(n_done)
+		if err != nil || done {
+			step.Release()
+			return err
+		}
+		entry, err := step.GetOwned(n_value)
+		var name string
+		if err == nil {
+			var r core.Ref
+			r, err = entry.At(0)
+			name, err = convert(r, err, toString)
+		}
+		var h FileSystemHandle
+		if err == nil {
+			h.Ref, err = entry.At(1)
+		}
+		step.Release()
+		if err == nil {
+			err = f(name, h)
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
 // NewSVG creates an SVG element, such as "circle". Use As with an SVGSVGElement
 // or an SVGGraphicsElement for their methods; the attributes are set with
 // SetAttribute.

@@ -12,8 +12,9 @@ custom elements.
 
 Only a sample of the generated interfaces is tested: the DOM, events, observers,
 canvas in two dimensions, files, forms, addresses, the navigator, locks, abort
-signals and channels. WebGL, WebGPU, audio, WebRTC, WebCodecs, media, WebAuthn
-and WebTransport compile, but have never been run.
+signals, channels, the data channels of WebRTC and private directories. WebGL,
+WebGPU, audio, the calls of WebRTC, WebCodecs, media, WebAuthn and WebTransport
+compile, but have never been run.
 
 ## Left out on purpose
 
@@ -37,7 +38,6 @@ GOOS=js GOARCH=wasm /usr/bin/time -v go build -a ./dom
 ## Still to do
 
 - The format JWK, `wrapKey` and `unwrapKey` in `webcrypto`.
-- Asynchronous iteration, such as the files of a `FileSystemDirectoryHandle`.
 - A router using the `Navigation` API.
 - Drawing on a canvas in batches.
 - Components rendered in an `AudioWorklet`, or drawing with WebGL.
@@ -50,6 +50,7 @@ battery, or the models built in Chrome.
 
 ## Limits of the generator
 
-- asynchronous iteration;
+- asynchronous iteration: `FileSystemDirectoryHandle.Each` and package `stream`
+  are written by hand;
 - results of several possible types, given as a `core.Ref`;
 - a member marked as legacy is ignored, unless listed in `config.go`.

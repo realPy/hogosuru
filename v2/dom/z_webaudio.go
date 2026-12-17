@@ -209,6 +209,9 @@ func (o AudioContext) BaseLatency() float64 { return getFloat(o.Ref, n_baseLaten
 // OutputLatency: readonly attribute double outputLatency
 func (o AudioContext) OutputLatency() float64 { return getFloat(o.Ref, n_outputLatency) }
 
+// SinkID: readonly attribute (DOMString or AudioSinkInfo) sinkId
+func (o AudioContext) SinkID() core.Ref { return getOwned(o.Ref, n_sinkId) }
+
 // OnSinkChange listens to "sinkchange". The event is only valid during the call.
 func (o AudioContext) OnSinkChange(f func(Event), opts ...core.ListenOption) core.Listener {
 	return listen(o.Ref, n_sinkchange, opts, func(r core.Ref) {

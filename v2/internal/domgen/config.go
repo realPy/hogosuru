@@ -54,6 +54,7 @@ var aliases = map[string]string{"WindowProxy": "Window", "CSSOMString": "DOMStri
 var ownNames = []string{
 	"hidden", "requestAnimationFrame", "createElement", "createElementNS", "length", "from", "Array", "entries",
 	"size", "get", "set", "has", "add", "delete", "clear", "getContext", "dataset",
+	"next", "done", "value",
 }
 
 // once are the operations calling their functions at most once, that can then be
@@ -67,9 +68,18 @@ var once = set(
 
 // renames shortens the names made from the arguments of overloaded operations.
 var renames = map[string]string{
-	"FormData.AppendNameBlobValue":           "AppendBlob",
-	"FormData.SetNameBlobValue":              "SetBlob",
-	"LockManager.RequestNameOptionsCallback": "RequestWith",
+	"FormData.AppendNameBlobValue":                                     "AppendBlob",
+	"FormData.SetNameBlobValue":                                        "SetBlob",
+	"LockManager.RequestNameOptionsCallback":                           "RequestWith",
+	"CanvasRenderingContext2D.SetTransformTransform":                   "SetTransformMatrix",
+	"OffscreenCanvasRenderingContext2D.SetTransformTransform":          "SetTransformMatrix",
+	"CanvasRenderingContext2D.DrawImageImageSxSySwShDxDyDwDh":          "DrawImagePart",
+	"OffscreenCanvasRenderingContext2D.DrawImageImageSxSySwShDxDyDwDh": "DrawImagePart",
+	"Window.CreateImageBitmapImageSxSySwSh":                            "CreateImageBitmapPart",
+	"ImageData.NewImageDataDataSw":                                     "NewImageDataFrom",
+	"CookieStore.GetOptions":                                           "GetWith",
+	"CookieStore.GetAllOptions":                                        "GetAllWith",
+	"URLPattern.NewURLPatternInputOptions":                             "NewURLPatternInput",
 }
 
 // notLegacy are members marked as legacy in the specifications, but common.

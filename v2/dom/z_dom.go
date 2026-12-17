@@ -677,6 +677,9 @@ func (o Document) Scripts() (v HTMLCollection) {
 	return
 }
 
+// CurrentScript: readonly attribute HTMLOrSVGScriptElement? currentScript
+func (o Document) CurrentScript() core.Ref { return getOwned(o.Ref, n_currentScript) }
+
 // DefaultView: readonly attribute WindowProxy? defaultView
 func (o Document) DefaultView() (v Window) {
 	v.Ref = getOwned(o.Ref, n_defaultView)
@@ -2183,6 +2186,36 @@ func (o Document) GetBoxQuads(options ...BoxQuadOptions) ([]DOMQuad, error) {
 	}
 	r, err := o.Ref.CallRef(n_getBoxQuads, args...)
 	return list(r, err, to[DOMQuad])
+}
+
+// ConvertQuadFromNode: DOMQuad convertQuadFromNode(DOMQuadInit quad, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Document) ConvertQuadFromNode(quad DOMQuadInit, from core.Arg, options ...ConvertCoordinateOptions) (v DOMQuad, err error) {
+	args := []core.Arg{quad.arg(), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertQuadFromNode, args...)
+	return
+}
+
+// ConvertRectFromNode: DOMQuad convertRectFromNode(DOMRectReadOnly rect, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Document) ConvertRectFromNode(rect AnyDOMRectReadOnly, from core.Arg, options ...ConvertCoordinateOptions) (v DOMQuad, err error) {
+	args := []core.Arg{argOf(rect), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertRectFromNode, args...)
+	return
+}
+
+// ConvertPointFromNode: DOMPoint convertPointFromNode(DOMPointInit point, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Document) ConvertPointFromNode(point DOMPointInit, from core.Arg, options ...ConvertCoordinateOptions) (v DOMPoint, err error) {
+	args := []core.Arg{point.arg(), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertPointFromNode, args...)
+	return
 }
 
 // OnDOMContentLoaded listens to "DOMContentLoaded". The event is only valid during the call.
@@ -4219,6 +4252,36 @@ func (o Element) GetBoxQuads(options ...BoxQuadOptions) ([]DOMQuad, error) {
 	return list(r, err, to[DOMQuad])
 }
 
+// ConvertQuadFromNode: DOMQuad convertQuadFromNode(DOMQuadInit quad, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Element) ConvertQuadFromNode(quad DOMQuadInit, from core.Arg, options ...ConvertCoordinateOptions) (v DOMQuad, err error) {
+	args := []core.Arg{quad.arg(), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertQuadFromNode, args...)
+	return
+}
+
+// ConvertRectFromNode: DOMQuad convertRectFromNode(DOMRectReadOnly rect, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Element) ConvertRectFromNode(rect AnyDOMRectReadOnly, from core.Arg, options ...ConvertCoordinateOptions) (v DOMQuad, err error) {
+	args := []core.Arg{argOf(rect), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertRectFromNode, args...)
+	return
+}
+
+// ConvertPointFromNode: DOMPoint convertPointFromNode(DOMPointInit point, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Element) ConvertPointFromNode(point DOMPointInit, from core.Arg, options ...ConvertCoordinateOptions) (v DOMPoint, err error) {
+	args := []core.Arg{point.arg(), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertPointFromNode, args...)
+	return
+}
+
 // Animate: Animation animate(object? keyframes, optional (unrestricted double or KeyframeAnimationOptions) options = {})
 func (o Element) Animate(keyframes core.Arg, options ...KeyframeAnimationOptions) (v Animation, err error) {
 	args := []core.Arg{keyframes}
@@ -4618,6 +4681,36 @@ func (o Text) GetBoxQuads(options ...BoxQuadOptions) ([]DOMQuad, error) {
 	}
 	r, err := o.Ref.CallRef(n_getBoxQuads, args...)
 	return list(r, err, to[DOMQuad])
+}
+
+// ConvertQuadFromNode: DOMQuad convertQuadFromNode(DOMQuadInit quad, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Text) ConvertQuadFromNode(quad DOMQuadInit, from core.Arg, options ...ConvertCoordinateOptions) (v DOMQuad, err error) {
+	args := []core.Arg{quad.arg(), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertQuadFromNode, args...)
+	return
+}
+
+// ConvertRectFromNode: DOMQuad convertRectFromNode(DOMRectReadOnly rect, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Text) ConvertRectFromNode(rect AnyDOMRectReadOnly, from core.Arg, options ...ConvertCoordinateOptions) (v DOMQuad, err error) {
+	args := []core.Arg{argOf(rect), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertRectFromNode, args...)
+	return
+}
+
+// ConvertPointFromNode: DOMPoint convertPointFromNode(DOMPointInit point, GeometryNode from, optional ConvertCoordinateOptions options = {})
+func (o Text) ConvertPointFromNode(point DOMPointInit, from core.Arg, options ...ConvertCoordinateOptions) (v DOMPoint, err error) {
+	args := []core.Arg{point.arg(), from}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	v.Ref, err = o.Ref.CallRef(n_convertPointFromNode, args...)
+	return
 }
 
 // CDATASection is documented at https://developer.mozilla.org/docs/Web/API/CDATASection.

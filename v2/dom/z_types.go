@@ -1158,13 +1158,17 @@ func (d BlobPropertyBag) arg() core.Arg {
 
 // BoxQuadOptions is a set of options. A zero field takes the default value.
 type BoxQuadOptions struct {
-	Box CSSBoxType // CSSBoxType = "border"
+	Box        CSSBoxType // CSSBoxType = "border"
+	RelativeTo core.Arg   // GeometryNode
 }
 
 func (d BoxQuadOptions) arg() core.Arg {
 	var f core.Fields
 	if d.Box != "" {
 		f.Add(n_box, enumArg(d.Box))
+	}
+	if d.RelativeTo != (core.Arg{}) {
+		f.Add(n_relativeTo, d.RelativeTo)
 	}
 	return f.Arg()
 }
@@ -2209,6 +2213,23 @@ func (d ContentVisibilityAutoStateChangeEventInit) arg() core.Arg {
 	}
 	if d.Skipped {
 		f.Add(n_skipped, core.Bool(d.Skipped))
+	}
+	return f.Arg()
+}
+
+// ConvertCoordinateOptions is a set of options. A zero field takes the default value.
+type ConvertCoordinateOptions struct {
+	FromBox CSSBoxType // CSSBoxType = "border"
+	ToBox   CSSBoxType // CSSBoxType = "border"
+}
+
+func (d ConvertCoordinateOptions) arg() core.Arg {
+	var f core.Fields
+	if d.FromBox != "" {
+		f.Add(n_fromBox, enumArg(d.FromBox))
+	}
+	if d.ToBox != "" {
+		f.Add(n_toBox, enumArg(d.ToBox))
 	}
 	return f.Arg()
 }
@@ -6099,6 +6120,39 @@ func (d IIRFilterOptions) arg() core.Arg {
 	return f.Arg()
 }
 
+// ImageBitmapOptions is a set of options. A zero field takes the default value.
+type ImageBitmapOptions struct {
+	ImageOrientation     ImageOrientation     // ImageOrientation = "from-image"
+	PremultiplyAlpha     PremultiplyAlpha     // PremultiplyAlpha = "default"
+	ColorSpaceConversion ColorSpaceConversion // ColorSpaceConversion = "default"
+	ResizeWidth          *int                 // unsigned long
+	ResizeHeight         *int                 // unsigned long
+	ResizeQuality        ResizeQuality        // ResizeQuality = "low"
+}
+
+func (d ImageBitmapOptions) arg() core.Arg {
+	var f core.Fields
+	if d.ImageOrientation != "" {
+		f.Add(n_imageOrientation, enumArg(d.ImageOrientation))
+	}
+	if d.PremultiplyAlpha != "" {
+		f.Add(n_premultiplyAlpha, enumArg(d.PremultiplyAlpha))
+	}
+	if d.ColorSpaceConversion != "" {
+		f.Add(n_colorSpaceConversion, enumArg(d.ColorSpaceConversion))
+	}
+	if d.ResizeWidth != nil {
+		f.Add(n_resizeWidth, core.Int(*d.ResizeWidth))
+	}
+	if d.ResizeHeight != nil {
+		f.Add(n_resizeHeight, core.Int(*d.ResizeHeight))
+	}
+	if d.ResizeQuality != "" {
+		f.Add(n_resizeQuality, enumArg(d.ResizeQuality))
+	}
+	return f.Arg()
+}
+
 // ImageDataPixelFormat is an enumeration.
 type ImageDataPixelFormat string
 
@@ -6213,6 +6267,14 @@ func (d ImageEncodeOptions) arg() core.Arg {
 	}
 	return f.Arg()
 }
+
+// ImageOrientation is an enumeration.
+type ImageOrientation string
+
+const (
+	ImageOrientationFromImage ImageOrientation = "from-image"
+	ImageOrientationFlipY     ImageOrientation = "flipY"
+)
 
 // ImageSmoothingQuality is an enumeration.
 type ImageSmoothingQuality string
@@ -9590,6 +9652,15 @@ const (
 	PredefinedColorSpaceDisplayP3Linear PredefinedColorSpace = "display-p3-linear"
 )
 
+// PremultiplyAlpha is an enumeration.
+type PremultiplyAlpha string
+
+const (
+	PremultiplyAlphaNone        PremultiplyAlpha = "none"
+	PremultiplyAlphaPremultiply PremultiplyAlpha = "premultiply"
+	PremultiplyAlphaDefault     PremultiplyAlpha = "default"
+)
+
 // PresentationStyle is an enumeration.
 type PresentationStyle string
 
@@ -11961,6 +12032,16 @@ func (d ResizeObserverOptions) arg() core.Arg {
 	return f.Arg()
 }
 
+// ResizeQuality is an enumeration.
+type ResizeQuality string
+
+const (
+	ResizeQualityPixelated ResizeQuality = "pixelated"
+	ResizeQualityLow       ResizeQuality = "low"
+	ResizeQualityMedium    ResizeQuality = "medium"
+	ResizeQualityHigh      ResizeQuality = "high"
+)
+
 // ResponseInit is a set of options. A zero field takes the default value.
 type ResponseInit struct {
 	Status     *int     // unsigned short = 200
@@ -13333,9 +13414,10 @@ const (
 
 // TrackEventInit is a set of options. A zero field takes the default value.
 type TrackEventInit struct {
-	Bubbles    bool // boolean = false
-	Cancelable bool // boolean = false
-	Composed   bool // boolean = false
+	Bubbles    bool     // boolean = false
+	Cancelable bool     // boolean = false
+	Composed   bool     // boolean = false
+	Track      core.Arg // (VideoTrack or AudioTrack or TextTrack)? = null
 }
 
 func (d TrackEventInit) arg() core.Arg {
@@ -13348,6 +13430,9 @@ func (d TrackEventInit) arg() core.Arg {
 	}
 	if d.Composed {
 		f.Add(n_composed, core.Bool(d.Composed))
+	}
+	if d.Track != (core.Arg{}) {
+		f.Add(n_track, d.Track)
 	}
 	return f.Arg()
 }
@@ -14252,6 +14337,51 @@ func (d VideoFrameCopyToOptions) arg() core.Arg {
 	}
 	if d.ColorSpace != "" {
 		f.Add(n_colorSpace, enumArg(d.ColorSpace))
+	}
+	return f.Arg()
+}
+
+// VideoFrameInit is a set of options. A zero field takes the default value.
+type VideoFrameInit struct {
+	Duration      *int64              // unsigned long long
+	Timestamp     *int64              // long long
+	Alpha         AlphaOption         // AlphaOption = "keep"
+	VisibleRect   *DOMRectInit        // DOMRectInit
+	Rotation      float64             // double = 0
+	Flip          bool                // boolean = false
+	DisplayWidth  *int                // unsigned long
+	DisplayHeight *int                // unsigned long
+	Metadata      *VideoFrameMetadata // VideoFrameMetadata
+}
+
+func (d VideoFrameInit) arg() core.Arg {
+	var f core.Fields
+	if d.Duration != nil {
+		f.Add(n_duration, core.Float(float64(*d.Duration)))
+	}
+	if d.Timestamp != nil {
+		f.Add(n_timestamp, core.Float(float64(*d.Timestamp)))
+	}
+	if d.Alpha != "" {
+		f.Add(n_alpha, enumArg(d.Alpha))
+	}
+	if d.VisibleRect != nil {
+		f.Add(n_visibleRect, d.VisibleRect.arg())
+	}
+	if d.Rotation != 0 {
+		f.Add(n_rotation, core.Float(d.Rotation))
+	}
+	if d.Flip {
+		f.Add(n_flip, core.Bool(d.Flip))
+	}
+	if d.DisplayWidth != nil {
+		f.Add(n_displayWidth, core.Int(*d.DisplayWidth))
+	}
+	if d.DisplayHeight != nil {
+		f.Add(n_displayHeight, core.Int(*d.DisplayHeight))
+	}
+	if d.Metadata != nil {
+		f.Add(n_metadata, d.Metadata.arg())
 	}
 	return f.Arg()
 }

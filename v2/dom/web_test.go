@@ -3,6 +3,7 @@
 package dom_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -91,14 +92,32 @@ func TestCanvas(t *testing.T) {
 	c := dom.NewCanvas()
 	defer c.Release()
 	ok(t, c.SetWidth(10))
+	ok(t, c.SetHeight(10))
 	ctx := must[dom.CanvasRenderingContext2D](t)(c.Context2D(dom.CanvasRenderingContext2DSettings{WillReadFrequently: true}))
 	defer ctx.Release()
 	ok(t, ctx.SetFillStyle(core.String("#ff0000")))
 	ok(t, ctx.FillRect(0, 0, 5, 5))
+	copied := dom.NewCanvas()
+	defer copied.Release()
+	other := must[dom.CanvasRenderingContext2D](t)(copied.Context2D())
+	defer other.Release()
+	ok(t, other.DrawImage(c.Arg(), 3, 0))
+	ok(t, other.DrawImageWith(c.Arg(), 0, 10, 20, 20))
+	ok(t, other.DrawImagePart(c.Arg(), 0, 0, 5, 5, 100, 100, 1, 1))
+	for x, y := range map[int]int{7: 0, 2: 12, 100: 100} {
+		px := must[dom.ImageData](t)(other.GetImageData(x, y, 1, 1))
+		eq(t, string(must[[]byte](t)(px.Data().Bytes())), "\xff\x00\x00\xff")
+		px.Release()
+	}
+	pattern := must[dom.CanvasPattern](t)(other.CreatePattern(c.Arg(), "repeat"))
+	ok(t, other.SetFillStyle(pattern.Arg()))
+	pattern.Release()
+	bitmap := must[dom.ImageBitmap](t)(must[dom.Promise[dom.ImageBitmap]](t)(dom.Win().CreateImageBitmapPart(c.Arg(), 0, 0, 4, 3)).Await())
+	eq(t, bitmap.Width(), 4)
+	bitmap.Release()
 	img := must[dom.ImageData](t)(ctx.GetImageData(4, 0, 2, 1))
 	defer img.Release()
-	data := must[core.Ref](t)(img.Ref.GetOwned(core.N("data")))
-	eq(t, string(must[[]byte](t)(data.Bytes())), "\xff\x00\x00\xff\x00\x00\x00\x00")
+	eq(t, string(must[[]byte](t)(img.Data().Bytes())), "\xff\x00\x00\xff\x00\x00\x00\x00")
 	blob := make(chan string, 1)
 	ok(t, c.ToBlob(func(b dom.Blob) { blob <- b.Type() }))
 	eq(t, receive(t, blob), "image/png")
@@ -211,5 +230,97 @@ func TestAbort(t *testing.T) {
 	for _, c := range []dom.BroadcastChannel{bc, other} {
 		c.Close()
 		c.Release()
+	}
+}
+
+// Two connections in the same page, exchanging texts and bytes.
+func TestWebRTC(t *testing.T) {
+	parse(t, "")
+	var s core.Scope
+	defer s.Close()
+	a := must[dom.RTCPeerConnection](t)(dom.NewRTCPeerConnection())
+	b := must[dom.RTCPeerConnection](t)(dom.NewRTCPeerConnection(dom.RTCConfiguration{IceServers: []dom.RTCIceServer{}}))
+	for from, to := range map[dom.RTCPeerConnection]dom.RTCPeerConnection{a: b, b: a} {
+		s.Own(from.Ref)
+		s.Defer(func() { from.Close() })
+		s.Defer(from.OnIceCandidate(func(e dom.RTCPeerConnectionIceEvent) {
+			c := e.Candidate()
+			if c.IsNull() {
+				return
+			}
+			init, err := c.ToJSON()
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			p, err := to.AddIceCandidate(init)
+			if err != nil {
+				t.Error(err)
+			}
+			p.Release()
+		}).Stop)
+	}
+	got := make(chan string, 4)
+	s.Defer(b.OnDataChannel(func(e dom.RTCDataChannelEvent) {
+		c := dom.Wrap[dom.RTCDataChannel](s.Own(must[core.Ref](t)(e.Channel().Ref.Dup())))
+		ok(t, c.SetBinaryType(dom.BinaryTypeArraybuffer))
+		s.Defer(c.OnMessage(func(e dom.MessageEvent) {
+			if text, err := e.Data().Text(); err == nil {
+				got <- c.Label() + ":" + text
+				ok(t, c.Send(core.String("answer")))
+			} else {
+				got <- string(must[[]byte](t)(e.Data().Bytes()))
+			}
+		}).Stop)
+	}).Stop)
+	c := must[dom.RTCDataChannel](t)(a.CreateDataChannel("files"))
+	s.Own(c.Ref)
+	open, answer := make(chan bool, 1), make(chan string, 1)
+	s.Defer(c.OnOpen(func(dom.Event) { open <- true }).Stop)
+	s.Defer(c.OnMessage(func(e dom.MessageEvent) { answer <- must[string](t)(e.Data().Text()) }).Stop)
+
+	done := func(p dom.Promise[struct{}], err error) {
+		t.Helper()
+		ok(t, err)
+		_, err = p.Await()
+		ok(t, err)
+	}
+	offer := must[dom.RTCSessionDescriptionInit](t)(must[dom.Promise[dom.RTCSessionDescriptionInit]](t)(a.CreateOffer()).Await())
+	done(a.SetLocalDescription(dom.RTCLocalSessionDescriptionInit(offer)))
+	done(b.SetRemoteDescription(offer))
+	reply := must[dom.RTCSessionDescriptionInit](t)(must[dom.Promise[dom.RTCSessionDescriptionInit]](t)(b.CreateAnswer()).Await())
+	eq(t, reply.Type, dom.RTCSdpTypeAnswer)
+	done(b.SetLocalDescription(dom.RTCLocalSessionDescriptionInit(reply)))
+	done(a.SetRemoteDescription(reply))
+	receive(t, open)
+	ok(t, c.Send(core.String("héllo")))
+	ok(t, c.Send(core.Bytes([]byte{0, 1, 255})))
+	eq(t, receive(t, got), "files:héllo")
+	eq(t, receive(t, got), "\x00\x01\xff")
+	eq(t, receive(t, answer), "answer")
+	eq(t, a.ConnectionState(), dom.RTCPeerConnectionStateConnected)
+}
+
+func TestDirectory(t *testing.T) {
+	parse(t, "")
+	root := must[dom.FileSystemDirectoryHandle](t)(must[dom.Promise[dom.FileSystemDirectoryHandle]](t)(dom.Win().Navigator().Storage().GetDirectory()).Await())
+	defer root.Release()
+	for _, name := range []string{"a.txt", "é.txt"} {
+		f := must[dom.FileSystemFileHandle](t)(must[dom.Promise[dom.FileSystemFileHandle]](t)(root.GetFileHandle(name, dom.FileSystemGetFileOptions{Create: true})).Await())
+		f.Release()
+	}
+	seen := map[string]bool{}
+	ok(t, root.Each(func(name string, h dom.FileSystemHandle) error {
+		seen[name] = h.Name() == name && h.Kind() == dom.FileSystemHandleKindFile
+		h.Release()
+		return nil
+	}))
+	eq(t, len(seen), 2)
+	eq(t, seen["a.txt"] && seen["é.txt"], true)
+	stop := errors.New("stop")
+	eq(t, root.Each(func(_ string, h dom.FileSystemHandle) error { h.Release(); return stop }), stop)
+	for name := range seen {
+		_, err := must[dom.Promise[struct{}]](t)(root.RemoveEntry(name)).Await()
+		ok(t, err)
 	}
 }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/realPy/hogosuru/v2/internal/names"
@@ -315,13 +316,23 @@ func (g *generator) operations(owner string, list []webidl.Member) {
 	first := list[0]
 	var rest []webidl.Member
 	for _, m := range list[1:] {
+		// From before the promises.
+		if first.Type.Name == "Promise" && slices.ContainsFunc(m.Args, func(a webidl.Arg) bool { return a.Name == "successCallback" }) {
+			g.skip(owner, m, "replaced by a promise")
+			continue
+		}
 		// f(a) and f(a, b) are f(a, optional b).
 		if n := len(first.Args); len(m.Args) > n && sameArgs(first.Args, m.Args[:n]) {
-			args := append([]webidl.Arg{}, m.Args...)
+			args := append(slices.Clone(first.Args), m.Args[n:]...)
 			for i := n; i < len(args); i++ {
 				args[i].Optional = true
 			}
 			first.Args = args
+			continue
+		}
+		// send(data) with several types of data is a single method.
+		if sameNames(first.Args, m.Args) {
+			first.Args = merge(first.Args, m.Args)
 			continue
 		}
 		rest = append(rest, m)
@@ -338,6 +349,11 @@ func (g *generator) operations(owner string, list []webidl.Member) {
 				suffix += names.Export(a.Name)
 			}
 		}
+		if suffix == "" {
+			for _, a := range m.Args {
+				suffix += names.Export(a.Name)
+			}
+		}
 		long := name + suffix
 		if short := renames[owner+"."+long]; short != "" {
 			long = short
@@ -346,9 +362,30 @@ func (g *generator) operations(owner string, list []webidl.Member) {
 	}
 }
 
+func sameNames(a, b []webidl.Arg) bool {
+	return slices.EqualFunc(a, b, func(a, b webidl.Arg) bool {
+		return a.Name == b.Name && a.Optional == b.Optional && a.Variadic == b.Variadic
+	})
+}
+
+// merge accepts the types of both lists.
+func merge(a, b []webidl.Arg) []webidl.Arg {
+	out := slices.Clone(a)
+	for i := range out {
+		if x, y := out[i].Type, b[i].Type; x.String() != y.String() {
+			u := webidl.Type{Args: []webidl.Type{x, y}}
+			if x.Name == "" {
+				u.Args = append(slices.Clone(x.Args), y)
+			}
+			out[i].Type = u
+		}
+	}
+	return out
+}
+
 func sameArgs(a, b []webidl.Arg) bool {
 	for i := range a {
-		if a[i].Type.String() != b[i].Type.String() {
+		if a[i].Type.String() != b[i].Type.String() || a[i].Name != b[i].Name {
 			return false
 		}
 	}

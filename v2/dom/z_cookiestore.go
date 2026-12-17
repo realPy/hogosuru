@@ -26,9 +26,29 @@ func (o CookieStore) Get(name string) (Promise[CookieListItem], error) {
 	return Promise[CookieListItem]{r, toDict[CookieListItem]}, err
 }
 
+// GetWith: Promise<CookieListItem?> get(optional CookieStoreGetOptions options = {})
+func (o CookieStore) GetWith(options ...CookieStoreGetOptions) (Promise[CookieListItem], error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_get, args...)
+	return Promise[CookieListItem]{r, toDict[CookieListItem]}, err
+}
+
 // GetAll: Promise<CookieList> getAll(USVString name)
 func (o CookieStore) GetAll(name string) (Promise[[]CookieListItem], error) {
 	r, err := o.Ref.CallRef(n_getAll, core.String(name))
+	return Promise[[]CookieListItem]{r, func(r core.Ref) ([]CookieListItem, error) { return list(r, nil, toDict[CookieListItem]) }}, err
+}
+
+// GetAllWith: Promise<CookieList> getAll(optional CookieStoreGetOptions options = {})
+func (o CookieStore) GetAllWith(options ...CookieStoreGetOptions) (Promise[[]CookieListItem], error) {
+	args := []core.Arg{}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_getAll, args...)
 	return Promise[[]CookieListItem]{r, func(r core.Ref) ([]CookieListItem, error) { return list(r, nil, toDict[CookieListItem]) }}, err
 }
 

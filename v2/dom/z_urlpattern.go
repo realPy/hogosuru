@@ -48,6 +48,18 @@ func NewURLPattern(input URLPatternInit, baseURL string, options ...URLPatternOp
 	return
 }
 
+// NewURLPatternInput: constructor(optional URLPatternInput input = {}, optional URLPatternOptions options = {})
+func NewURLPatternInput() (v URLPattern, err error) {
+	v.Ref, err = construct(n_URLPattern)
+	return
+}
+
+// NewURLPatternInputWith: constructor(optional URLPatternInput input = {}, optional URLPatternOptions options = {})
+func NewURLPatternInputWith(input URLPatternInit, options URLPatternOptions) (v URLPattern, err error) {
+	v.Ref, err = construct(n_URLPattern, input.arg(), options.arg())
+	return
+}
+
 // Test: boolean test(optional URLPatternInput input = {}, optional USVString baseURL)
 func (o URLPattern) Test() (bool, error) {
 	return o.Ref.CallBool(n_test)

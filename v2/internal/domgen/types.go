@@ -145,13 +145,13 @@ func (g *generator) union(t webidl.Type) (typ, bool) {
 			}
 		}
 	}
-	// Anything else is left to the caller, if its types are known.
+	// Anything else is left to the caller, if it knows at least one of the types.
 	for _, a := range all {
-		if _, ok := g.resolve(a); !ok {
-			return typ{}, false
+		if _, ok := g.resolve(a); ok {
+			return typ{kind: kAny, nullable: t.Nullable}, true
 		}
 	}
-	return typ{kind: kAny, nullable: t.Nullable}, true
+	return typ{}, false
 }
 
 func (g *generator) useType(t typ) {

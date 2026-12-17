@@ -180,23 +180,6 @@ func (o RTCPeerConnection) CreateOffer(options ...RTCOfferOptions) (Promise[RTCS
 	return Promise[RTCSessionDescriptionInit]{r, toDict[RTCSessionDescriptionInit]}, err
 }
 
-// CreateOfferSuccessCallbackFailureCallback: Promise<undefined> createOffer(RTCSessionDescriptionCallback successCallback, RTCPeerConnectionErrorCallback failureCallback, optional RTCOfferOptions options = {})
-func (o RTCPeerConnection) CreateOfferSuccessCallbackFailureCallback(successCallback func(description RTCSessionDescriptionInit), failureCallback func(error DOMException), options ...RTCOfferOptions) (Promise[struct{}], error) {
-	fn := &funcs{owner: o.Ref}
-	args := []core.Arg{fn.arg(successCallback == nil, func(a []core.Ref) core.Arg {
-		successCallback(argAt(a, 0, toDict[RTCSessionDescriptionInit]))
-		return core.Arg{}
-	}), fn.arg(failureCallback == nil, func(a []core.Ref) core.Arg {
-		failureCallback(argAt(a, 0, to[DOMException]))
-		return core.Arg{}
-	})}
-	for _, options := range options[:min(1, len(options))] {
-		args = append(args, options.arg())
-	}
-	r, err := o.Ref.CallRef(n_createOffer, args...)
-	return Promise[struct{}]{r, toVoid}, err
-}
-
 // CreateAnswer: Promise<RTCSessionDescriptionInit> createAnswer(optional RTCAnswerOptions options = {})
 func (o RTCPeerConnection) CreateAnswer(options ...RTCAnswerOptions) (Promise[RTCSessionDescriptionInit], error) {
 	args := []core.Arg{}
@@ -207,73 +190,29 @@ func (o RTCPeerConnection) CreateAnswer(options ...RTCAnswerOptions) (Promise[RT
 	return Promise[RTCSessionDescriptionInit]{r, toDict[RTCSessionDescriptionInit]}, err
 }
 
-// CreateAnswerSuccessCallbackFailureCallback: Promise<undefined> createAnswer(RTCSessionDescriptionCallback successCallback, RTCPeerConnectionErrorCallback failureCallback)
-func (o RTCPeerConnection) CreateAnswerSuccessCallbackFailureCallback(successCallback func(description RTCSessionDescriptionInit), failureCallback func(error DOMException)) (Promise[struct{}], error) {
-	fn := &funcs{owner: o.Ref}
-	r, err := o.Ref.CallRef(n_createAnswer, fn.arg(successCallback == nil, func(a []core.Ref) core.Arg {
-		successCallback(argAt(a, 0, toDict[RTCSessionDescriptionInit]))
-		return core.Arg{}
-	}), fn.arg(failureCallback == nil, func(a []core.Ref) core.Arg {
-		failureCallback(argAt(a, 0, to[DOMException]))
-		return core.Arg{}
-	}))
+// SetLocalDescription: Promise<undefined> setLocalDescription(optional RTCLocalSessionDescriptionInit description = {})
+func (o RTCPeerConnection) SetLocalDescription(description ...RTCLocalSessionDescriptionInit) (Promise[struct{}], error) {
+	args := []core.Arg{}
+	for _, description := range description[:min(1, len(description))] {
+		args = append(args, description.arg())
+	}
+	r, err := o.Ref.CallRef(n_setLocalDescription, args...)
 	return Promise[struct{}]{r, toVoid}, err
 }
 
-// SetLocalDescription: Promise<undefined> setLocalDescription(RTCLocalSessionDescriptionInit description, optional VoidFunction successCallback, optional RTCPeerConnectionErrorCallback failureCallback)
-func (o RTCPeerConnection) SetLocalDescription(description RTCLocalSessionDescriptionInit) (Promise[struct{}], error) {
-	r, err := o.Ref.CallRef(n_setLocalDescription, description.arg())
-	return Promise[struct{}]{r, toVoid}, err
-}
-
-// SetLocalDescriptionWith: Promise<undefined> setLocalDescription(RTCLocalSessionDescriptionInit description, optional VoidFunction successCallback, optional RTCPeerConnectionErrorCallback failureCallback)
-func (o RTCPeerConnection) SetLocalDescriptionWith(description RTCLocalSessionDescriptionInit, successCallback func(), failureCallback func(error DOMException)) (Promise[struct{}], error) {
-	fn := &funcs{owner: o.Ref}
-	r, err := o.Ref.CallRef(n_setLocalDescription, description.arg(), fn.arg(successCallback == nil, func(a []core.Ref) core.Arg {
-		successCallback()
-		return core.Arg{}
-	}), fn.arg(failureCallback == nil, func(a []core.Ref) core.Arg {
-		failureCallback(argAt(a, 0, to[DOMException]))
-		return core.Arg{}
-	}))
-	return Promise[struct{}]{r, toVoid}, err
-}
-
-// SetRemoteDescription: Promise<undefined> setRemoteDescription(RTCSessionDescriptionInit description, optional VoidFunction successCallback, optional RTCPeerConnectionErrorCallback failureCallback)
+// SetRemoteDescription: Promise<undefined> setRemoteDescription(RTCSessionDescriptionInit description)
 func (o RTCPeerConnection) SetRemoteDescription(description RTCSessionDescriptionInit) (Promise[struct{}], error) {
 	r, err := o.Ref.CallRef(n_setRemoteDescription, description.arg())
 	return Promise[struct{}]{r, toVoid}, err
 }
 
-// SetRemoteDescriptionWith: Promise<undefined> setRemoteDescription(RTCSessionDescriptionInit description, optional VoidFunction successCallback, optional RTCPeerConnectionErrorCallback failureCallback)
-func (o RTCPeerConnection) SetRemoteDescriptionWith(description RTCSessionDescriptionInit, successCallback func(), failureCallback func(error DOMException)) (Promise[struct{}], error) {
-	fn := &funcs{owner: o.Ref}
-	r, err := o.Ref.CallRef(n_setRemoteDescription, description.arg(), fn.arg(successCallback == nil, func(a []core.Ref) core.Arg {
-		successCallback()
-		return core.Arg{}
-	}), fn.arg(failureCallback == nil, func(a []core.Ref) core.Arg {
-		failureCallback(argAt(a, 0, to[DOMException]))
-		return core.Arg{}
-	}))
-	return Promise[struct{}]{r, toVoid}, err
-}
-
-// AddIceCandidate: Promise<undefined> addIceCandidate(RTCIceCandidateInit candidate, optional VoidFunction successCallback, optional RTCPeerConnectionErrorCallback failureCallback)
-func (o RTCPeerConnection) AddIceCandidate(candidate RTCIceCandidateInit) (Promise[struct{}], error) {
-	r, err := o.Ref.CallRef(n_addIceCandidate, candidate.arg())
-	return Promise[struct{}]{r, toVoid}, err
-}
-
-// AddIceCandidateWith: Promise<undefined> addIceCandidate(RTCIceCandidateInit candidate, optional VoidFunction successCallback, optional RTCPeerConnectionErrorCallback failureCallback)
-func (o RTCPeerConnection) AddIceCandidateWith(candidate RTCIceCandidateInit, successCallback func(), failureCallback func(error DOMException)) (Promise[struct{}], error) {
-	fn := &funcs{owner: o.Ref}
-	r, err := o.Ref.CallRef(n_addIceCandidate, candidate.arg(), fn.arg(successCallback == nil, func(a []core.Ref) core.Arg {
-		successCallback()
-		return core.Arg{}
-	}), fn.arg(failureCallback == nil, func(a []core.Ref) core.Arg {
-		failureCallback(argAt(a, 0, to[DOMException]))
-		return core.Arg{}
-	}))
+// AddIceCandidate: Promise<undefined> addIceCandidate(optional RTCIceCandidateInit candidate = {})
+func (o RTCPeerConnection) AddIceCandidate(candidate ...RTCIceCandidateInit) (Promise[struct{}], error) {
+	args := []core.Arg{}
+	for _, candidate := range candidate[:min(1, len(candidate))] {
+		args = append(args, candidate.arg())
+	}
+	r, err := o.Ref.CallRef(n_addIceCandidate, args...)
 	return Promise[struct{}]{r, toVoid}, err
 }
 
@@ -584,6 +523,12 @@ func (o RTCRtpSender) Dtmf() (v RTCDTMFSender) {
 	return
 }
 
+// Transform: attribute RTCRtpSenderTransform? transform
+func (o RTCRtpSender) Transform() core.Ref { return getOwned(o.Ref, n_transform) }
+
+// SetTransform sets transform.
+func (o RTCRtpSender) SetTransform(v core.Arg) error { return o.Ref.Set(n_transform, v) }
+
 // RTCRtpSenderGetCapabilities: static RTCRtpCapabilities? getCapabilities(DOMString kind)
 func RTCRtpSenderGetCapabilities(kind string) (RTCRtpCapabilities, error) {
 	r, err := static(n_RTCRtpSender).CallRef(n_getCapabilities, core.String(kind))
@@ -653,6 +598,12 @@ func (o RTCRtpReceiver) JitterBufferTarget() (float64, bool) {
 func (o RTCRtpReceiver) SetJitterBufferTarget(v float64) error {
 	return o.Ref.Set(n_jitterBufferTarget, core.Float(v))
 }
+
+// Transform: attribute RTCRtpReceiverTransform? transform
+func (o RTCRtpReceiver) Transform() core.Ref { return getOwned(o.Ref, n_transform) }
+
+// SetTransform sets transform.
+func (o RTCRtpReceiver) SetTransform(v core.Arg) error { return o.Ref.Set(n_transform, v) }
 
 // RTCRtpReceiverGetCapabilities: static RTCRtpCapabilities? getCapabilities(DOMString kind)
 func RTCRtpReceiverGetCapabilities(kind string) (RTCRtpCapabilities, error) {
@@ -1030,14 +981,9 @@ func (o RTCDataChannel) Close() error {
 	return o.Ref.Call(n_close)
 }
 
-// Send: undefined send(USVString data)
-func (o RTCDataChannel) Send(data string) error {
-	return o.Ref.Call(n_send, core.String(data))
-}
-
-// SendData: undefined send(Blob data)
-func (o RTCDataChannel) SendData(data AnyBlob) error {
-	return o.Ref.Call(n_send, argOf(data))
+// Send: undefined send((USVString or Blob or ArrayBuffer or ArrayBufferView) data)
+func (o RTCDataChannel) Send(data core.Arg) error {
+	return o.Ref.Call(n_send, data)
 }
 
 // RTCDataChannelEvent is documented at https://developer.mozilla.org/docs/Web/API/RTCDataChannelEvent.

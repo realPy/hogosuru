@@ -1972,6 +1972,9 @@ type TrackEvent struct{ Event }
 
 func (*TrackEvent) ctor() *core.Name { return n_TrackEvent }
 
+// Track: readonly attribute (VideoTrack or AudioTrack or TextTrack)? track
+func (o TrackEvent) Track() core.Ref { return getOwned(o.Ref, n_track) }
+
 // NewTrackEvent: constructor(DOMString type, optional TrackEventInit eventInitDict = {})
 func NewTrackEvent(type_ string, eventInitDict ...TrackEventInit) (v TrackEvent, err error) {
 	args := []core.Arg{core.String(type_)}
@@ -4362,6 +4365,15 @@ func (o CanvasRenderingContext2D) SetTransform(a float64, b float64, c float64, 
 	return o.Ref.Call(n_setTransform, core.Float(a), core.Float(b), core.Float(c), core.Float(d), core.Float(e), core.Float(f))
 }
 
+// SetTransformMatrix: undefined setTransform(optional DOMMatrix2DInit transform = {})
+func (o CanvasRenderingContext2D) SetTransformMatrix(transform ...DOMMatrix2DInit) error {
+	args := []core.Arg{}
+	for _, transform := range transform[:min(1, len(transform))] {
+		args = append(args, transform.arg())
+	}
+	return o.Ref.Call(n_setTransform, args...)
+}
+
 // ResetTransform: undefined resetTransform()
 func (o CanvasRenderingContext2D) ResetTransform() error {
 	return o.Ref.Call(n_resetTransform)
@@ -4382,6 +4394,12 @@ func (o CanvasRenderingContext2D) CreateRadialGradient(x0 float64, y0 float64, r
 // CreateConicGradient: CanvasGradient createConicGradient(double startAngle, double x, double y)
 func (o CanvasRenderingContext2D) CreateConicGradient(startAngle float64, x float64, y float64) (v CanvasGradient, err error) {
 	v.Ref, err = o.Ref.CallRef(n_createConicGradient, core.Float(startAngle), core.Float(x), core.Float(y))
+	return
+}
+
+// CreatePattern: CanvasPattern? createPattern(CanvasImageSource image, DOMString repetition)
+func (o CanvasRenderingContext2D) CreatePattern(image core.Arg, repetition string) (v CanvasPattern, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createPattern, image, core.String(repetition))
 	return
 }
 
@@ -4510,6 +4528,21 @@ func (o CanvasRenderingContext2D) StrokeText(text string, x float64, y float64, 
 func (o CanvasRenderingContext2D) MeasureText(text string) (v TextMetrics, err error) {
 	v.Ref, err = o.Ref.CallRef(n_measureText, core.String(text))
 	return
+}
+
+// DrawImage: undefined drawImage(CanvasImageSource image, unrestricted double dx, unrestricted double dy, optional unrestricted double dw, optional unrestricted double dh)
+func (o CanvasRenderingContext2D) DrawImage(image core.Arg, dx float64, dy float64) error {
+	return o.Ref.Call(n_drawImage, image, core.Float(dx), core.Float(dy))
+}
+
+// DrawImageWith: undefined drawImage(CanvasImageSource image, unrestricted double dx, unrestricted double dy, optional unrestricted double dw, optional unrestricted double dh)
+func (o CanvasRenderingContext2D) DrawImageWith(image core.Arg, dx float64, dy float64, dw float64, dh float64) error {
+	return o.Ref.Call(n_drawImage, image, core.Float(dx), core.Float(dy), core.Float(dw), core.Float(dh))
+}
+
+// DrawImagePart: undefined drawImage(CanvasImageSource image, unrestricted double sx, unrestricted double sy, unrestricted double sw, unrestricted double sh, unrestricted double dx, unrestricted double dy, unrestricted double dw, unrestricted double dh)
+func (o CanvasRenderingContext2D) DrawImagePart(image core.Arg, sx float64, sy float64, sw float64, sh float64, dx float64, dy float64, dw float64, dh float64) error {
+	return o.Ref.Call(n_drawImage, image, core.Float(sx), core.Float(sy), core.Float(sw), core.Float(sh), core.Float(dx), core.Float(dy), core.Float(dw), core.Float(dh))
 }
 
 // CreateImageData: ImageData createImageData(long sw, long sh, optional ImageDataSettings settings = {})
@@ -5175,6 +5208,15 @@ func (o OffscreenCanvasRenderingContext2D) SetTransform(a float64, b float64, c 
 	return o.Ref.Call(n_setTransform, core.Float(a), core.Float(b), core.Float(c), core.Float(d), core.Float(e), core.Float(f))
 }
 
+// SetTransformMatrix: undefined setTransform(optional DOMMatrix2DInit transform = {})
+func (o OffscreenCanvasRenderingContext2D) SetTransformMatrix(transform ...DOMMatrix2DInit) error {
+	args := []core.Arg{}
+	for _, transform := range transform[:min(1, len(transform))] {
+		args = append(args, transform.arg())
+	}
+	return o.Ref.Call(n_setTransform, args...)
+}
+
 // ResetTransform: undefined resetTransform()
 func (o OffscreenCanvasRenderingContext2D) ResetTransform() error {
 	return o.Ref.Call(n_resetTransform)
@@ -5195,6 +5237,12 @@ func (o OffscreenCanvasRenderingContext2D) CreateRadialGradient(x0 float64, y0 f
 // CreateConicGradient: CanvasGradient createConicGradient(double startAngle, double x, double y)
 func (o OffscreenCanvasRenderingContext2D) CreateConicGradient(startAngle float64, x float64, y float64) (v CanvasGradient, err error) {
 	v.Ref, err = o.Ref.CallRef(n_createConicGradient, core.Float(startAngle), core.Float(x), core.Float(y))
+	return
+}
+
+// CreatePattern: CanvasPattern? createPattern(CanvasImageSource image, DOMString repetition)
+func (o OffscreenCanvasRenderingContext2D) CreatePattern(image core.Arg, repetition string) (v CanvasPattern, err error) {
+	v.Ref, err = o.Ref.CallRef(n_createPattern, image, core.String(repetition))
 	return
 }
 
@@ -5313,6 +5361,21 @@ func (o OffscreenCanvasRenderingContext2D) StrokeText(text string, x float64, y 
 func (o OffscreenCanvasRenderingContext2D) MeasureText(text string) (v TextMetrics, err error) {
 	v.Ref, err = o.Ref.CallRef(n_measureText, core.String(text))
 	return
+}
+
+// DrawImage: undefined drawImage(CanvasImageSource image, unrestricted double dx, unrestricted double dy, optional unrestricted double dw, optional unrestricted double dh)
+func (o OffscreenCanvasRenderingContext2D) DrawImage(image core.Arg, dx float64, dy float64) error {
+	return o.Ref.Call(n_drawImage, image, core.Float(dx), core.Float(dy))
+}
+
+// DrawImageWith: undefined drawImage(CanvasImageSource image, unrestricted double dx, unrestricted double dy, optional unrestricted double dw, optional unrestricted double dh)
+func (o OffscreenCanvasRenderingContext2D) DrawImageWith(image core.Arg, dx float64, dy float64, dw float64, dh float64) error {
+	return o.Ref.Call(n_drawImage, image, core.Float(dx), core.Float(dy), core.Float(dw), core.Float(dh))
+}
+
+// DrawImagePart: undefined drawImage(CanvasImageSource image, unrestricted double sx, unrestricted double sy, unrestricted double sw, unrestricted double sh, unrestricted double dx, unrestricted double dy, unrestricted double dw, unrestricted double dh)
+func (o OffscreenCanvasRenderingContext2D) DrawImagePart(image core.Arg, sx float64, sy float64, sw float64, sh float64, dx float64, dy float64, dw float64, dh float64) error {
+	return o.Ref.Call(n_drawImage, image, core.Float(sx), core.Float(sy), core.Float(sw), core.Float(sh), core.Float(dx), core.Float(dy), core.Float(dw), core.Float(dh))
 }
 
 // CreateImageData: ImageData createImageData(long sw, long sh, optional ImageDataSettings settings = {})
@@ -7321,6 +7384,26 @@ func (o Window) QueueMicrotask(callback func()) error {
 	}))
 }
 
+// CreateImageBitmap: Promise<ImageBitmap> createImageBitmap(ImageBitmapSource image, optional ImageBitmapOptions options = {})
+func (o Window) CreateImageBitmap(image core.Arg, options ...ImageBitmapOptions) (Promise[ImageBitmap], error) {
+	args := []core.Arg{image}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_createImageBitmap, args...)
+	return Promise[ImageBitmap]{r, to[ImageBitmap]}, err
+}
+
+// CreateImageBitmapPart: Promise<ImageBitmap> createImageBitmap(ImageBitmapSource image, long sx, long sy, long sw, long sh, optional ImageBitmapOptions options = {})
+func (o Window) CreateImageBitmapPart(image core.Arg, sx int, sy int, sw int, sh int, options ...ImageBitmapOptions) (Promise[ImageBitmap], error) {
+	args := []core.Arg{image, core.Int(sx), core.Int(sy), core.Int(sw), core.Int(sh)}
+	for _, options := range options[:min(1, len(options))] {
+		args = append(args, options.arg())
+	}
+	r, err := o.Ref.CallRef(n_createImageBitmap, args...)
+	return Promise[ImageBitmap]{r, to[ImageBitmap]}, err
+}
+
 // StructuredClone: any structuredClone(any value, optional StructuredSerializeOptions options = {})
 func (o Window) StructuredClone(value core.Arg, options ...StructuredSerializeOptions) (core.Ref, error) {
 	args := []core.Arg{value}
@@ -8272,6 +8355,9 @@ func (o ImageData) Width() int { return int(getFloat(o.Ref, n_width)) }
 // Height: readonly attribute unsigned long height
 func (o ImageData) Height() int { return int(getFloat(o.Ref, n_height)) }
 
+// Data: readonly attribute ImageDataArray data
+func (o ImageData) Data() core.Ref { return getOwned(o.Ref, n_data) }
+
 // PixelFormat: readonly attribute ImageDataPixelFormat pixelFormat
 func (o ImageData) PixelFormat() ImageDataPixelFormat {
 	return ImageDataPixelFormat(getString(o.Ref, n_pixelFormat))
@@ -8289,6 +8375,18 @@ func NewImageData(sw int, sh int, settings ...ImageDataSettings) (v ImageData, e
 		args = append(args, settings.arg())
 	}
 	v.Ref, err = construct(n_ImageData, args...)
+	return
+}
+
+// NewImageDataFrom: constructor(ImageDataArray data, unsigned long sw, optional unsigned long sh, optional ImageDataSettings settings = {})
+func NewImageDataFrom(data core.Arg, sw int) (v ImageData, err error) {
+	v.Ref, err = construct(n_ImageData, data, core.Int(sw))
+	return
+}
+
+// NewImageDataFromWith: constructor(ImageDataArray data, unsigned long sw, optional unsigned long sh, optional ImageDataSettings settings = {})
+func NewImageDataFromWith(data core.Arg, sw int, sh int, settings ImageDataSettings) (v ImageData, err error) {
+	v.Ref, err = construct(n_ImageData, data, core.Int(sw), core.Int(sh), settings.arg())
 	return
 }
 
