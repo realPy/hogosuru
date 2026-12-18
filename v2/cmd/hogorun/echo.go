@@ -5,6 +5,7 @@ import (
 	"crypto/sha1"
 	"encoding/base64"
 	"encoding/binary"
+	"errors"
 	"io"
 	"net/http"
 )
@@ -26,6 +27,7 @@ func echo(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return
 		}
+		opcode &= 0x0f
 		if opcode == 1 && string(data) == "close" {
 			opcode, data = 8, append([]byte{0x0f, 0xa0}, "bye"...) // 4000
 		}
@@ -41,18 +43,33 @@ func echo(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// maxFrame limits what a page may send in one frame.
+const maxFrame = 64 << 20
+
+// readFrame reads a frame sent by the browser (masked). The opcode keeps the
+// FIN bit (0x80).
 func readFrame(r *bufio.Reader) (opcode byte, data []byte, err error) {
 	head := make([]byte, 2)
 	if _, err := io.ReadFull(r, head); err != nil {
 		return 0, nil, err
 	}
-	size := int(head[1] & 0x7f)
-	if size == 126 {
+	size := uint64(head[1] & 0x7f)
+	switch size {
+	case 126:
 		long := make([]byte, 2)
 		if _, err := io.ReadFull(r, long); err != nil {
 			return 0, nil, err
 		}
-		size = int(binary.BigEndian.Uint16(long))
+		size = uint64(binary.BigEndian.Uint16(long))
+	case 127:
+		long := make([]byte, 8)
+		if _, err := io.ReadFull(r, long); err != nil {
+			return 0, nil, err
+		}
+		size = binary.BigEndian.Uint64(long)
+	}
+	if size > maxFrame {
+		return 0, nil, errors.New("hogorun: websocket frame too big")
 	}
 	mask := make([]byte, 4)
 	if _, err := io.ReadFull(r, mask); err != nil {
@@ -65,5 +82,6 @@ func readFrame(r *bufio.Reader) (opcode byte, data []byte, err error) {
 	for i := range data {
 		data[i] ^= mask[i%4]
 	}
-	return head[0] & 0x0f, data, nil
+	// the FIN bit is kept: the messages in several frames are put together by readMessage
+	return head[0] & 0x8f, data, nil
 }

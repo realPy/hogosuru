@@ -16,8 +16,15 @@
 // program also at that address. The output of the program is then in the
 // console of the browser, and closing the browser stops hogorun.
 //
-// go test and go run give no flags: HOGORUN_STATIC, HOGORUN_INDEX, HOGORUN_AS
-// and HOGORUN_HEADLESS=off do the same. CHROME gives the browser to use, and
+// -ws /ws stands for the WebSocket of the application's server at that
+// address: hogorun accepts the connections of the page and prints what it
+// sends. The page gets hogorunWS.send(message), which makes hogorun send the
+// message to them, as the server would:
+//
+//	await hogorunWS.send({ state: "on" }) // a string is sent as it is
+//
+// go test and go run give no flags: HOGORUN_STATIC, HOGORUN_INDEX, HOGORUN_AS,
+// HOGORUN_WS and HOGORUN_HEADLESS=off do the same. CHROME gives the browser to use, and
 // HOGORUN_CHROME_FLAGS extra flags.
 package main
 
@@ -86,6 +93,8 @@ type config struct {
 	as         string // other address of the program
 	headless   bool
 	addr       string
+	ws         string // address of the WebSocket of -ws
+	hub        *wsHub // its server, made by newHandler if nil
 }
 
 func main() {
@@ -97,6 +106,7 @@ func main() {
 	flag.StringVar(&c.as, "as", os.Getenv("HOGORUN_AS"), "other address of the program, as app.wasm (HOGORUN_AS)")
 	flag.BoolVar(&c.headless, "headless", os.Getenv("HOGORUN_HEADLESS") != "off", "hide the browser (HOGORUN_HEADLESS=off shows it)")
 	flag.StringVar(&c.addr, "addr", "127.0.0.1:0", "address of the server")
+	flag.StringVar(&c.ws, "ws", os.Getenv("HOGORUN_WS"), "address of a WebSocket for the page, as /ws: what the page sends is printed, hogorunWS.send(message) in the page sends to it (HOGORUN_WS)")
 	flag.Usage = func() {
 		fmt.Fprintln(flag.CommandLine.Output(), "usage: hogorun [flags] prog.wasm [args]")
 		flag.PrintDefaults()
@@ -139,12 +149,32 @@ func newHandler(prog string, argv []string, c config, wasmExec []byte, exit chan
 	if err != nil {
 		return nil, err
 	}
+	if c.ws != "" {
+		ws := "/" + strings.Trim(c.ws, "/")
+		if c.hub == nil {
+			c.hub = newHub(os.Stderr)
+		}
+		mux.HandleFunc("GET "+ws, c.hub.serve)
+		mux.HandleFunc("POST /hogorun-ws", c.hub.push)
+		serve("/hogorun-ws.js", "text/javascript", []byte(wsJS))
+	}
 	if c.index != "" {
 		index := filepath.Join(c.static, filepath.FromSlash(c.index))
 		mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			http.ServeFile(w, r, index)
+			if c.ws == "" {
+				http.ServeFile(w, r, index)
+				return
+			}
+			b, err := os.ReadFile(index)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusNotFound)
+				return
+			}
+			w.Write(withScript(b))
 		})
+	} else if c.ws != "" {
+		serve("/{$}", "text/html", withScript([]byte(page)))
 	} else {
 		serve("/{$}", "text/html", []byte(page))
 	}
