@@ -52,7 +52,7 @@ IndexedDB with a router, a computation in a worker.
 | `core` | bridge to JavaScript, used by the others |
 | `glue` | JavaScript files to serve |
 | `cmd/hogogen` | generates the code of the tags `hogosuru` and `indexeddb` |
-| `cmd/hogorun` | runs a program or tests in a headless Chrome |
+| `cmd/hogorun` | runs a program or tests in a headless Chrome, or an application in a visible one |
 
 ## Page
 
