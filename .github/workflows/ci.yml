@@ -4,7 +4,7 @@ jobs:
   test:
     strategy:
       matrix:
-        go-version: [1.16.x,1.17.x,1.18.x,1.19.x,1.20.x,1.21.x,1.22.x,1.23.x]
+        go-version: [1.16.x,1.17.x,1.18.x,1.19.x,1.20.x,1.21.x,1.22.x,1.23.x,1.24.x,1.25.x]
         os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     services:
@@ -23,6 +23,14 @@ jobs:
       run: go install github.com/realPy/wasmbrowsertest@b16d0bd09a01194da30cd6b43ca8c4f688bebc79
     - name: Setup wasmexec
       run: mv $(go env GOPATH)/bin/wasmbrowsertest $(go env GOPATH)/bin/go_js_wasm_exec
+    - name: Put wasm_exec.js where wasmbrowsertest reads it
+      # Go 1.24 moved it from misc/wasm to lib/wasm.
+      run: |
+        GOROOT=$(go env GOROOT)
+        if [ ! -f "$GOROOT/misc/wasm/wasm_exec.js" ]; then
+          mkdir -p "$GOROOT/misc/wasm"
+          cp "$GOROOT/lib/wasm/wasm_exec.js" "$GOROOT/misc/wasm/"
+        fi
     - name: Keep only env useful
       run: echo "GOPATH=$(go env GOPATH) GOCACHE=$(go env GOCACHE) GOROOT=$(go env GOROOT) PATH=$(echo $PATH)" >/opt/.env    
     - name: Checkout code
