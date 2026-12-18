@@ -150,6 +150,28 @@ GOOS=js GOARCH=wasm go test -exec hogorun ./...
 The tests then have a real page: they can render a component, click, and check
 the DOM. `CHROME` gives the browser if it is not found.
 
+## Run the application
+
+`hogorun` also opens the application in a Chrome with a window, with the files
+of its folder:
+
+```sh
+GOOS=js GOARCH=wasm go build -o /tmp/app.wasm .
+hogorun -headless=false -static . -index index.html -as app.wasm /tmp/app.wasm
+```
+
+- `-static` serves the files of the folder for the addresses hogorun does not
+  answer, whatever the method: a `PUT` gets the file of its address, and is
+  printed;
+- `-index` is the page served at `/`, instead of the one of hogorun, with no
+  Content-Security-Policy: it starts the program as in production
+  (`run("app.wasm")`); `wasm_exec.js` and `hogosuru.js` come from hogorun;
+- `-as` serves the program also at that address.
+
+The output of the program is then in the console of the browser. Closing the
+window, or Ctrl+C, stops hogorun. With `go run -exec`, which gives no flags, use
+`HOGORUN_STATIC`, `HOGORUN_INDEX`, `HOGORUN_AS` and `HOGORUN_HEADLESS=off`.
+
 ## Next
 
 - [examples](../examples): a counter, a list of tasks kept in IndexedDB with a

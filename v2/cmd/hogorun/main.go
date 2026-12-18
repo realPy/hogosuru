@@ -6,7 +6,19 @@
 // The page forbids eval, as a strict Content-Security-Policy does, unless
 // -unsafe-eval is given before the program.
 //
-// CHROME gives the browser to use, and HOGORUN_CHROME_FLAGS extra flags.
+// It also runs an application, in a Chrome that can be seen:
+//
+//	hogorun -headless=false -static . -index index.html -as app.wasm app.wasm
+//
+// -static serves the files of a folder for the addresses hogorun does not
+// answer, -index serves one of them instead of the page of hogorun (with no
+// Content-Security-Policy, the page starts the program itself), -as serves the
+// program also at that address. The output of the program is then in the
+// console of the browser, and closing the browser stops hogorun.
+//
+// go test and go run give no flags: HOGORUN_STATIC, HOGORUN_INDEX, HOGORUN_AS
+// and HOGORUN_HEADLESS=off do the same. CHROME gives the browser to use, and
+// HOGORUN_CHROME_FLAGS extra flags.
 package main
 
 import (
@@ -20,6 +32,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -64,9 +77,26 @@ go.exit = (c) => { code = c; exited = true; };
 run("prog.wasm", { go }).then((c) => post("/exit", String(c ?? code)), crash);
 `
 
+// config is what main reads from the flags and the environment.
+type config struct {
+	unsafeEval bool
+	wasmExec   string
+	static     string // folder served for the other addresses
+	index      string // page of the application, in static
+	as         string // other address of the program
+	headless   bool
+	addr       string
+}
+
 func main() {
-	unsafeEval := flag.Bool("unsafe-eval", false, "let the program use eval")
-	wasmExec := flag.String("wasm-exec", "", "wasm_exec.js of the compiler used (default the one of go)")
+	var c config
+	flag.BoolVar(&c.unsafeEval, "unsafe-eval", false, "let the program use eval")
+	flag.StringVar(&c.wasmExec, "wasm-exec", "", "wasm_exec.js of the compiler used (default the one of go)")
+	flag.StringVar(&c.static, "static", os.Getenv("HOGORUN_STATIC"), "folder served for the other addresses (HOGORUN_STATIC)")
+	flag.StringVar(&c.index, "index", os.Getenv("HOGORUN_INDEX"), "page of the application in the static folder, served at / (HOGORUN_INDEX)")
+	flag.StringVar(&c.as, "as", os.Getenv("HOGORUN_AS"), "other address of the program, as app.wasm (HOGORUN_AS)")
+	flag.BoolVar(&c.headless, "headless", os.Getenv("HOGORUN_HEADLESS") != "off", "hide the browser (HOGORUN_HEADLESS=off shows it)")
+	flag.StringVar(&c.addr, "addr", "127.0.0.1:0", "address of the server")
 	flag.Usage = func() {
 		fmt.Fprintln(flag.CommandLine.Output(), "usage: hogorun [flags] prog.wasm [args]")
 		flag.PrintDefaults()
@@ -76,11 +106,7 @@ func main() {
 		flag.Usage()
 		os.Exit(2)
 	}
-	policy := fmt.Sprintf(csp, "")
-	if *unsafeEval {
-		policy = fmt.Sprintf(csp, " 'unsafe-eval'")
-	}
-	code, err := run(flag.Arg(0), flag.Args()[1:], policy, *wasmExec)
+	code, err := run(flag.Arg(0), flag.Args()[1:], c)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hogorun:", err)
 		code = 2
@@ -88,24 +114,16 @@ func main() {
 	os.Exit(code)
 }
 
-func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
-	wasmExec, err := readWasmExec(wasmExecPath)
-	if err != nil {
-		return 0, err
+// newHandler answers the page: the program, its arguments, its output and its
+// exit code, the test addresses, and the static files.
+func newHandler(prog string, argv []string, c config, wasmExec []byte, exit chan<- int) (http.Handler, error) {
+	if c.index != "" && c.static == "" {
+		return nil, errors.New("-index needs -static")
 	}
-	chrome, err := findChrome()
-	if err != nil {
-		return 0, err
+	policy := fmt.Sprintf(csp, "")
+	if c.unsafeEval {
+		policy = fmt.Sprintf(csp, " 'unsafe-eval'")
 	}
-	argv := []string{prog}
-	for _, a := range args {
-		// go test asks for a log of the opened files: there is no file here.
-		if !strings.HasPrefix(a, "-test.testlogfile=") {
-			argv = append(argv, a)
-		}
-	}
-
-	exit := make(chan int, 1)
 	mux := http.NewServeMux()
 	serve := func(path, mime string, body []byte) {
 		mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
@@ -119,9 +137,17 @@ func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
 	}
 	argsJSON, err := json.Marshal(argv)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	serve("/{$}", "text/html", []byte(page))
+	if c.index != "" {
+		index := filepath.Join(c.static, filepath.FromSlash(c.index))
+		mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			http.ServeFile(w, r, index)
+		})
+	} else {
+		serve("/{$}", "text/html", []byte(page))
+	}
 	serve("/main.js", "text/javascript", []byte(mainJS))
 	serve("/wasm_exec.js", "text/javascript", wasmExec)
 	serve("/hogosuru.js", "text/javascript", glue.JS)
@@ -153,10 +179,14 @@ func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
 	// The test data of the current package.
 	mux.Handle("GET /testdata/", http.StripPrefix("/testdata/", http.FileServer(http.Dir("testdata"))))
 	serve("/args", "application/json", argsJSON)
-	mux.HandleFunc("GET /prog.wasm", func(w http.ResponseWriter, r *http.Request) {
+	program := func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/wasm")
 		http.ServeFile(w, r, prog)
-	})
+	}
+	mux.HandleFunc("GET /prog.wasm", program)
+	if c.as != "" {
+		mux.HandleFunc("GET /"+strings.TrimPrefix(c.as, "/"), program)
+	}
 	mux.HandleFunc("POST /out", func(w http.ResponseWriter, r *http.Request) { io.Copy(os.Stdout, r.Body) })
 	mux.HandleFunc("POST /exit", func(w http.ResponseWriter, r *http.Request) {
 		b, _ := io.ReadAll(r.Body)
@@ -169,24 +199,65 @@ func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
 		default:
 		}
 	})
+	// The other addresses, whatever the method, are the files of the folder.
+	if c.static != "" {
+		root, err := filepath.Abs(c.static)
+		if err != nil {
+			return nil, err
+		}
+		mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				fmt.Fprintln(os.Stderr, "hogorun:", r.Method, r.URL.Path)
+			}
+			http.ServeFile(w, r, filepath.Join(root, filepath.FromSlash(path.Clean("/"+r.URL.Path))))
+		})
+	}
+	return mux, nil
+}
 
-	l, err := net.Listen("tcp", "127.0.0.1:0")
+func run(prog string, args []string, c config) (int, error) {
+	wasmExec, err := readWasmExec(c.wasmExec)
+	if err != nil {
+		return 0, err
+	}
+	chrome, err := findChrome()
+	if err != nil {
+		return 0, err
+	}
+	argv := []string{prog}
+	for _, a := range args {
+		// go test asks for a log of the opened files: there is no file here.
+		if !strings.HasPrefix(a, "-test.testlogfile=") {
+			argv = append(argv, a)
+		}
+	}
+
+	exit := make(chan int, 1)
+	handler, err := newHandler(prog, argv, c, wasmExec, exit)
+	if err != nil {
+		return 0, err
+	}
+	l, err := net.Listen("tcp", c.addr)
 	if err != nil {
 		return 0, err
 	}
 	defer l.Close()
-	go http.Serve(l, mux)
+	go http.Serve(l, handler)
+	url := "http://" + l.Addr().String() + "/"
 
 	profile, err := os.MkdirTemp("", "hogorun")
 	if err != nil {
 		return 0, err
 	}
 	defer os.RemoveAll(profile)
-	flags := append([]string{
-		"--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-		"--user-data-dir=" + profile,
-	}, strings.Fields(os.Getenv("HOGORUN_CHROME_FLAGS"))...)
-	cmd := exec.Command(chrome, append(flags, "http://"+l.Addr().String()+"/")...)
+	flags := []string{"--no-first-run", "--no-default-browser-check", "--user-data-dir=" + profile}
+	if c.headless {
+		flags = append(flags, "--headless=new", "--disable-gpu")
+	} else {
+		fmt.Fprintln(os.Stderr, "hogorun:", url)
+	}
+	flags = append(flags, strings.Fields(os.Getenv("HOGORUN_CHROME_FLAGS"))...)
+	cmd := exec.Command(chrome, append(flags, url)...)
 	if err := cmd.Start(); err != nil {
 		return 0, err
 	}
@@ -210,8 +281,15 @@ func run(prog string, args []string, policy, wasmExecPath string) (int, error) {
 		return code, nil
 	case s := <-stop:
 		quit()
+		if !c.headless {
+			return 0, nil
+		}
 		return 0, fmt.Errorf("stopped by signal: %v", s)
 	case err := <-died:
+		// The window of the browser was closed.
+		if !c.headless {
+			return 0, nil
+		}
 		return 0, fmt.Errorf("the browser stopped: %v", err)
 	}
 }
