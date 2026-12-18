@@ -188,7 +188,20 @@ hogorun -headless=false -static . -index index.html -as app.wasm /tmp/app.wasm
 
 The output of the program is then in the console of the browser. Closing the
 window, or Ctrl+C, stops hogorun. With `go run -exec`, which gives no flags, use
-`HOGORUN_STATIC`, `HOGORUN_INDEX`, `HOGORUN_AS` and `HOGORUN_HEADLESS=off`.
+`HOGORUN_STATIC`, `HOGORUN_INDEX`, `HOGORUN_AS`, `HOGORUN_WS` and
+`HOGORUN_HEADLESS=off`.
+
+`-ws /ws` stands for the WebSocket of the server at that address: hogorun
+accepts the connections of the page and prints what it sends. The page, or the
+console of the browser, makes the server send a message with
+`hogorunWS.send`, added to the page by hogorun:
+
+```js
+await hogorunWS.send({ state: "on" }); // a value is sent as JSON, a string as it is
+```
+
+It sends the message to every open connection, and gives how many received
+it; it fails when none is open.
 
 ## Next
 
