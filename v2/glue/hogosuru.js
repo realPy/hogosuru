@@ -315,19 +315,144 @@ export function createBridge(go) {
   return { imports: { hogosuru }, bind };
 }
 
+// Brotli. Browsers accept Content-Encoding: br only over https, so a program
+// may be served compressed, as app.wasm.br: it is decompressed here, by the
+// browser if it can, or else by hogosuru-brotli.wasm, next to this file and
+// loaded only then.
+const brotliURL = new URL("hogosuru-brotli.wasm", import.meta.url);
+let brotliModule;
+
+// Returns a TransformStream decoding brotli with hogosuru-brotli.wasm.
+async function brotliWasm() {
+  brotliModule ??= (async () => {
+    const r = await fetch(brotliURL);
+    if (!r.ok) throw new Error(`hogosuru: cannot load ${r.url}: HTTP ${r.status}`);
+    return WebAssembly.compile(await r.arrayBuffer());
+  })();
+  let module;
+  try {
+    module = await brotliModule;
+  } catch (e) {
+    brotliModule = undefined; // try again next time
+    throw e;
+  }
+  // One instance by stream: its memory is freed with it.
+  const x = (await WebAssembly.instantiate(module, {})).exports;
+  x._initialize?.();
+  // The memory may grow at each call: take a view after it.
+  const at = (p, n) => new Uint8Array(x.memory.buffer, p >>> 0, n);
+  const fail = () => new Error(new TextDecoder().decode(at(x.message(), x.message_length())));
+  const drain = (ctrl) => {
+    for (let n; (n = x.read()) !== 0; ) {
+      if (n < 0) throw fail();
+      ctrl.enqueue(at(x.output(), n).slice());
+    }
+  };
+  const PIECE = 1 << 16; // the input buffer of the decoder stays small
+  return new TransformStream({
+    transform(chunk, ctrl) {
+      const b = ArrayBuffer.isView(chunk) ? new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength) : new Uint8Array(chunk);
+      for (let i = 0; i < b.length; i += PIECE) {
+        const piece = b.subarray(i, i + PIECE);
+        at(x.input(piece.length), piece.length).set(piece);
+        if (x.push(piece.length) < 0) throw fail();
+        drain(ctrl);
+      }
+    },
+    flush(ctrl) {
+      x.finish();
+      drain(ctrl);
+    },
+  });
+}
+
+// The first bytes of a wasm module.
+const WASM = [0x00, 0x61, 0x73, 0x6d];
+
+// Returns the content of body, a ReadableStream of brotli, decompressed. With
+// brotli "wasm", hogosuru-brotli.wasm is used even if the browser can do it. A
+// body already decompressed, by a server sending Content-Encoding: br, is
+// returned as it is. Decoding errors make the stream fail.
+export async function unbrotli(body, { brotli = true } = {}) {
+  const reader = body.getReader();
+  let head = new Uint8Array(0), done = false;
+  while (head.length < WASM.length && !done) {
+    const r = await reader.read();
+    done = r.done;
+    if (!done) {
+      const b = new Uint8Array(head.length + r.value.byteLength);
+      b.set(head);
+      b.set(new Uint8Array(r.value.buffer, r.value.byteOffset, r.value.byteLength), head.length);
+      head = b;
+    }
+  }
+  const rest = new ReadableStream({
+    start(ctrl) {
+      if (head.length) ctrl.enqueue(head);
+      if (done) ctrl.close();
+    },
+    async pull(ctrl) {
+      const r = await reader.read();
+      if (r.done) ctrl.close();
+      else ctrl.enqueue(r.value);
+    },
+    cancel: (why) => reader.cancel(why),
+  });
+  if (WASM.every((b, i) => head[i] === b)) return rest;
+  let decoder;
+  if (brotli !== "wasm") {
+    try {
+      decoder = new DecompressionStream("brotli");
+    } catch {} // not known by this browser
+  }
+  return rest.pipeThrough(decoder ?? (await brotliWasm()));
+}
+
+// Returns s, and gives to report the first error that makes it fail.
+function watch(s, report) {
+  const reader = s.getReader();
+  return new ReadableStream({
+    async pull(ctrl) {
+      try {
+        const r = await reader.read();
+        if (r.done) ctrl.close();
+        else ctrl.enqueue(r.value);
+      } catch (e) {
+        report(e);
+        throw e;
+      }
+    },
+    cancel: (why) => reader.cancel(why),
+  });
+}
+
 // Loads and starts a program. src is a URL, a Response, a promise of one, or
-// bytes; it may be compressed with gzip. wasm_exec.js, from the toolchain that
+// bytes; it may be compressed with gzip. It may be compressed with brotli: if
+// its address ends with .br, or with the option brotli true (or "wasm", see
+// unbrotli); brotli false turns this off. wasm_exec.js, from the toolchain that
 // built src, must be loaded. Resolves once the program waits for events, to an
 // object whose exited is a promise of its end.
-export async function start(src, { go = new globalThis.Go(), imports = {} } = {}) {
+export async function start(src, { go = new globalThis.Go(), imports = {}, brotli } = {}) {
   const bridge = createBridge(go);
   const all = { ...go.importObject, ...imports, ...bridge.imports };
   let s = await src;
   if (typeof s === "string" || s instanceof URL) s = await fetch(s);
+  if (brotli && !(s instanceof Response)) s = new Response(s);
   let result;
   if (s instanceof Response) {
     if (!s.ok) throw new Error(`hogosuru: cannot load ${s.url}: HTTP ${s.status}`);
-    if (s.headers.get("Content-Type") === "application/wasm") result = await WebAssembly.instantiateStreaming(s, all);
+    if (brotli ?? s.url.split(/[?#]/)[0].endsWith(".br")) {
+      if (!s.body) throw new Error(`hogosuru: ${s.url || "the program"} is empty`);
+      let failure;
+      const body = watch(await unbrotli(s.body, { brotli: brotli ?? true }), (e) => (failure ??= e));
+      try {
+        result = await WebAssembly.instantiateStreaming(new Response(body, { headers: { "Content-Type": "application/wasm" } }), all);
+      } catch (e) {
+        // The error of the stream is clearer than the one of instantiate.
+        if (!failure) throw e;
+        throw new Error(`hogosuru: cannot decompress ${s.url || "the program"}: ${failure.message}`, { cause: failure });
+      }
+    } else if (s.headers.get("Content-Type") === "application/wasm") result = await WebAssembly.instantiateStreaming(s, all);
     else s = await s.arrayBuffer();
   }
   if (!result) {
@@ -347,4 +472,4 @@ export async function run(src, options) {
 }
 
 // For package module.
-globalThis.hogosuru = { start };
+globalThis.hogosuru = { start, unbrotli };

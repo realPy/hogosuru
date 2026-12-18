@@ -108,6 +108,9 @@ func TestIndex(t *testing.T) {
 	if _, _, body := get(t, h, "GET", "/hogosuru.js"); body == "" {
 		t.Error("/hogosuru.js is empty")
 	}
+	if code, mime, body := get(t, h, "GET", "/hogosuru-brotli.wasm"); code != 200 || mime != "application/wasm" || !strings.HasPrefix(body, "\x00asm") {
+		t.Errorf("/hogosuru-brotli.wasm: %d %q", code, mime)
+	}
 }
 
 func TestIndexNeedsStatic(t *testing.T) {

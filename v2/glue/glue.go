@@ -21,3 +21,11 @@ var WorkerJS []byte
 //
 //go:embed hogosuru-sw.js
 var ServiceWorkerJS []byte
+
+// BrotliWASM is the content of hogosuru-brotli.wasm, the brotli decoder that
+// hogosuru.js loads, next to it, for a program ending with .br when the
+// browser cannot decompress brotli itself. It is built from the module in the
+// brotli directory, by its build.sh.
+//
+//go:embed hogosuru-brotli.wasm
+var BrotliWASM []byte

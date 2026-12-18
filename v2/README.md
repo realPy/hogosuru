@@ -117,6 +117,49 @@ To stay small, the packages of v2 must not import `fmt`, `reflect` or
 `encoding/json`, nor compare interfaces, errors included (use
 `core.IsNull(err)`), nor call `strconv.Atoi`.
 
+## Brotli
+
+Browsers accept `Content-Encoding: br` only over https, and Chrome 155 has no
+`DecompressionStream("brotli")`. `hogosuru.js` decompresses a program whose
+address ends with `.br` (or given with `{ brotli: true }`): with the browser if
+it can, or else with `hogosuru-brotli.wasm`, loaded from next to
+`hogosuru.js` only then. `hogosuru-worker.js` and `module.Load` do the same.
+
+```sh
+brotli -q 11 app.wasm              # app.wasm.br
+```
+
+```js
+run("app.wasm.br");
+```
+
+Serve `app.wasm.br` as it is, without `Content-Encoding` (any type, such as
+`application/octet-stream`), and `hogosuru-brotli.wasm` next to `hogosuru.js`.
+A server that sends `Content-Encoding: br` anyway still works: the program
+arrives decompressed and is used as it is. Only the program gains: the CSS and
+scripts that the browser loads itself are not decompressed.
+
+A Go program of 6.77 MB (Chrome 155, i7-4770HQ, local server):
+
+| | size | decompression | compiled from the stream |
+|---|---|---|---|
+| none | 6 768 848 | | 16 ms (not streamed) |
+| `gzip -9`, `DecompressionStream` | 1 622 582 | 28 ms | 36 ms |
+| `brotli -q 11`, `hogosuru-brotli.wasm` | 1 161 718 | 78 ms | 87 ms |
+
+The decoder weighs 181 873 bytes, 87 382 with gzip; it is loaded once, about
+20 ms the first time here, and cached by the browser afterwards. Brotli saves
+28 % of the program: 460 KB here. Against the 50 ms more of decompression, it
+pays below about 70 Mbit/s once the decoder is cached, and below about 30 Mbit/s
+the first time, if the decoder is served without compression. The decoder takes memory for the window
+of the stream, freed at its end: 16 MB for this program, 2 MB for a stream of
+300 KB.
+
+The decoder is built by TinyGo from the module in `glue/brotli`
+([andybalholm/brotli](https://github.com/andybalholm/brotli)), which v2 does
+not depend on: `go generate` there rebuilds it, in docker or with
+`TINYGO=tinygo`, and `glue/hogosuru-brotli.sum` records what it was built from.
+
 ## Tests
 
 ```sh
@@ -132,6 +175,10 @@ cd bench
 GOOS=js GOARCH=wasm go run -exec "/tmp/hogorun -unsafe-eval" ./rows # v1 needs eval
 GOOS=js GOARCH=wasm go run -exec /tmp/hogorun ./list
 TINYGO=tinygo ./size.sh
+
+# The brotli decoder, in its own module:
+cd ../glue/brotli
+go test ./... && GOOS=js GOARCH=wasm go test -exec /tmp/hogorun .
 ```
 
 To add interfaces to `dom`, complete `internal/domgen/config.go`; `go run

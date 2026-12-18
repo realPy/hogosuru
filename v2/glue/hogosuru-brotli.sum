@@ -1,0 +1,8 @@
+tinygo 0.45.0 -target=wasm-unknown -scheduler=none -no-debug -opt=z -o ../hogosuru-brotli.wasm .
+a92e17006d1096f59a12fbe80e0766394f4e1db99884a3cb688bff6c4597714a  hogosuru-brotli.wasm
+363b80977521ee1091d1b0aceb9d8cc9dc308a0f3984fc8e274bc39ff63de78a  brotli/build.sh
+98f6e05a4de7630ab0c5cf00ee904e9a4f611ae6e6264326b2eeebc09edb3d92  brotli/go.mod
+19b0aa979042abaf493e47485316ad1ba59b99a2ef05482eb6666d6c31964fd1  brotli/go.sum
+3a6f05f10c63ee4518dbac071bc5cc2a86de648d77451f0bfea6014088695f06  brotli/decoder.go
+8f4ab0fd99016bf4c06788e9700526bd5cbbde10f091d3047f67a8d780ebe163  brotli/exports.go
+d0ff3a92ae405aaa1f7afacdfada7e4add88952aa77f058910668988ce18054a  brotli/generate.go
