@@ -30,7 +30,9 @@ func main() {
 }
 ```
 
-`bench/size/app` is a complete example, with a router and a list.
+The [documentation](docs/README.md) starts from an empty directory, and the
+[examples](examples) run as they are: a counter, a list of tasks kept in
+IndexedDB with a router, a computation in a worker.
 
 | Package | Content |
 |---|---|

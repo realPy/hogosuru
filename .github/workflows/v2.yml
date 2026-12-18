@@ -30,6 +30,8 @@ jobs:
       - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
       - name: Test
         run: GOOS=js GOARCH=wasm go vet -stdmethods=false $PACKAGES && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" $PACKAGES
+      - name: Examples
+        run: GOOS=js GOARCH=wasm go vet -stdmethods=false ./examples/...
       - name: Speed
         working-directory: v2/bench
         run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4 && GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun" ./list
