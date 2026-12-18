@@ -166,7 +166,16 @@ func (b Blob) Type() (string, error) {
 }
 
 func (b Blob) Close() error {
-	_, err := b.Call("close")
+	// The message of the browser differs between browsers and their versions:
+	// a missing method gives the same error everywhere.
+	obj, err := b.Get("close")
+	if err != nil {
+		return err
+	}
+	if obj.IsUndefined() {
+		return baseobject.ErrNotImplementedFunc
+	}
+	_, err = b.Call("close")
 	return err
 }
 

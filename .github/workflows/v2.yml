@@ -1,0 +1,69 @@
+name: v2
+on:
+  push:
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+  pull_request:
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+permissions:
+  contents: read
+env:
+  PACKAGES: ./core ./dom ./signal ./bind ./ui ./storage ./fetch ./webcrypto ./websocket ./stream ./locale ./worker ./serviceworker ./module
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ["1.24.x", "stable"]
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./... && go test ./...
+      - name: Generated code is up to date
+        run: go generate ./... && (cd bench && go generate ./...) && git add -A . && git diff --cached --exit-code --stat
+      - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
+      - name: Test
+        run: GOOS=js GOARCH=wasm go vet -stdmethods=false $PACKAGES && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" $PACKAGES
+      - name: Examples
+        run: GOOS=js GOARCH=wasm go vet -stdmethods=false ./examples/...
+      - name: Speed
+        working-directory: v2/bench
+        run: GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun -unsafe-eval" ./rows -max 4 && GOOS=js GOARCH=wasm go run -exec "$RUNNER_TEMP/hogorun" ./list
+      - name: Size
+        run: ./bench/size.sh
+  tinygo:
+    runs-on: ubuntu-latest
+    env:
+      TINYGO_VERSION: 0.45.0
+      TINYGO_SHA256: a8557e525b8b125b02ca52b6ece5ec3bd9bda8e6d9a04321a3b3a9c5c82bc8a8
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - name: Install TinyGo
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL -o tinygo.tgz "https://github.com/tinygo-org/tinygo/releases/download/v$TINYGO_VERSION/tinygo$TINYGO_VERSION.linux-amd64.tar.gz"
+          echo "$TINYGO_SHA256  tinygo.tgz" | sha256sum -c
+          tar xzf tinygo.tgz
+          echo "$PWD/tinygo/bin" >> "$GITHUB_PATH"
+      - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
+      - name: Test
+        run: |
+          for p in $PACKAGES; do
+            tinygo test -target wasm -v -c -o "$RUNNER_TEMP/test.wasm" "$p"
+            (cd "$p" && timeout 120 "$RUNNER_TEMP/hogorun" -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$RUNNER_TEMP/test.wasm")
+          done
+      - name: Size
+        run: TINYGO=tinygo ./bench/size.sh
