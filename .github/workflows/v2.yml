@@ -30,6 +30,9 @@ jobs:
       - run: go build -o "$RUNNER_TEMP/hogorun" ./cmd/hogorun
       - name: Test
         run: GOOS=js GOARCH=wasm go vet -stdmethods=false $PACKAGES && GOOS=js GOARCH=wasm go test -timeout 2m -exec "$RUNNER_TEMP/hogorun" $PACKAGES
+      - name: Brotli decoder
+        working-directory: v2/glue/brotli
+        run: go vet ./... && go test ./... && GOOS=js GOARCH=wasm go vet -stdmethods=false . && GOOS=js GOARCH=wasm go test -timeout 5m -exec "$RUNNER_TEMP/hogorun" .
       - name: Examples
         run: GOOS=js GOARCH=wasm go vet -stdmethods=false ./examples/...
       - name: Speed
@@ -65,5 +68,7 @@ jobs:
             tinygo test -target wasm -v -c -o "$RUNNER_TEMP/test.wasm" "$p"
             (cd "$p" && timeout 120 "$RUNNER_TEMP/hogorun" -wasm-exec "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$RUNNER_TEMP/test.wasm")
           done
+      - name: The brotli decoder is the one built from its sources
+        run: TINYGO=tinygo glue/brotli/build.sh && git diff --exit-code --stat glue/hogosuru-brotli.wasm glue/hogosuru-brotli.sum
       - name: Size
         run: TINYGO=tinygo ./bench/size.sh

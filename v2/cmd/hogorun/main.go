@@ -153,6 +153,7 @@ func newHandler(prog string, argv []string, c config, wasmExec []byte, exit chan
 	serve("/hogosuru.js", "text/javascript", glue.JS)
 	serve("/hogosuru-worker.js", "text/javascript", glue.WorkerJS)
 	serve("/hogosuru-sw.js", "text/javascript", glue.ServiceWorkerJS)
+	serve("/hogosuru-brotli.wasm", "application/wasm", glue.BrotliWASM)
 	// Answers too late, to test time limits, and repeats what it receives.
 	mux.HandleFunc("GET /slow", func(w http.ResponseWriter, r *http.Request) {
 		select {

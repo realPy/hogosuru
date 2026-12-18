@@ -129,6 +129,24 @@ cp "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" .
 See [size and speed](size.md), and its differences with Go: an `int` has 32
 bits there.
 
+## Smaller: brotli
+
+A program compressed with brotli is about a quarter smaller than with gzip, but
+browsers decompress brotli only over https. `hogosuru.js` decompresses it
+itself:
+
+```sh
+brotli -q 11 app.wasm   # writes app.wasm.br
+install -m 644 "$(go list -m -f '{{.Dir}}' github.com/realPy/hogosuru/v2)/glue/hogosuru-brotli.wasm" .
+```
+
+and in `start.js`, `run("app.wasm.br")`. Serve `app.wasm.br` as it is, with no
+`Content-Encoding`: `python3 -m http.server` does. If the browser can
+decompress brotli, it does it; otherwise `hogosuru-brotli.wasm`, next to
+`hogosuru.js`, is loaded, only then. Only the program benefits: the CSS and the
+scripts are loaded by the browser. Sizes and times are in the
+[README](../README.md#brotli).
+
 ## Your editor
 
 gopls must also know that the files are for the browser, or it ignores them.
